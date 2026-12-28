@@ -64,3 +64,58 @@ The authors' git history shows that until 15 August 2022 their ETTh1 script used
 The current script uses a learning rate 50 times larger. Training then jumps around, the validation score is noisy, and early stopping often keeps a poor early epoch. For example, seed 2023 at horizon 336 kept epoch 1 and scored 0.527. The last epoch of these runs is close to the paper, but I cannot choose epochs by their test score, because that would be cheating.
 
 I report both recipes. The reproduction succeeds with the original recipe; the current script is less stable than the paper suggests. I do not know for certain which recipe made the published table. I only know which one matches it.
+
+## Phase 2: the Cholistan data
+
+**D12. What the data is.** Hourly weather from the Open-Meteo Historical Weather API for 2020 to 2023 at 28.77 N, 71.33 E. It is *reanalysis* data: a weather model corrected with real observations, on a grid. It is not a reading from a sensor in the desert. I therefore say "simulated sensor failure" everywhere. The grid cell used by Open-Meteo is centred a few kilometres away (see `results/cholistan/data_report.json`).
+
+**D13. Times are in UTC.** Pakistan is UTC+5 and has no summer time, so this only shifts the clock. Figures that show the hour of day say so and use Pakistan time.
+
+**D14. Temperature is the last column.** The FEDformer loader moves the target to the end and the DLinear loader does not. With temperature last, both models see the same column order. Models still predict all five variables.
+
+**D15. Split.** 70/10/20 in time order, computed by the authors' own loader. The model never sees the future during training. The validation and test inputs may reach back into the previous split (as in the paper), but no target hour is shared between splits. `tests/test_data.py` checks this.
+
+## Phase 3: comparison on clean data
+
+**D16. Training settings come from the authors' Weather recipes.** Cholistan is weather data, so I used the settings the authors chose for their Weather dataset: for DLinear batch size 16 and learning rate 0.0001; for FEDformer batch size 32, learning rate 0.0001 and 64 random Fourier modes. I tuned nothing for either model. Tuning only one would be unfair.
+
+**D17. Two look-back lengths for DLinear.** The paper gives DLinear 336 hours of input and FEDformer 96. That follows the paper but is not an equal test, because DLinear sees more history. I therefore also trained DLinear with 96 hours ("DLinear-L96").
+
+**D18. An extra baseline: Seasonal-naive.** The proposal had only Repeat-last. Repeat-last is weak on hourly weather because it ignores day and night. Seasonal-naive repeats the last 24 hours. A model that cannot beat it has learned little. This is an addition to the proposal.
+
+**D19. One scoring program for all models.** `desert/data.py` builds the test windows, the masks and the scores for every model. On clean data it must agree with the authors' own test loop, or the script stops.
+
+**D20. Changes to the authors' FEDformer code.** All are visible with `git diff 5a46f8a -- third_party`.
+
+| Change | Why |
+|---|---|
+| `np.Inf` became `np.inf`, `--seed` option, `metrics.json`, large files not saved | Same reasons as for DLinear (D2) |
+| Test loader keeps the last incomplete batch | Otherwise FEDformer would be scored on fewer windows than DLinear |
+| `np.concatenate` for the predictions | Needed once the last batch has a different size |
+| The random Fourier modes are saved with the weights | They are drawn at random when the model is built. Without them a saved model cannot be loaded correctly |
+
+**D21. Faster Fourier layers.** The authors loop over the Fourier modes one by one. I replaced the loop by one array operation with the same mathematics. `scripts/check_fast_fourier.py` compares both versions of the whole model: the outputs are identical.
+
+**D22. Mixed precision for FEDformer.** Free Colab time is limited. The authors' `--use_amp` option uses 16-bit numbers where it is safe and is about 1.6 times faster on a T4. PyTorch's loss scaler does not support complex weights, so I wrote a small one (`ComplexSafeScaler`, tested). The Fourier part always stays in 32-bit. I ran one case (96 hours, seed 2021) both ways as a check; see `results/cholistan/precision_check.json`.
+
+**D23. Confidence interval for differences.** Neighbouring test windows overlap, so they are not independent. I use a block bootstrap: I resample whole weeks (168 windows) 2,000 times and report the middle 95% of the differences. For each model the errors are first averaged over its three seeds.
+
+## Phase 4: missing values
+
+**D24. How values are removed.** Each reading (one hour, one variable) is lost with probability 10%, 20% or 30%, using three mask seeds. The mask is drawn once for the whole time axis. So every model, look-back length and training seed gets exactly the same lost readings, and readings lost at 10% are also lost at 20% and 30%. Only test inputs are damaged. Training data and targets stay clean.
+
+**D25. How gaps are filled.** A straight line between the nearest known readings inside the input window. At the window edges the nearest known reading is copied. Nothing outside the window is used, because at forecast time the next reading does not exist yet.
+
+**D26. An extra test: 24-hour outages.** Random single gaps are easy: with hourly data the neighbours almost give the answer. Real sensors often stay dead for a long time. I added a test with the same expected share of lost readings, but in failures of 24 hours or more. This was not in the proposal and is always labelled as an extra test. Because outages are long, the real share varies more: on the test period it is within about two points of the requested rate. If a variable has no reading in the whole window, I use its training mean.
+
+**D27. Two kinds of spread.** I report the spread between training seeds and the spread between mask seeds separately, because they answer different questions.
+
+## Phases 6 to 8: paper, slides and documents
+
+**D28. Numbers are never typed by hand.** `scripts/make_numbers.py` reads the result files and writes `results/numbers.json`. The paper, slides, script and Q&A contain names such as `mse.DLinear.96`, which the build scripts replace by the value. `tests/test_numbers.py` checks this.
+
+**D29. One style for the slides.** The brief asked for three styles to choose from. I was later told to work without stopping, so I chose one style that follows the brief's colours and the travelling temperature line.
+
+**D30. The map.** The outline is from Natural Earth (public domain), in its Pakistan point-of-view version. It only shows where Cholistan is and makes no statement about borders.
+
+**D31. Libraries inside the slide file.** reveal.js (MIT), Apache ECharts (Apache 2.0), GSAP (its own "Standard no charge" licence, https://gsap.com/standard-license), fonts Hedvig Letters Serif and Instrument Sans (SIL Open Font Licence). Copies of the licences are in `deck/lib/`.

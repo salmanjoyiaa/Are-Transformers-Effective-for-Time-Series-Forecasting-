@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Do simple forecasters still win in the desert?</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<section id="title" class="dark" data-background-color="#0B2A6F">
+  <h1>Do simple forecasters still win in the desert?</h1>
+  <div class="abs lead" style="left:124px;top:410px;width:900px;color:#DFE4EC">Muhammad Salman Iqbal<br>MS Robotics &amp; AI, NUST</div>
+  <!-- notes:title -->
+</section>
+
+<section id="why" data-background-color="#F7F7F3">
+  <h2>When a desert weather sensor fails, the forecast loses its eyes</h2>
+  <i class="fragment step"></i>
+  <!-- notes:why -->
+</section>
+
+<section id="window" data-background-color="#F7F7F3">
+  <h2>Forecasting means using the recent past to draw the near future</h2>
+  <i class="fragment step"></i><i class="fragment step"></i><i class="fragment step"></i>
+  <!-- notes:window -->
+</section>
+
+<section id="question" data-background-color="#F7F7F3">
+  <h2>Does forecasting really need a machine this big?</h2>
+  <i class="fragment step"></i>
+  <!-- notes:question -->
+</section>
+
+<section id="dlinear" data-background-color="#F7F7F3">
+  <h2>DLinear splits the line, forecasts each part, then adds them back</h2>
+  <i class="fragment step"></i><i class="fragment step"></i><i class="fragment step"></i>
+  <!-- notes:dlinear -->
+</section>
+
+<section id="repro" data-background-color="#F7F7F3">
+  <h2>The paper’s result holds when I use the authors’ original recipe</h2>
+  <i class="fragment step"></i><i class="fragment step"></i>
+  <!-- notes:repro -->
+</section>
+
+<section id="gap" class="dark" data-background-color="#0C0C0E">
+  <h2>The paper used complete benchmark data. I take the same models to a desert with failing sensors</h2>
+  <i class="fragment step"></i><i class="fragment step"></i>
+  <!-- notes:gap -->
+</section>
+
+<section id="data" data-background-color="#F7F7F3">
+  <h2 id="data-h"></h2>
+  <i class="fragment step"></i>
+  <!-- notes:data -->
+</section>
+
+<section id="clean" data-background-color="#F7F7F3">
+  <h2 id="clean-h"></h2>
+  <i class="fragment step"></i><i class="fragment step"></i>
+  <!-- notes:clean -->
+</section>
+
+<section id="holes" data-background-color="#F7F7F3">
+  <h2 id="holes-h"></h2>
+  <i class="fragment step"></i><i class="fragment step"></i><i class="fragment step"></i><i class="fragment step"></i>
+  <!-- notes:holes -->
+</section>
+
+<section id="answer" class="dark" data-background-color="#0B2A6F">
+  <h2 id="answer-h" style="font-size:88px;width:1640px;top:96px"></h2>
+  <i class="fragment step"></i>
+  <!-- notes:answer -->
+</section>
+
+<section id="thanks" class="dark" data-background-color="#0B2A6F">
+  <h1>Thank you. What would you like to ask?</h1>
+  <div class="abs lead" style="left:124px;top:410px;width:1500px;color:#DFE4EC">Code, data and results<br>github.com/salmanjoyiaa/Are-Transformers-Effective-for-Time-Series-Forecasting-</div>
+  <!-- notes:thanks -->
+</section>
+
+<section id="b1" data-background-color="#F7F7F3"><h2>Backup: every model on clean data</h2><!-- notes:b1 --></section>
+<section id="b2" data-background-color="#F7F7F3"><h2>Backup: is the difference bigger than chance?</h2><!-- notes:b2 --></section>
+<section id="b3" data-background-color="#F7F7F3"><h2>Backup: wind is the hardest variable to forecast</h2><!-- notes:b3 --></section>
+<section id="b4" data-background-color="#F7F7F3"><h2>Backup: error rise for every missing rate</h2><!-- notes:b4 --></section>
+<section id="b5" data-background-color="#F7F7F3"><h2>Backup: how each model was trained</h2><!-- notes:b5 --></section>
+
+</div></div>
+<div id="timer"></div>
+<!--deck-end-->
+<!--JS-->
+</body>
+</html>

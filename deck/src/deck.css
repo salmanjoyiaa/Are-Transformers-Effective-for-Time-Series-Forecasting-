@@ -1,0 +1,32 @@
+/* === TOKENS === */
+:root { --paper:#F7F7F3; --ink:#0C0C0E; --blue:#0B2A6F; --blue-60:#6D7FA9; --blue-30:#B6BFD4; --blue-12:#DFE4EC; --grey:#6E727C; --grey-30:#C9CBCD;
+  --display:"Hedvig Letters Serif", Georgia, serif; --body:"Instrument Sans Variable", "Segoe UI", sans-serif; }
+html, body { margin:0; height:100%; background:var(--ink); overflow:hidden; }
+.reveal { font-family:var(--body); font-size:30px; color:var(--ink); }
+.reveal .slides { text-align:left; }
+.reveal .slides section { width:1920px; height:1080px; padding:0; box-sizing:border-box; }
+.reveal .slides > section { padding:0; }
+/* === THE TRAVELLING LINE: one canvas above all slides === */
+#line { position:absolute; left:0; top:0; width:1920px; height:1080px; z-index:20; pointer-events:none; }
+.stage { position:absolute; left:0; top:0; width:1920px; height:1080px; overflow:visible; }
+/* === TYPE === */
+.reveal h1, .reveal h2 { font-family:var(--display); font-weight:400; margin:0; letter-spacing:-.012em; text-wrap:balance; }
+.reveal h1 { position:absolute; left:120px; top:118px; font-size:124px; line-height:1.02; width:1500px; color:var(--paper); }
+.reveal h2 { position:absolute; left:120px; top:84px; font-size:70px; line-height:1.08; width:1560px; }
+.dark, .dark h2 { color:var(--paper); }
+.abs { position:absolute; }
+.lead { font-size:34px; line-height:1.35; }
+.svg-text { font-family:var(--body); font-size:28px; }
+.svg-num { font-family:var(--display); }
+.pageno { position:absolute; right:56px; bottom:36px; font-size:24px; color:var(--grey); font-variant-numeric:tabular-nums; }
+.dark .pageno { color:var(--blue-30); }
+#timer { position:fixed; right:18px; top:14px; z-index:60; font:500 22px var(--body); color:var(--paper); background:var(--ink); padding:6px 14px; border-radius:4px; display:none; font-variant-numeric:tabular-nums; }
+/* === BACKUP TABLES === */
+.reveal table.t { position:absolute; left:120px; top:250px; width:1680px; border-collapse:collapse; font-size:29px; font-variant-numeric:tabular-nums; margin:0; }
+.reveal table.t th, .reveal table.t td { padding:13px 16px 13px 0; border-bottom:1.5px solid var(--grey-30); text-align:right; vertical-align:baseline; }
+.reveal table.t th { font-weight:600; border-bottom:2.5px solid var(--ink); }
+.reveal table.t th:first-child, .reveal table.t td:first-child { text-align:left; }
+.reveal table.t .best { color:var(--blue); font-weight:700; }
+.foot { position:absolute; left:120px; bottom:60px; width:1560px; font-size:26px; line-height:1.35; color:var(--grey); }
+.reveal .step { position:absolute; width:0; height:0; overflow:hidden; }
+@media print { #timer { display:none; } }

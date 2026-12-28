@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 from desert import models  # noqa: E402
-from desert.data import HORIZONS, LABEL_LEN, RATES, Series, failure_mask, inputs, targets  # noqa: E402
+from desert.data import HORIZONS, LABEL_LEN, RATES, Series, failure_mask, inputs, outage_mask, targets  # noqa: E402
 from evaluate_cholistan import checkpoint  # noqa: E402
 
 RES = ROOT / "results"
@@ -49,6 +49,8 @@ def main():
         out["trend_forecast"] = r(deg(net.Linear_Trend(trend[0, :, k])))
         out["remainder_forecast"] = r(net.Linear_Seasonal(rem[0, :, k]) * s.std[k])
         out["dlinear"] = r(deg(net(torch.from_numpy(x))[0, :, k]))
+    short = models.dlinear(checkpoint("DLinear-L96", H, 2021)[0], 96, H, 5)  # slide 3: a sliding 4-day window
+    out["slide3"] = [{"at": q, "forecast": r(deg(short(inputs(s, w - L + 96 + q, 96), None)[0, :, k]))} for q in (0, 120, 240)]
     f = RES / "cholistan" / "fedformer_example.json"
     out["fedformer"] = json.loads(f.read_text())["forecast"] if f.exists() else None
 
@@ -56,9 +58,11 @@ def main():
     out["lost_at"] = {str(int(100 * q)): np.flatnonzero(u < q).tolist() for q in RATES[1:]}
     assert (failure_mask(s, .3, 1)[w[0] - L:w[0], k] == (u < .3)).all()
 
+    out["outage_at"] = np.flatnonzero(outage_mask(s, .3, 2)[w[0] - L:w[0], k]).tolist()
+
     t = pd.Series(s.raw[:, k], index=s.dates + pd.Timedelta(hours=5))  # Pakistan time
     y23 = t["2023-01-01":"2023-12-31"]
-    grid = y23.groupby([y23.index.dayofyear, y23.index.hour]).mean().unstack()
+    grid = y23.groupby([y23.index.day_of_year, y23.index.hour]).mean().unstack()
     out["heatmap_2023"] = [[None if np.isnan(v) else round(v, 1) for v in row] for row in grid.to_numpy()]
     daily = pd.Series(s.raw[:, k], index=s.dates).resample("D").mean()
     out["daily"], out["split"] = r(daily, 1), [s.train_end / s.end, s.test_start / s.end]
