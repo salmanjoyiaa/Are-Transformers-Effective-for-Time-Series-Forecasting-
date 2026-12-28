@@ -161,7 +161,7 @@ Scenes.gap = {
     this.m = text(svg, 960, 905, 'Same models\nSame training code', { fill:C.paper, 'text-anchor':'middle', 'font-size':34 });
   },
   go(step, dur) {
-    T(this.l, { y:0 }, dur); T(this.r, { y:step >= 1 ? 0 : 420 }, dur * 1.2, 0, 'power3.out'); fade(this.m, step >= 2, dur, 1);
+    T(this.r, { opacity:step >= 1 ? 1 : 0, y:step >= 1 ? 0 : 420 }, dur * 1.2, 0, 'power3.out'); fade(this.m, step >= 2, dur, 1);
     const [lo, hi] = lineRange, pts = i => { const x = i / (N - 1) * 1960 - 20, s = Math.max(0, Math.min(1, (x - 640) / 640)), arch = Math.sin(Math.PI * s) * 70; return [x, 640 - arch - (temp[i] - lo) / (hi - lo) * 110 + 45]; };
     Line.to({ pts, color:C.paper, w:5, show:step >= 2 ? 1 : .365 }, dur * (step >= 2 ? 1.8 : 1.2), 0, 'power2.inOut');
   } };

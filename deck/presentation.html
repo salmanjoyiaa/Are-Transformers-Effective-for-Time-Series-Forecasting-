@@ -47,43 +47,43 @@ html, body { margin:0; height:100%; background:var(--ink); overflow:hidden; }
 <section id="title" class="dark" data-background-color="#0B2A6F">
   <h1>Do simple forecasters still win in the desert?</h1>
   <div class="abs lead" style="left:124px;top:410px;width:900px;color:#DFE4EC">Muhammad Salman Iqbal<br>MS Robotics &amp; AI, NUST</div>
-  
+  <aside class="notes"><p><b>30 s</b></p><p>Good morning. My name is Salman. My question today is simple. Do simple forecasters still win in the desert? A forecaster is a computer model that guesses future values. I took a famous result, checked it myself, and then tested it on weather from the Cholistan desert in Pakistan. The white line you see is real temperature from that desert. It will stay with us for the whole talk.</p><p><i>Next: First, why does this matter?</i></p></aside>
 </section>
 
 <section id="why" data-background-color="#F7F7F3">
   <h2>When a desert weather sensor fails, the forecast loses its eyes</h2>
   <i class="fragment step"></i>
-  
+  <aside class="notes"><p><b>46 s</b></p><p>This is Cholistan, in the south of Punjab. On the right is the air temperature near Derawar Fort. Each wave is one day. Farmers, solar plants and health workers need to know what comes next. So we would like a forecast. But the desert is hard on equipment.</p><p><b>[CLICK]</b> Heat, dust and power cuts can stop a sensor. Then the signal has holes. A forecasting model depends on that signal. So a good model must be accurate, and it must also survive missing data. I test both.</p><p><i>Next: So what exactly does a forecasting model do?</i></p></aside>
 </section>
 
 <section id="window" data-background-color="#F7F7F3">
   <h2>Forecasting means using the recent past to draw the near future</h2>
   <i class="fragment step"></i><i class="fragment step"></i><i class="fragment step"></i>
-  
+  <aside class="notes"><p><b>45 s</b></p><p>Here is the same line.</p><p><b>[CLICK]</b> The model looks at the known past, the shaded box. Then it draws the near future, the dashed box. Blue is the forecast. The thin line is what really happened.</p><p><b>[CLICK]</b> Then we slide the box forward and do it again.</p><p><b>[CLICK]</b> And again, thousands of times. The average mistake over all these boxes is the score. I use mean squared error, or MSE. It squares each mistake, so big mistakes cost more. Lower is better.</p><p><i>Next: Which kind of model should do this job?</i></p></aside>
 </section>
 
 <section id="question" data-background-color="#F7F7F3">
   <h2>Does forecasting really need a machine this big?</h2>
   <i class="fragment step"></i>
-  
+  <aside class="notes"><p><b>45 s</b></p><p>One popular choice is a Transformer. It is the family of models behind ChatGPT. It compares the points of the input with each other to find patterns. This one is called FEDformer. It has about 16.3 million weights. A weight is a number that the model learns.</p><p><b>[CLICK]</b> On the right is DLinear. It has about sixty-five thousand weights. That is roughly 252 times fewer. In 2023, a paper by Zeng and others said that this small model usually wins. That surprised many people.</p><p><i>Next: How can something so small work? Let me open it.</i></p></aside>
 </section>
 
 <section id="dlinear" data-background-color="#F7F7F3">
   <h2>DLinear splits the line, forecasts each part, then adds them back</h2>
   <i class="fragment step"></i><i class="fragment step"></i><i class="fragment step"></i>
-  
+  <aside class="notes"><p><b>58 s</b></p><p>We start with fourteen days of real temperature.</p><p><b>[CLICK]</b> DLinear splits it into two parts. The first is the trend, the slow change. It is a moving average over 25 hours, about one day. The second is the remainder, which is mostly the daily swing.</p><p><b>[CLICK]</b> Each part goes through one linear layer. A linear layer is only a weighted sum: every future hour is a mix of the past hours. Nothing more. Here are the two forecasts from my trained model.</p><p><b>[CLICK]</b> Then we add them back together. Blue is the forecast and black is the real weather. That is the whole model.</p><p><i>Next: But is the paper&#x27;s claim true? I ran it again.</i></p></aside>
 </section>
 
 <section id="repro" data-background-color="#F7F7F3">
   <h2>The paper’s result holds when I use the authors’ original recipe</h2>
   <i class="fragment step"></i><i class="fragment step"></i>
-  
+  <aside class="notes"><p><b>66 s</b></p><p>The paper tests DLinear on ETTh1, a public dataset from an electricity transformer. That is a machine in a power grid, not the AI model. The empty circles are the paper&#x27;s errors, from 4 days to 30 days ahead.</p><p><b>[CLICK]</b> First I ran the authors&#x27; script as it is today, with three random starts. My errors were up to +7.3 percent higher. That was over my 5 percent limit, so I looked for the reason.</p><p><b>[CLICK]</b> I found it in their code history. The script had been changed. The new one learns in steps 50 times larger, so training is unstable. With their original recipe, I am within +2.0 percent everywhere. So the result holds, but the recipe matters.</p><p><i>Next: So the paper is right on its own data. What is missing?</i></p></aside>
 </section>
 
 <section id="gap" class="dark" data-background-color="#0C0C0E">
   <h2>The paper used complete benchmark data. I take the same models to a desert with failing sensors</h2>
   <i class="fragment step"></i><i class="fragment step"></i>
-  
+  <aside class="notes"><p><b>45 s</b></p><p>On this side is what the paper tested: nine benchmark datasets, all with complete inputs.</p><p><b>[CLICK]</b> On the other side is what I add. New data from the Cholistan desert. Inputs with missing values. And a very simple rival that says tomorrow will be the same as yesterday.</p><p><b>[CLICK]</b> The bridge is the same models and the same training code, so any difference comes from the data.</p><p><i>Next: Let us look at that data.</i></p></aside>
 </section>
 
 <section id="data" data-background-color="#F7F7F3">
@@ -117,8 +117,8 @@ html, body { margin:0; height:100%; background:var(--ink); overflow:hidden; }
 </section>
 
 <section id="b1" data-background-color="#F7F7F3"><h2>Backup: every model on clean data</h2></section>
-<section id="b2" data-background-color="#F7F7F3"><h2>Backup: with the same 96-hour input, the gap changes</h2></section>
-<section id="b3" data-background-color="#F7F7F3"><h2>Backup: which weather variable is hardest to forecast</h2></section>
+<section id="b2" data-background-color="#F7F7F3"><h2>Backup: is the difference bigger than chance?</h2></section>
+<section id="b3" data-background-color="#F7F7F3"><h2>Backup: wind is the hardest variable to forecast</h2></section>
 <section id="b4" data-background-color="#F7F7F3"><h2>Backup: error rise for every missing rate</h2></section>
 <section id="b5" data-background-color="#F7F7F3"><h2>Backup: how each model was trained</h2></section>
 
@@ -1423,7 +1423,7 @@ Scenes.gap = {
     this.m = text(svg, 960, 905, 'Same models\nSame training code', { fill:C.paper, 'text-anchor':'middle', 'font-size':34 });
   },
   go(step, dur) {
-    T(this.l, { y:0 }, dur); T(this.r, { y:step >= 1 ? 0 : 420 }, dur * 1.2, 0, 'power3.out'); fade(this.m, step >= 2, dur, 1);
+    T(this.r, { opacity:step >= 1 ? 1 : 0, y:step >= 1 ? 0 : 420 }, dur * 1.2, 0, 'power3.out'); fade(this.m, step >= 2, dur, 1);
     const [lo, hi] = lineRange, pts = i => { const x = i / (N - 1) * 1960 - 20, s = Math.max(0, Math.min(1, (x - 640) / 640)), arch = Math.sin(Math.PI * s) * 70; return [x, 640 - arch - (temp[i] - lo) / (hi - lo) * 110 + 45]; };
     Line.to({ pts, color:C.paper, w:5, show:step >= 2 ? 1 : .365 }, dur * (step >= 2 ? 1.8 : 1.2), 0, 'power2.inOut');
   } };
@@ -1510,7 +1510,7 @@ Scenes.answer = {
     document.getElementById('answer-h').textContent = COPY.answer;
     const g = group(svg), M = ['DLinear', 'FEDformer'].filter(m => S(m, 96)); this.g = g;
     const H = [96, 192, 336, 720], rows = [['Clean', 0, 'random'], ['30% random gaps', .3, 'random'], ['30% in day-long outages', .3, 'outage']], lo = .25, hi = .5, bx = [560, 1000, 1440];
-    this.cols = rows.map(([t, r, p], c) => { const q = group(g), x = scale(0, 3, bx[c] - 40, bx[c] + 250), y = scale(lo, hi, 900, 570); text(q, bx[c] - 40, 990, t, { fill:C.paper, 'font-size':30 });
+    this.cols = rows.map(([t, r, p], c) => { const q = group(g), x = scale(0, 3, bx[c] - 40, bx[c] + 250), y = scale(lo, hi, 900, 570); text(q, bx[c] - 40, 520, t, { fill:C.paper, 'font-size':30 });
       el('line', { x1:bx[c] - 40, x2:bx[c] + 250, y1:920, y2:920, stroke:C.b30, 'stroke-width':2 }, q); H.forEach((h, i) => text(q, x(i), 952, h, { 'text-anchor':'middle', fill:C.b30, 'font-size':24 }));
       M.forEach(m => stroke(q, H.map((h, i) => [x(i), y(S(m, h, r, p).mse_mean)]), look(m, true))); return q; });
     const y = scale(lo, hi, 900, 570); [.3, .4, .5].forEach(v => text(g, 480, y(v) + 9, v.toFixed(1), { fill:C.b30, 'text-anchor':'end', 'font-size':26 }));
@@ -1529,8 +1529,8 @@ function backups() {
   const pm = (m, s, k) => s ? `${m.toFixed(k)} ± ${s.toFixed(k)}` : m.toFixed(k), col = (key, k) => ALL.map(m => [FULL[m], ...H4.map(h => { const r = S(m, h), best = Math.min(...ALL.map(q => S(q, h)[key + '_mean'])); return { v:pm(r[key + '_mean'], r[key + '_seed_sd'], k), best:r[key + '_mean'] === best }; })]);
   const hh = H4.map(h => h + ' h');
   table('b1', ['MSE, all variables', ...hh], [...col('mse', 3), [{ v:'<b>Temperature error (MAE, °C)</b>' }, '', '', '', ''], ...col('temp_mae_c', 2)], 'Mean ± spread over 3 training runs. Blue is the lowest error in its column.');
-  const dif = o => H4.map(h => { const d = D.differences.find(q => q.other === o && q.pred_len === h); return d ? `${d.dlinear_minus_other_mse.toFixed(3)}  [${d.ci_low.toFixed(3)}, ${d.ci_high.toFixed(3)}]` : ''; });
-  table('b2', ['Difference in MSE', ...hh], [['DLinear 336 h − FEDformer', ...dif('FEDformer')], ['DLinear 96 h − FEDformer', ...dif('FEDformer (vs DLinear-L96)')], ['DLinear 336 h − DLinear 96 h', ...dif('DLinear-L96')]], 'A negative number means the first model has less error. Brackets: 95% range from resampling whole weeks. If the range includes 0, there is no clear winner.');
+  const dif = o => H4.map(h => { const d = D.differences.find(q => q.other === o && q.pred_len === h); return d ? `${d.dlinear_minus_other_mse.toFixed(3)}<br><small>${d.ci_low.toFixed(3)} to ${d.ci_high.toFixed(3)}</small>` : ''; });
+  table('b2', ['Difference in MSE', ...hh], [['DLinear 336 h − FEDformer', ...dif('FEDformer')], ['DLinear 96 h − FEDformer', ...dif('FEDformer (vs DLinear-L96)')], ['DLinear 336 h − its 96 h version', ...dif('DLinear-L96')]], 'A negative number means the first model has less error. Small numbers: 95% range from resampling whole weeks. If the range includes 0, there is no clear winner.');
   const V = [['temperature_2m', 'Temperature'], ['relative_humidity_2m', 'Humidity'], ['wind_speed_10m', 'Wind speed'], ['surface_pressure', 'Air pressure'], ['shortwave_radiation', 'Sunlight']], mm = ALL.filter(m => m !== 'Repeat-last');
   table('b3', ['MSE, 96 hours ahead', ...mm.map(m => FULL[m])], V.map(([k, n]) => { const v = mm.map(m => D.per_variable.find(r => r.model === m && r.pred_len === 96)['mse_' + k]); return [n, ...v.map(q => ({ v:q.toFixed(3), best:q === Math.min(...v) }))]; }), 'Each variable is scaled to the same size first, so the rows can be compared. Blue is the lowest error in its row.');
   table('b4', ['Rise in MSE', ...hh], ['random', 'outage'].flatMap(p => [.1, .3].flatMap(r => ALL.filter(m => m !== 'Repeat-last').map(m => [`${FULL[m]}, ${r * 100}% ${p === 'random' ? 'random' : 'outages'}`, ...H4.map(h => { const v = S(m, h, r, p).rise_pct_mean; return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%'; })]))), '');

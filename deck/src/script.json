@@ -1,0 +1,35 @@
+{"wpm": 120, "slides": [
+{"id":"title","title":"Title","seconds":30,"say":[
+ "Good morning. My name is Salman. My question today is simple. Do simple forecasters still win in the desert? A forecaster is a computer model that guesses future values. I took a famous result, checked it myself, and then tested it on weather from the Cholistan desert in Pakistan. The white line you see is real temperature from that desert. It will stay with us for the whole talk."],
+ "transition":"First, why does this matter?"},
+{"id":"why","title":"Why it matters","seconds":46,"say":[
+ "This is Cholistan, in the south of Punjab. On the right is the air temperature near Derawar Fort. Each wave is one day. Farmers, solar plants and health workers need to know what comes next. So we would like a forecast. But the desert is hard on equipment.",
+ "Heat, dust and power cuts can stop a sensor. Then the signal has holes. A forecasting model depends on that signal. So a good model must be accurate, and it must also survive missing data. I test both."],
+ "transition":"So what exactly does a forecasting model do?"},
+{"id":"window","title":"What forecasting means","seconds":45,"say":[
+ "Here is the same line.",
+ "The model looks at the known past, the shaded box. Then it draws the near future, the dashed box. Blue is the forecast. The thin line is what really happened.",
+ "Then we slide the box forward and do it again.",
+ "And again, thousands of times. The average mistake over all these boxes is the score. I use mean squared error, or MSE. It squares each mistake, so big mistakes cost more. Lower is better."],
+ "transition":"Which kind of model should do this job?"},
+{"id":"question","title":"The big question","seconds":45,"say":[
+ "One popular choice is a Transformer. It is the family of models behind ChatGPT. It compares the points of the input with each other to find patterns. This one is called FEDformer. It has about {{params.FEDformer.m}} million weights. A weight is a number that the model learns.",
+ "On the right is DLinear. It has about sixty-five thousand weights. That is roughly {{params.ratio}} times fewer. In 2023, a paper by Zeng and others said that this small model usually wins. That surprised many people."],
+ "transition":"How can something so small work? Let me open it."},
+{"id":"dlinear","title":"How DLinear works","seconds":58,"say":[
+ "We start with fourteen days of real temperature.",
+ "DLinear splits it into two parts. The first is the trend, the slow change. It is a moving average over 25 hours, about one day. The second is the remainder, which is mostly the daily swing.",
+ "Each part goes through one linear layer. A linear layer is only a weighted sum: every future hour is a mix of the past hours. Nothing more. Here are the two forecasts from my trained model.",
+ "Then we add them back together. Blue is the forecast and black is the real weather. That is the whole model."],
+ "transition":"But is the paper's claim true? I ran it again."},
+{"id":"repro","title":"Reproducing the paper","seconds":66,"say":[
+ "The paper tests DLinear on ETTh1, a public dataset from an electricity transformer. That is a machine in a power grid, not the AI model. The empty circles are the paper's errors, from 4 days to 30 days ahead.",
+ "First I ran the authors' script as it is today, with three random starts. My errors were up to {{etth1.diff.336}} percent higher. That was over my 5 percent limit, so I looked for the reason.",
+ "I found it in their code history. The script had been changed. The new one learns in steps 50 times larger, so training is unstable. With their original recipe, I am within {{etth1.original.diff.720}} percent everywhere. So the result holds, but the recipe matters."],
+ "transition":"So the paper is right on its own data. What is missing?"},
+{"id":"gap","title":"The gap","seconds":45,"say":[
+ "On this side is what the paper tested: nine benchmark datasets, all with complete inputs.",
+ "On the other side is what I add. New data from the Cholistan desert. Inputs with missing values. And a very simple rival that says tomorrow will be the same as yesterday.",
+ "The bridge is the same models and the same training code, so any difference comes from the data."],
+ "transition":"Let us look at that data."}
+]}
