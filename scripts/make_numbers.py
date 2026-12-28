@@ -77,8 +77,8 @@ def collect():
 
 
 def fill(text, numbers, minus="−"):
-    """Replace {{key}} by its value. An unknown key stops the build."""
-    return re.sub(r"\{\{([^}]+)\}\}", lambda m: numbers[m[1]].replace("-", minus), text)
+    """Replace {{key}} by its value, and {{abs:key}} by the value without its sign. An unknown key stops the build."""
+    return re.sub(r"\{\{([^}]+)\}\}", lambda m: numbers[m[1].removeprefix("abs:")].lstrip("+-" if m[1].startswith("abs:") else "").replace("-", minus), text)
 
 
 if __name__ == "__main__":

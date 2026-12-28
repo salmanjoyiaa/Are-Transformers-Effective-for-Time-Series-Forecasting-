@@ -114,7 +114,11 @@ I report both recipes. The reproduction succeeds with the original recipe; the c
 
 **D28. Numbers are never typed by hand.** `scripts/make_numbers.py` reads the result files and writes `results/numbers.json`. The paper, slides, script and Q&A contain names such as `mse.DLinear.96`, which the build scripts replace by the value. `tests/test_numbers.py` checks this.
 
-**D29. One style for the slides.** The brief asked for three styles to choose from. I was later told to work without stopping, so I chose one style that follows the brief's colours and the travelling temperature line.
+**D29. The slide deck was rebuilt.** The first version had 12 mostly off-white slides, as in the brief. I then asked for a dark version that explains more: the paper, forecasting, Transformers, my contribution, the data, the training and a live model. The deck now has 17 slides and a closing slide, in black, dark blue and off-white. Dark blue lines are hard to see on black, so DLinear is drawn in a lighter tint of the same blue. The slides carry few words; the explanation is in the script.
+
+**D29a. The live model.** The last slide runs the trained DLinear (336 hours in, 96 hours out, seed 2021) in JavaScript. `tests/test_live_model.py` checks that it matches PyTorch within 0.001 degrees. Its random gaps are drawn in the browser, so they are not the same masks as in the results tables. The error shown is for temperature in one test window, not the average over all windows. FEDformer is too large for a slide, so its forecasts for seven dates are saved.
+
+**D29b. The attention picture.** The link strengths on that slide come from how close two temperatures are. They show the idea of attention. They are not taken from the trained FEDformer.
 
 **D30. The map.** The outline is from Natural Earth (public domain), in its Pakistan point-of-view version. It only shows where Cholistan is and makes no statement about borders.
 

@@ -1,6 +1,7 @@
 /* === ENGINE: the travelling line, small SVG helpers and the click-step system === */
 const D = window.DATA, N = 432;
-const C = { paper:'#F7F7F3', ink:'#0C0C0E', blue:'#0B2A6F', b60:'#6D7FA9', b30:'#B6BFD4', b12:'#DFE4EC', grey:'#6E727C', g30:'#C9CBCD' };
+/* dark theme: ink is the text colour (off-white); tint is a lighter step of the dark blue, readable on black */
+const C = { paper:'#F7F7F3', ink:'#F7F7F3', bg:'#0C0C0E', blue:'#0B2A6F', tint:'#93AEF2', b60:'#6483CF', b30:'#B6BFD4', b12:'#13204A', grey:'#9A9FAB', g30:'#33363E' };
 const still = new URLSearchParams(location.search).has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const temp = D.past.concat(D.future);                       // 14 days known + 4 days to forecast, in °C
 const range = a => [Math.min(...a), Math.max(...a)];
@@ -41,7 +42,7 @@ const tempBox = (x0, x1, yTop, yBot, i0 = 0, i1 = N - 1) => { const [lo, hi] = r
 const NS = 'http://www.w3.org/2000/svg';
 function el(tag, at = {}, parent) { const e = document.createElementNS(NS, tag); for (const k in at) if (at[k] !== undefined) e.setAttribute(k, at[k]); if (parent) parent.append(e); return e; }
 const group = (p, at) => el('g', at, p);
-function text(p, x, y, s, at = {}) { const { 'font-size':size, halo, ...rest } = at, t = el('text', { x, y, class:'svg-text', fill:C.ink, ...rest }, p); if (size) t.style.fontSize = size + 'px'; if (halo) t.style.cssText += ';paint-order:stroke;stroke:' + C.paper + ';stroke-width:14px;stroke-linejoin:round'; String(s).split('\n').forEach((l, i) => { const q = el('tspan', { x, dy:i ? '1.25em' : 0 }, t); q.textContent = l; }); return t; }
+function text(p, x, y, s, at = {}) { const { 'font-size':size, halo, ...rest } = at, t = el('text', { x, y, class:'svg-text', fill:C.ink, ...rest }, p); if (size) t.style.fontSize = size + 'px'; if (halo) t.style.cssText += ';paint-order:stroke;stroke:' + C.bg + ';stroke-width:14px;stroke-linejoin:round'; String(s).split('\n').forEach((l, i) => { const q = el('tspan', { x, dy:i ? '1.25em' : 0 }, t); q.textContent = l; }); return t; }
 const path = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
 function stroke(p, pts, at = {}) { return el('path', { d:path(pts), fill:'none', stroke:C.ink, 'stroke-width':3, 'stroke-linejoin':'round', 'stroke-linecap':'round', ...at }, p); }
 /* draw a path on or off through a clip box, so dashed lines keep their dashes */
@@ -56,16 +57,17 @@ const Scenes = {};
 let current = null;
 function sync(first) {
   const s = Reveal.getCurrentSlide(), id = s.id, step = s.querySelectorAll('.fragment.visible').length, scene = Scenes[id];
-  const entering = current !== id, dur = still || first === true && step ? 0 : 1; current = id;
+  const entering = current !== id; if (entering && Scenes[current]?.leave) Scenes[current].leave();
+  const dur = still || first === true && step ? 0 : 1; current = id;
   if (!scene) { Line.to({ pts:i => [i / (N - 1) * 1920, 1100], o:0 }, dur * .6); return; }
   scene.go(step, dur, entering);
 }
 function buildAll() { for (const id in Scenes) { const sec = document.getElementById(id), svg = el('svg', { class:'stage', viewBox:'0 0 1920 1080', 'aria-hidden':'true' }); sec.insertBefore(svg, sec.firstChild); Scenes[id].build(svg, sec); } }
 
 /* --- line chart with names written at the line ends --- */
-const LOOK = { 'DLinear':{ stroke:'blue', 'stroke-width':6 }, 'FEDformer':{ stroke:'ink', 'stroke-width':4.5, 'stroke-dasharray':'16 11', 'stroke-linecap':'butt' },
+const LOOK = { 'DLinear':{ stroke:'tint', 'stroke-width':6 }, 'FEDformer':{ stroke:'ink', 'stroke-width':4.5, 'stroke-dasharray':'16 11', 'stroke-linecap':'butt' },
   'DLinear-L96':{ stroke:'b60', 'stroke-width':4 }, 'Seasonal-naive':{ stroke:'grey', 'stroke-width':2.5 }, 'Repeat-last':{ stroke:'grey', 'stroke-width':2.5, 'stroke-dasharray':'3 8' } };
 const NAME = { 'DLinear':'DLinear', 'FEDformer':'FEDformer', 'DLinear-L96':'DLinear, 96 h input', 'Seasonal-naive':'Same as yesterday', 'Repeat-last':'Last value' };
-function look(m, dark) { const o = { ...LOOK[m] }; o.stroke = dark && (o.stroke === 'ink' || o.stroke === 'blue') ? C.paper : dark ? C.b30 : C[o.stroke]; return o; }
+function look(m) { const o = { ...LOOK[m] }; o.stroke = C[o.stroke]; return o; }
 function spread(items, gap) { items.sort((a, b) => a.y - b.y); items.forEach((d, i) => { d.ly = i ? Math.max(d.y, items[i - 1].ly + gap) : d.y; }); const over = items.reduce((s, d) => s + d.ly - d.y, 0) / items.length; items.forEach(d => d.ly -= over / 2); for (let i = 1; i < items.length; i++) items[i].ly = Math.max(items[i].ly, items[i - 1].ly + gap); return items; }
 const S = (model, h, rate = 0, pattern = 'random') => D.summary.find(r => r.model === model && r.pred_len === h && Math.abs(r.rate - rate) < 1e-9 && r.pattern === pattern);

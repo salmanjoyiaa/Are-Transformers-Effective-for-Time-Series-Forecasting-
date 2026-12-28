@@ -65,32 +65,49 @@ def thumb(slide_id, clicks):
     return Image(str(small), width=88 * mm, height=49.5 * mm)
 
 
-def words(blocks):
-    return len(re.findall(r"\S+", " ".join(blocks)))
+def spoken(s):
+    """Words said aloud on one slide, without the [actions]."""
+    return len(re.sub(r"\[[^\]]*\]", "", " ".join(s["say"] + [s["transition"]])).split())
 
 
 def script(numbers, st):
     data = json.loads((ROOT / "deck" / "src" / "script.json").read_text(encoding="utf-8"))
-    main = [s for s in data["slides"] if s.get("title")]
+    main = data["slides"]
     total = sum(s["seconds"] for s in main)
-    count = sum(words(s["say"]) + words([s["transition"]]) for s in main)
-    head = f"{total // 60} min {total % 60:02d} s, {count} words, about {count / total * 60:.0f} words per minute."
-    md = ["# Speaker script", "", head, "", "**[CLICK]** means press the right arrow key. Made by `scripts/make_documents.py`; edit `deck/src/script.json` instead.", ""]
-    story = [Paragraph("Speaker script", st["h1"]), Paragraph(head + " <b>[CLICK]</b> means press the right arrow key. In the slides, S opens the notes and T shows a timer.", st["p"])]
-    clock = 0
+    count = sum(spoken(s) for s in main)
+    head = f"{total // 60} min {total % 60:02d} s, {count} spoken words, about {data['wpm']} words per minute."
+    how = "<b>[CLICK]</b> means press the right arrow key. Words in [square brackets] are actions, not speech. In the slides, S opens these notes on your screen and T shows a timer."
+    md = ["# Speaker script", "", head, "", re.sub("</?b>", "**", how), "", "Made by `scripts/make_documents.py`; edit `deck/src/script.json` instead.", ""]
+    story = [Paragraph("Speaker script", st["h1"]), Paragraph(head + " " + how, st["p"]),
+             Paragraph("<b>How to memorise it:</b> first learn only the key idea of each slide (last page). Then practise the words slide by slide. You do not need to say every word exactly.", st["p"])]
+    clock, sheet = 0, []
     for i, s in enumerate(main, 1):
         say = [escape(fill(b, numbers)) for b in s["say"]]
-        nxt = escape(fill(s["transition"], numbers))
-        when = f"{s['seconds']} seconds, from {clock // 60}:{clock % 60:02d} to {(clock + s['seconds']) // 60}:{(clock + s['seconds']) % 60:02d}"
-        clock += s["seconds"]
-        md += [f"## {i}. {s['title']}", "", f"*{when}*", ""]
+        nxt, key = escape(fill(s["transition"], numbers)), escape(fill(s["key"], numbers))
+        end = clock + s["seconds"]
+        when = f"{s['seconds']} seconds, from {clock // 60}:{clock % 60:02d} to {end // 60}:{end % 60:02d}"
+        clock = end
+        sheet.append((i, s["title"], key))
+        md += [f"## {i}. {s['title']}", "", f"*{when}*", "", f"**Remember:** {key}", "", f"**Point at:** {s['point']}", ""]
         for k, b in enumerate(say):
             md += [("**[CLICK]** " if k else "") + b.replace("&amp;", "&"), ""]
-        md += [f"**Next:** {nxt}", ""]
-        body = [Paragraph(("<font name='Bold' color='#0B2A6F'>[CLICK]</font> " if k else "") + b, st["p"]) for k, b in enumerate(say)]
-        story.append(KeepTogether([Paragraph(f"{i}. {s['title']}", st["h2"]), Paragraph(when, st["small"]), Spacer(1, 4), thumb(s["id"], len(say) - 1), Spacer(1, 6),
-                                   *body, Paragraph(f"<b>Next:</b> {nxt}", st["p"]), Spacer(1, 8)]))
-    (DOCS / "SCRIPT.md").write_text("\n".join(md), encoding="utf-8", newline="\n")
+        body = [Paragraph(("<font name='Bold' color='#0B2A6F'>[CLICK]</font> " if k else "") + re.sub(r"(\[[^\]]+\])", r"<font color='#5A5E68'>\1</font>", b), st["p"]) for k, b in enumerate(say)]
+        if s.get("demo"):
+            md += ["**Demo steps**", ""] + [f"{k}. {x}" for k, x in enumerate(s["demo"], 1)] + [""]
+            body += [Paragraph("<b>Demo steps</b>", st["p"])] + [Paragraph(f"{k}. {escape(x)}", st["a"]) for k, x in enumerate(s["demo"], 1)]
+        if nxt:
+            md += [f"**Next:** {nxt}", ""]
+            body.append(Paragraph(f"<b>Next:</b> {nxt}", st["p"]))
+        clicks = len(say) - 1
+        side = [Paragraph(f"<b>Remember:</b> {key}", st["p"]), Paragraph(f"<b>Point at:</b> {escape(s['point'])}", st["p"])]
+        top = Table([[thumb(s["id"], clicks), side]], colWidths=[93 * mm, 81 * mm])
+        top.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0)]))
+        story.append(KeepTogether([Paragraph(f"{i}. {s['title']}", st["h2"]), Paragraph(when, st["small"]), Spacer(1, 4), top, Spacer(1, 4), *body, Spacer(1, 8)]))
+    md += ["## Memory sheet", "", "| Slide | Key idea |", "|---|---|"] + [f"| {i}. {t} | {k} |" for i, t, k in sheet]
+    rows = Table([[Paragraph(f"<b>{i}. {escape(t)}</b>", st["cell"]), Paragraph(k, st["cell"])] for i, t, k in sheet], colWidths=[62 * mm, 112 * mm])
+    rows.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, -1), .4, PALE), ("LEFTPADDING", (0, 0), (-1, -1), 0), ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
+    story += [PageBreak(), Paragraph("Memory sheet: one idea per slide", st["h1"]), rows]
+    (DOCS / "SCRIPT.md").write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
     build(DOCS / "SCRIPT.pdf", "Speaker script", story)
     return total, count
 
@@ -121,4 +138,5 @@ if __name__ == "__main__":
     numbers = json.loads((ROOT / "results" / "numbers.json").read_text(encoding="utf-8"))
     styles = setup()
     print("seconds %d, words %d" % script(numbers, styles))
-    qa(numbers, styles)
+    if (DOCS / "src" / "qa.json").exists():
+        qa(numbers, styles)

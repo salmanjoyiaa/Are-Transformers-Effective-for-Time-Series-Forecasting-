@@ -3,6 +3,7 @@
 Needs the trained models in runs/ for the example forecast, so it is run once after training;
 the slides themselves are built from the saved JSON.
 """
+import base64
 import json
 import sys
 from pathlib import Path
@@ -29,6 +30,19 @@ def pick_window(series):
     midnight = np.flatnonzero(series.dates.dt.hour.to_numpy()[starts] == 19)
     order = midnight[np.argsort(e[midnight])]
     return int(starts[order[len(order) // 2]])
+
+
+def live_model(s, k, net):
+    """Weights and test temperatures for the model that runs inside the last slide."""
+    b64 = lambda t: base64.b64encode(t.detach().numpy().astype("<f4").tobytes()).decode()  # noqa: E731
+    first = s.test_start - L
+    f = RES / "cholistan" / "fedformer_live.json"
+    out = {"model": "DLinear, 336 h input, 96 h forecast, seed 2021", "mean": s.mean[k], "std": s.std[k], "look_back": L, "horizon": H,
+           "first_hour_utc": str(s.dates[first]), "temperature": s.raw[first:, k].tolist(),
+           "trend_w": b64(net.Linear_Trend.weight), "trend_b": b64(net.Linear_Trend.bias),
+           "rest_w": b64(net.Linear_Seasonal.weight), "rest_b": b64(net.Linear_Seasonal.bias),
+           "fedformer": json.loads(f.read_text()) if f.exists() else []}
+    (RES / "live_model.json").write_text(json.dumps(out) + "\n", newline="\n")
 
 
 def main():
@@ -84,6 +98,11 @@ def main():
         fed = models._import_from(models.FED, "models.FEDformer").Model(models.fedformer_config(H, 5))
     out["parameters"] = {"DLinear": sum(p.numel() for p in net.parameters()),
                          "FEDformer": sum(p.numel() for p in fed.parameters() if p.requires_grad)}
+    out["paper_etth1"] = json.loads(pd.read_csv(RES / "paper_table2_etth1.csv").to_json(orient="records"))
+    out["curves"] = [c for c in json.loads((RES / "cholistan" / "training_curves.json").read_text()) if c["pred_len"] == H]
+    i = np.arange(w[0] - L, w[0] + H)
+    out["signals"] = {c: r(s.raw[i, j], 1) for j, c in enumerate(s.columns)}  # 18 days of all five variables
+    live_model(s, k, net)
     (RES / "deck_data.json").write_text(json.dumps(out) + "\n", newline="\n")
     print(out["window"], out["parameters"], (RES / "deck_data.json").stat().st_size)
 

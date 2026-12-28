@@ -8,83 +8,126 @@
 <body>
 <div class="reveal"><div class="slides">
 
-<section id="title" class="dark" data-background-color="#0B2A6F">
+<section id="title" data-background-color="#0B2A6F">
   <h1>Do simple forecasters still win in the desert?</h1>
-  <div class="abs lead" style="left:124px;top:410px;width:900px;color:#DFE4EC">Muhammad Salman Iqbal<br>MS Robotics &amp; AI, NUST</div>
+  <div class="abs lead" style="left:124px;top:410px;width:900px">Muhammad Salman Iqbal<br>MS Robotics &amp; AI, NUST</div>
   <!-- notes:title -->
 </section>
 
-<section id="why" data-background-color="#F7F7F3">
-  <h2>When a desert weather sensor fails, the forecast loses its eyes</h2>
+<section id="paper" data-background-color="#0C0C0E">
+  <h1 style="font-size:138px;width:1640px;top:150px">Are Transformers Effective for Time Series Forecasting?</h1>
+  <div class="abs lead" style="left:126px;top:640px;width:1200px">Ailing Zeng, Muxi Chen, Lei Zhang, Qiang Xu<br><span style="color:var(--grey)">AAAI Conference on Artificial Intelligence, 2023</span></div>
   <i class="fragment step"></i>
-  <!-- notes:why -->
+  <!-- notes:paper -->
 </section>
 
-<section id="window" data-background-color="#F7F7F3">
-  <h2>Forecasting means using the recent past to draw the near future</h2>
+<section id="window" data-background-color="#0C0C0E">
+  <h2 id="window-h">Forecasting: use the past to draw the future</h2>
   <i class="fragment step"></i><i class="fragment step"></i><i class="fragment step"></i>
   <!-- notes:window -->
 </section>
 
-<section id="question" data-background-color="#F7F7F3">
-  <h2>Does forecasting really need a machine this big?</h2>
-  <i class="fragment step"></i>
-  <!-- notes:question -->
+<section id="joke" data-background-color="#0C0C0E">
+  <h2 id="joke-h">“Transformer”? Not this one</h2>
+  <i class="fragment step"></i><i class="fragment step"></i>
+  <!-- notes:joke -->
 </section>
 
-<section id="dlinear" data-background-color="#F7F7F3">
-  <h2>DLinear splits the line, forecasts each part, then adds them back</h2>
+<section id="attention" data-background-color="#0C0C0E">
+  <h2 id="attention-h">A Transformer lets every hour look at every other hour</h2>
+  <i class="fragment step"></i><i class="fragment step"></i>
+  <!-- notes:attention -->
+</section>
+
+<section id="popular" data-background-color="#0C0C0E">
+  <h2 id="popular-h">Transformers won at language, so people tried them on time</h2>
+  <i class="fragment step"></i><i class="fragment step"></i>
+  <!-- notes:popular -->
+</section>
+
+<section id="problem" data-background-color="#0C0C0E">
+  <h2 id="problem-h">Do we need a model this big, and can it survive a broken sensor?</h2>
+  <i class="fragment step"></i>
+  <!-- notes:problem -->
+</section>
+
+<section id="claim" data-background-color="#0C0C0E">
+  <h2 id="claim-h">The paper’s claim: the simple model usually wins</h2>
+  <i class="fragment step"></i>
+  <!-- notes:claim -->
+</section>
+
+<section id="dlinear" data-background-color="#0C0C0E">
+  <h2 id="dlinear-h">DLinear splits the line, forecasts each part, then adds them back</h2>
   <i class="fragment step"></i><i class="fragment step"></i><i class="fragment step"></i>
   <!-- notes:dlinear -->
 </section>
 
-<section id="repro" data-background-color="#F7F7F3">
-  <h2>The paper’s result holds when I use the authors’ original recipe</h2>
+<section id="contribution" data-background-color="#0B2A6F">
+  <h2 id="contribution-h">The paper stops here. My work crosses to the desert</h2>
+  <i class="fragment step"></i><i class="fragment step"></i><i class="fragment step"></i><i class="fragment step"></i>
+  <!-- notes:contribution -->
+</section>
+
+<section id="repro" data-background-color="#0C0C0E">
+  <h2 id="repro-h">The paper’s result holds when I use the authors’ original recipe</h2>
   <i class="fragment step"></i><i class="fragment step"></i>
   <!-- notes:repro -->
 </section>
 
-<section id="gap" class="dark" data-background-color="#0C0C0E">
-  <h2>The paper used complete benchmark data. I take the same models to a desert with failing sensors</h2>
-  <i class="fragment step"></i><i class="fragment step"></i>
-  <!-- notes:gap -->
-</section>
-
-<section id="data" data-background-color="#F7F7F3">
+<section id="data" data-background-color="#0C0C0E">
   <h2 id="data-h"></h2>
-  <i class="fragment step"></i>
+  <i class="fragment step"></i><i class="fragment step"></i>
   <!-- notes:data -->
 </section>
 
-<section id="clean" data-background-color="#F7F7F3">
+<section id="training" data-background-color="#0C0C0E">
+  <h2 id="training-h">Training: guess, compare, correct, and repeat</h2>
+  <i class="fragment step"></i><i class="fragment step"></i>
+  <!-- notes:training -->
+</section>
+
+<section id="clean" data-background-color="#0C0C0E">
   <h2 id="clean-h"></h2>
   <i class="fragment step"></i><i class="fragment step"></i>
   <!-- notes:clean -->
 </section>
 
-<section id="holes" data-background-color="#F7F7F3">
+<section id="holes" data-background-color="#0C0C0E">
   <h2 id="holes-h"></h2>
   <i class="fragment step"></i><i class="fragment step"></i><i class="fragment step"></i><i class="fragment step"></i>
   <!-- notes:holes -->
 </section>
 
-<section id="answer" class="dark" data-background-color="#0B2A6F">
-  <h2 id="answer-h" style="font-size:88px;width:1640px;top:96px"></h2>
+<section id="answer" data-background-color="#0B2A6F">
+  <h2 id="answer-h"></h2>
   <i class="fragment step"></i>
   <!-- notes:answer -->
 </section>
 
-<section id="thanks" class="dark" data-background-color="#0B2A6F">
+<section id="live" data-background-color="#0C0C0E">
+  <h2 id="live-h">Now watch the model work, live</h2>
+  <div class="panel">
+    <button id="lv-play" aria-pressed="false">Play</button>
+    <label>Date <input id="lv-date" type="range" min="0" step="1" style="width:360px"></label>
+    <label>Missing <input id="lv-rate" type="range" min="0" max="30" step="5" value="0" style="width:180px"><output id="lv-rate-o">0%</output></label>
+    <button id="lv-kind" aria-pressed="false">24-hour outages</button>
+    <button id="lv-fed">Saved FEDformer</button>
+  </div>
+  <!-- notes:live -->
+</section>
+
+<section id="thanks" data-background-color="#0B2A6F">
   <h1>Thank you. What would you like to ask?</h1>
-  <div class="abs lead" style="left:124px;top:410px;width:1500px;color:#DFE4EC">Code, data and results<br>github.com/salmanjoyiaa/Are-Transformers-Effective-for-Time-Series-Forecasting-</div>
+  <div class="abs lead" style="left:124px;top:410px;width:1500px">Code, data and results<br>github.com/salmanjoyiaa/Are-Transformers-Effective-for-Time-Series-Forecasting-</div>
   <!-- notes:thanks -->
 </section>
 
-<section id="b1" data-background-color="#F7F7F3"><h2>Backup: every model on clean data</h2><!-- notes:b1 --></section>
-<section id="b2" data-background-color="#F7F7F3"><h2>Backup: is the difference bigger than chance?</h2><!-- notes:b2 --></section>
-<section id="b3" data-background-color="#F7F7F3"><h2>Backup: wind is the hardest variable to forecast</h2><!-- notes:b3 --></section>
-<section id="b4" data-background-color="#F7F7F3"><h2>Backup: error rise for every missing rate</h2><!-- notes:b4 --></section>
-<section id="b5" data-background-color="#F7F7F3"><h2>Backup: how each model was trained</h2><!-- notes:b5 --></section>
+<section id="b1" data-background-color="#0C0C0E"><h2>Backup: every model on clean data</h2><!-- notes:b1 --></section>
+<section id="b2" data-background-color="#0C0C0E"><h2>Backup: is the difference bigger than chance?</h2><!-- notes:b2 --></section>
+<section id="b3" data-background-color="#0C0C0E"><h2>Backup: wind is the hardest variable to forecast</h2><!-- notes:b3 --></section>
+<section id="b4" data-background-color="#0C0C0E"><h2>Backup: error rise for every missing rate</h2><!-- notes:b4 --></section>
+<section id="b5" data-background-color="#0C0C0E"><h2>Backup: how each model was trained</h2><!-- notes:b5 --></section>
 
 </div></div>
 <div id="timer"></div>
