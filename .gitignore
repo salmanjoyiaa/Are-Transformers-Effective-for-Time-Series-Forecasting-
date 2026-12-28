@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# large or re-creatable training output (metrics are copied to results/)
+runs/
+*.pth
+# ETTh1 is downloaded by scripts/download_etth1.py, not redistributed here
+data/raw/ETTh1.csv
