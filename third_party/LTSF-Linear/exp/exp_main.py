@@ -10,6 +10,7 @@ import torch
 import torch.nn as nn
 from torch import optim
 
+import json
 import os
 import time
 
@@ -289,6 +290,9 @@ class Exp_Main(Exp_Basic):
 
         mae, mse, rmse, mape, mspe, rse, corr = metric(preds, trues)
         print('mse:{}, mae:{}'.format(mse, mae))
+        with open('metrics.json', 'w') as fj:
+            json.dump({'mse': float(mse), 'mae': float(mae), 'test_windows': int(preds.shape[0]),
+                       'pred_len': int(preds.shape[1]), 'channels': int(preds.shape[2])}, fj, indent=2)
         f = open("result.txt", 'a')
         f.write(setting + "  \n")
         f.write('mse:{}, mae:{}, rse:{}, corr:{}'.format(mse, mae, rse, corr))
@@ -297,7 +301,7 @@ class Exp_Main(Exp_Basic):
         f.close()
 
         # np.save(folder_path + 'metrics.npy', np.array([mae, mse, rmse, mape, mspe,rse, corr]))
-        np.save(folder_path + 'pred.npy', preds)
+        # np.save(folder_path + 'pred.npy', preds)  # off: large, and re-creatable from the checkpoint
         # np.save(folder_path + 'true.npy', trues)
         # np.save(folder_path + 'x.npy', inputx)
         return
