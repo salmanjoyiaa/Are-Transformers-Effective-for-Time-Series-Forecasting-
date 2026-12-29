@@ -131,3 +131,11 @@ I report both recipes. The reproduction succeeds with the original recipe; the c
 - **Desert scene.** Dunes, fort and camels are drawn by code (`deck/src/desert.js`), so there is no image licence to worry about. The hour moves the sun. The temperature changes the haze and the thermometer. The fort is a drawing inspired by Derawar Fort, not a measured copy.
 - **No outage in the live scene.** I tried it. In this one example the miss hardly changed, or even became smaller, but the average over the test period clearly rises. One example would mislead, so the outage result is shown only as an average on its own slide.
 - **The live example** is the test case with the median DLinear error that starts at midnight. It was not chosen because it looks good. The slide also shows the average over the whole test period.
+
+## Slides, third version
+
+- **More concepts.** New slides explain the inside of a Transformer, query/key/value, FEDformer's waves, the authors' shuffle test and DLinear's learned weights. The facts were checked in the papers: attention, 6 encoder layers and 8 heads in arXiv 1706.03762; 64 modes in arXiv 2201.12740; shuffle results in Table 5 of arXiv 2205.13504.
+- **The shuffle result is mixed, so I show both datasets.** On exchange rates the Transformers did not notice shuffling. On ETTh1, FEDformer lost 73%. Showing only the first would be unfair.
+- **"64 waves at most".** FEDformer asks for 64 modes, but a 96-hour input has fewer than that, so the code keeps all it can.
+- **Illustrations are named as illustrations.** The attention lines use a simple similarity rule, not weights from a trained Transformer. The weight map and the wave sums use my real model and data.
+- **The load-shedding joke is gone.** The slide now compares the electrical transformer with the AI Transformer.

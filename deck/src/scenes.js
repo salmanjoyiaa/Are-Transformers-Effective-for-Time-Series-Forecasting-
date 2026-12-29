@@ -10,12 +10,16 @@ const R0 = D.report, TEXT = {
   title: { caps:[''], hold:[6] },
   thanks: { caps:[''], hold:[5] },
   window: { h:'Forecasting uses the past to predict the future', caps:['A time series is one value after another in time. This one is air temperature.', 'A <b>forecaster</b> is a computer model. It studies the <i>known past</i>…', '…and draws the <b>next 4 days</b>. White is what really happened.', 'The gap between the two is the <b>error</b>. A smaller gap means a better forecaster.', 'Slide forward and repeat thousands of times. The average error is the score.'] },
-  joke: { heads:['“Transformer”? In Pakistan, it means this one', '', 'My Transformer lives inside a computer'], caps:['When it fails, the whole street knows.', '', 'It is an AI model. It works on data, not on voltage.'], hold:[7, 4, 5] },
-  attention: { h:'A Transformer compares every hour with every other hour', caps:['Four days of temperature. Each dot is one hour.', 'This is <b>attention</b>: the newest hour decides which past hours matter. Thicker line, more attention.', 'Every hour does this, layer after layer. Powerful, but very heavy.'] },
-  popular: { h:'Transformers won at language, so people tried them on time', caps:['2017: built for translation. Today it is the <b>T in ChatGPT</b>.', '2021 to 2022: researchers rebuilt it to forecast weather, traffic and electricity.', '2023: this paper asks whether those models are really better than simple ones.'] },
+  twins: { h:'Same name, two very different machines', caps:['The <i>electrical transformer</i>: a coil makes a changing magnetic field, and a second coil catches it.', 'The <b>AI Transformer</b>: every input looks at every other input and takes what it needs.', 'One changes <i>voltage</i>. The other changes <b>information</b>. This talk is about the second one.'], hold:[5, 5, 7] },
+  inside: { h:'Inside a Transformer: five steps from past to forecast', caps:['It starts with the past values.', '<i>Embedding.</i> Each hour becomes a list of numbers that the model can work with.', '<i>Position.</i> A code is added, because attention alone does not know what came first.', '<i>Attention and feed-forward.</i> The hours share information. This block repeats several times.', 'The last layer turns the result into the <b>forecast</b>.'] },
+  attention: { h:'Attention: each hour chooses which other hours to listen to', caps:['Four days of temperature. Each dot is one hour.', 'The newest hour compares itself with the others. <b>Thicker line, more attention.</b>', 'Every hour does the same. The map on the right holds all the links at once.'] },
+  fed: { h:'FEDformer, the Transformer I test, listens to waves', caps:['One wave of 24 hours already looks like day and night.', 'Turning circles add up. With 6 waves, the weather begins to appear.', 'With 40 waves, the curve is almost complete. FEDformer applies attention to <b>waves</b>, not hours.'], hold:[6, 6.5, 8] },
+  order: { h:'The paper’s doubt: attention can lose the order of time', caps:['In a time series, the order carries the meaning: morning, noon, night.', 'So the authors <b>shuffled the input</b>. A model that uses the order must now get worse.', 'On exchange rates, only the linear model noticed. On ETTh1, FEDformer noticed too.'], hold:[4, 5, 8] },
+  popular: { h:'Why Transformers became popular', caps:['2017: built for translation. Today it is the <b>T in ChatGPT</b>.', '2018 to 2020: it spread from text to images.', '2021 to 2022: researchers rebuilt it to forecast weather, traffic and electricity.', '2023: this paper asks whether those models are really better than simple ones.'] },
   problem: { h:'Two problems: the model is huge, and sensors fail', caps:['<i>Problem 1.</i> A Transformer needs about {{params.ratio}} times more weights. Are they worth it?', '<i>Problem 2.</i> In a desert, sensors stop working. Which model survives missing data?'] },
-  claim: { h:'The paper’s answer: the simple model usually wins', caps:['Forecast error of FEDformer, a strong Transformer. Further left is better.', '<b>DLinear</b>, a very simple model, has less error. The gap grows for longer forecasts.', 'And the data? It was recorded on a real <b>electricity transformer</b>.'] },
+  claim: { h:'The paper’s answer: the simple model usually wins', caps:['Forecast error of FEDformer, a strong Transformer. Further left is better.', '<b>DLinear</b>, a very simple model, has less error. The gap grows for longer forecasts.', 'The authors tested nine public datasets. This one, ETTh1, comes from a real electricity transformer.'] },
   dlinear: { h:'How the simple model works: split, forecast, add', caps:['Start with 14 days of real temperature.', '<i>Split.</i> The slow <b>trend</b> goes up. The daily swing stays below.', '<i>Forecast.</i> Each part gets one linear layer: a weighted sum of past hours.', '<i>Add.</i> Together they give the <b>forecast</b>. That is the whole model.'] },
+  weights: { h:'Open the box: the model learned that a day has 24 hours', caps:['These are the real weights of my trained DLinear. Bright means “this past hour matters”.', 'The average weight for each hour back in time. It peaks at <b>24, 48, 72 and 96 hours</b>.', 'Nobody told it about days. A simple model can also be <b>read and explained</b>.'], hold:[6, 6, 5] },
   contribution: { h:'The paper never went to the desert. I built the bridge', caps:['Four pillars take the paper’s question to Cholistan.', '<i>Repeat it.</i> Can I get the same result as the authors?', '<i>Move it.</i> Does it hold on Pakistani desert weather?', '<i>Break it.</i> What happens when sensor readings disappear?', '<i>Be fair.</i> Is it still true when both models see the same past?'], hold:[2.8, 3, 3, 3, 6.5] },
   repro: { h:'I repeated the paper, and its result is real', caps:['White circles: the errors printed in the paper.', 'The authors’ script, as it is online today, gave me up to {{abs:etth1.diff.336}}% more error.', 'Their <b>original training recipe</b> brought me within {{abs:etth1.original.diff.720}}% of the paper everywhere.'] },
   data: { h:'My data: four years of Cholistan weather, every hour', caps:['Five measurements near Derawar Fort, 2020 to 2023. Source: Open-Meteo reanalysis.', `One year. Each column is a day, and brighter is hotter: from ${Math.round(R0.min.temperature_2m)} to ${Math.round(R0.max.temperature_2m)} °C over the four years.`, 'Split in time order. The model is tested only on weather it has <b>never seen</b>.'] },
@@ -28,6 +32,11 @@ const R0 = D.report, TEXT = {
 /* === SCENES: one per slide. go(step) always describes the complete picture for that step === */
 const lineRange = range(temp);
 const deg = v => `${Math.round(v)} °C`;
+
+/* a key term: thin rule, name, short meaning */
+function term(p, x, y, w, name, meaning, col = C.ink) { const g = group(p); el('line', { x1:x, x2:x + w, y1:y, y2:y, stroke:col === C.ink ? C.g30 : col, 'stroke-width':2.5 }, g); text(g, x, y + 50, name, { 'font-size':36, class:'svg-text svg-num', fill:col }); text(g, x, y + 94, meaning, { 'font-size':27, fill:C.b30 }); return g; }
+const come = (g, on, dur, delay = 0) => { fade(g, on, dur, delay); T(g, { y:on ? 0 : 26 }, dur * .7, on ? delay : 0, 'power3.out'); }; // rise and appear
+let loops = {}; const every = (id, f) => { let c = 0; gsap.ticker.add(() => { if (current === id && ++c % 2 === 0) f(still ? 1.3 : clock); }); }; // slow movement that never stops
 
 /* --- 1 and last: Cholistan before sunrise, and after sunset --- */
 function desertCanvas(sec) { const cv = document.createElement('canvas'); cv.width = 1920; cv.height = 1080; cv.className = 'scene'; sec.insertBefore(cv, sec.firstChild); return cv.getContext('2d'); }
@@ -46,104 +55,146 @@ Scenes.thanks = skyScene('thanks', 18.7, 20.1, 300);
 /* --- 3: sliding window, real forecasts from the 96-hour DLinear --- */
 Scenes.window = {
   build(svg) {
-    this.pts = tempBox(120, 1800, 340, 780); const [lo, hi] = lineRange, sx = scale(0, N - 1, 120, 1800), sy = scale(lo, hi, 780, 340); this.sx = sx;
+    this.pts = tempBox(120, 1800, 290, 590); const [lo, hi] = lineRange, sx = scale(0, N - 1, 120, 1800), sy = scale(lo, hi, 590, 290); this.sx = sx;
     const w = sx(96) - sx(0); this.w = w;
     this.win = group(svg);
-    el('rect', { x:120, y:290, width:w, height:540, fill:C.b12 }, this.win);
-    el('rect', { x:120 + w, y:290, width:w, height:540, fill:'none', stroke:C.tint, 'stroke-width':3, 'stroke-dasharray':'12 9' }, this.win);
-    text(this.win, 120 + w / 2, 866, 'Known past', { 'text-anchor':'middle', 'font-size':36 }); text(this.win, 120 + w / 2, 908, '4 days', { 'text-anchor':'middle', fill:C.grey });
-    text(this.win, 120 + 1.5 * w, 866, 'Forecast', { 'text-anchor':'middle', 'font-size':36, fill:C.tint, 'font-weight':600 }); text(this.win, 120 + 1.5 * w, 908, 'next 4 days', { 'text-anchor':'middle', fill:C.grey });
+    el('rect', { x:120, y:262, width:w, height:356, fill:C.b12 }, this.win);
+    el('rect', { x:120 + w, y:262, width:w, height:356, fill:'none', stroke:C.tint, 'stroke-width':3, 'stroke-dasharray':'12 9' }, this.win);
+    text(this.win, 120 + w / 2, 662, 'Known past', { 'text-anchor':'middle', 'font-size':36 }); text(this.win, 120 + w / 2, 700, '4 days', { 'text-anchor':'middle', fill:C.grey });
+    text(this.win, 120 + 1.5 * w, 662, 'Forecast', { 'text-anchor':'middle', 'font-size':36, fill:C.tint, 'font-weight':600 }); text(this.win, 120 + 1.5 * w, 700, 'next 4 days', { 'text-anchor':'middle', fill:C.grey });
     this.f = D.slide3.map(s => { const n = stroke(svg, s.forecast.map((v, i) => [sx(s.at + 96 + i), sy(v)]), { stroke:C.tint, 'stroke-width':6 }); return wipe(n, svg, sx(s.at + 95), 280, w + 20, 600); });
     const w0 = D.slide3[0], top = w0.forecast.map((v, i) => [sx(97 + i), sy(v)]), low = w0.forecast.map((_, i) => [sx(97 + i), sy(temp[Math.min(N - 1, w0.at + 96 + i)])]).reverse(); // the gap between forecast and truth
-    this.gap = wipe(el('path', { d:path(top.concat(low)) + 'Z', fill:C.tint, opacity:.42 }, svg), svg, sx(95), 280, w + 20, 600); this.gl = text(svg, sx(192) + 26, 350, 'error', { fill:C.tint, 'font-size':40, 'font-weight':600 });
-    this.k = text(svg, 120, 990, 'Real temperature in Cholistan over 18 days, with real DLinear forecasts', { fill:C.grey });
+    this.gap = wipe(el('path', { d:path(top.concat(low)) + 'Z', fill:C.tint, opacity:.42 }, svg), svg, sx(95), 280, w + 20, 600); this.gl = text(svg, sx(192) + 26, 310, 'error', { fill:C.tint, 'font-size':40, 'font-weight':600 });
+    this.k = text(svg, 1800, 750, 'Cholistan, 18 days, real DLinear forecasts', { fill:C.grey, 'text-anchor':'end' });
+    this.terms = [term(svg, 120, 780, 370, 'Time series', 'values in time order,\nhere one every hour'), term(svg, 540, 780, 370, 'Look-back window', 'how much past the\nmodel is allowed to see'), term(svg, 960, 780, 370, 'Horizon', 'how far ahead it\nmust predict', C.tint), term(svg, 1380, 780, 420, 'Mean squared error', 'Each miss is squared,\nso big misses cost more', C.tint)];
+    this.sq = [[1380, 2], [1550, 4]].map(([x, k]) => { const g = group(svg), q = el('rect', { x, y:1040 - k * 20, width:k * 20, height:k * 20, fill:C.tint, opacity:.85 }, g); text(g, x + k * 20 + 12, 1036, k === 2 ? '2° → 4' : '4° → 16', { 'font-size':26 }); return [g, q, k]; });
   },
   go(step, dur, entering) {
     const W = this.win, put = (k, d) => { const at = D.slide3[k].at; T(W, { x:this.sx(at) - 120 }, d * 1.3, 0, 'power3.inOut'); this.f.forEach((n, i) => open(n, step > 1 && i === k, d * 1.4, d ? (step === 4 ? 1 : .2) : 0)); Line.to({ pts:this.pts, w:step ? 3 : 5, from:entering && d ? 0 : undefined, a:i => !step ? 1 : i >= at && i <= at + 96 ? 1 : step > 1 && i > at + 96 && i <= at + 192 ? .8 : .14 }, d * (entering ? 2.2 : 1.1)); };
     if (this.more) this.more.kill(); fade(W, step > 0, dur); put(step === 4 ? (dur ? 1 : 2) : 0, dur); if (step === 4 && dur) this.more = gsap.delayedCall(2.6, () => put(2, 1));
-    open(this.gap, step === 3, dur * 1.3, 0); fade(this.gap, step === 3, dur); fade(this.gl, step === 3, dur, .8); fade(this.k, true, dur, .6);
+    open(this.gap, step === 3, dur * 1.3, 0); fade(this.gap, step === 3, dur); fade(this.gl, step === 3, dur, .8); fade(this.k, true, dur, .6); [0, 1, 2, 3].forEach(i => come(this.terms[i], step >= i, dur, .3)); this.sq.forEach(([g, q, k], i) => { fade(g, step >= 3, dur, .9 + .5 * i); T(q, { attr:{ width:step >= 3 ? k * 20 : 0, height:step >= 3 ? k * 20 : 0, y:1040 - (step >= 3 ? k * 20 : 0) } }, dur * .9, .9 + .5 * i, 'back.out(1.4)'); });
   } };
 
-/* --- 4: the other transformer --- */
-function poleTransformer(p) { // two poles, a platform, a tank with cooling fins, three insulators
-  const g = group(p), L = (x1, y1, x2, y2, w = 5, c = C.b30) => el('line', { x1, y1, x2, y2, stroke:c, 'stroke-width':w, 'stroke-linecap':'round' }, g), R = (x, y, w, h, f, at = {}) => el('rect', { x, y, width:w, height:h, fill:f, ...at }, g);
-  R(-262, -330, 22, 930, C.g30); R(240, -330, 22, 930, C.g30); R(-310, -300, 620, 18, C.g30); R(-285, 178, 570, 22, C.g30);
-  for (let i = 0; i < 5; i++) { R(-206 + i * 13, -40, 7, 190, C.b60); R(147 + i * 13, -40, 7, 190, C.b60); }
-  R(-138, -70, 276, 246, C.blue, { rx:14, stroke:C.tint, 'stroke-width':4 }); R(-96, -112, 192, 30, C.blue, { rx:15, stroke:C.tint, 'stroke-width':4 });
-  [-78, 0, 78].forEach((x, i) => { for (let k = 0; k < 4; k++) R(x - 13 + k * 1.5, -128 - k * 13, 26 - k * 3, 8, C.b30, { rx:4 }); el('path', { d:`M${x} -180Q${x + 20} -240 ${-200 + i * 200} -291`, fill:'none', stroke:C.b30, 'stroke-width':3 }, g); });
-  const plate = group(g); el('rect', { x:-62, y:14, width:124, height:62, fill:C.paper }, plate); text(plate, 0, 57, '11 kV', { fill:C.bg, 'text-anchor':'middle', 'font-size':34, 'font-weight':700 });
-  return { g, plate };
-}
-Scenes.joke = {
-  build(svg, sec) {
-    this.street = group(svg); this.win = group(svg);
-    const roof = [[60, 250, 730], [300, 210, 660], [500, 280, 770], [770, 190, 700]];
-    roof.forEach(([x, w, y], q) => { el('rect', { x, y, width:w, height:1080 - y, fill:'#1A1C22' }, this.street); el('rect', { x:x + 26, y:y - 44, width:64, height:44, rx:8, fill:C.g30 }, this.street); // roof water tank
-      for (let r = 0; r < 3; r++) for (let c = 0; c < Math.floor(w / 72); c++) if ((r * 3 + c * 5 + q) % 4) el('rect', { x:x + 26 + c * 68, y:y + 42 + r * 84, width:34, height:46, fill:C.b30 }, this.win); });
-    this.pole = group(svg); this.t = poleTransformer(this.pole); gsap.set(this.pole, { x:1400, y:480 });
-    this.net = group(this.pole); const nx = [-96, -32, 32, 96], ny = [-36, 50, 136];
-    ny.slice(1).forEach((y, r) => nx.forEach(a => nx.forEach(b => el('line', { x1:a, y1:ny[r], x2:b, y2:y, stroke:C.tint, 'stroke-width':1.6, opacity:.7 }, this.net)))); ny.forEach(y => nx.forEach(x => el('circle', { cx:x, cy:y, r:9, fill:C.paper }, this.net)));
-    this.zap = group(this.pole); [[-150, -190, 1], [120, -210, -1], [20, -250, 1]].forEach(([x, y, s]) => el('path', { d:`M${x} ${y}l${30 * s} -46l${-14 * s} 4l${22 * s} -46l${-52 * s} 58l${16 * s} -4z`, fill:C.paper }, this.zap));
-    this.dark = text(svg, 960, 560, 'Load-shedding.', { 'font-size':96, class:'svg-text svg-num', 'text-anchor':'middle', fill:C.grey });
+/* --- 3: two machines with one name --- */
+Scenes.twins = {
+  build(svg) {
+    const L = this.L = group(svg), R = this.R = group(svg), cx = 525; text(L, cx, 296, 'Electrical transformer', { 'font-size':44, class:'svg-text svg-num', 'text-anchor':'middle' }); text(R, 1395, 296, 'AI Transformer', { 'font-size':44, class:'svg-text svg-num', 'text-anchor':'middle', fill:C.tint });
+    el('rect', { x:cx - 130, y:362, width:260, height:240, rx:10, fill:'none', stroke:C.g30, 'stroke-width':44 }, L); this.flux = el('rect', { x:cx - 130, y:362, width:260, height:240, rx:10, fill:'none', stroke:C.tint, 'stroke-width':5, 'stroke-dasharray':'16 18', 'stroke-linecap':'round' }, L);
+    const coil = (x, n, h, c, w) => { for (let i = 0; i < n; i++) { const y = 482 - h / 2 + i * h / (n - 1); el('path', { d:`M${x - 36} ${y + 5}C${x - 36} ${y - 9} ${x + 36} ${y - 9} ${x + 36} ${y + 5}`, fill:'none', stroke:c, 'stroke-width':w, 'stroke-linecap':'round' }, L); } }; coil(cx - 130, 13, 170, C.ink, 6); coil(cx + 130, 4, 78, C.b30, 9);
+    this.in = el('path', { fill:'none', stroke:C.ink, 'stroke-width':5 }, L); this.out = el('path', { fill:'none', stroke:C.b30, 'stroke-width':5 }, L);
+    text(L, 120, 640, '11,000 volts in', { fill:C.ink }); text(L, 930, 640, '400 volts out', { 'text-anchor':'end', fill:C.b30 }); text(L, cx, 490, 'magnetic\nfield', { 'text-anchor':'middle', fill:C.tint, 'font-size':26 });
+    const Y = i => 366 + i * 46; this.v = [.45, .8, 1, .7, .35, .55]; this.links = []; for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) this.links.push([el('path', { d:`M1200 ${Y(a)}C1320 ${Y(a)} 1450 ${Y(b)} 1580 ${Y(b)}`, fill:'none', stroke:C.tint, 'stroke-width':1 + 6 * Math.max(0, 1 - Math.abs(this.v[a] - this.v[b]) * 2.6) }, R), a, b]);
+    this.bars = [0, 1, 2, 3, 4, 5].map(i => { el('rect', { x:1190 - 150 * this.v[i], y:Y(i) - 13, width:150 * this.v[i], height:26, fill:C.ink }, R); return el('rect', { x:1590, y:Y(i) - 13, width:60, height:26, fill:C.tint }, R); });
+    text(R, 1190, 640, 'data in', { 'text-anchor':'end' }); text(R, 1590, 640, 'new meaning out', { fill:C.tint }); this.mid = text(R, 1390, 640, 'attention', { 'text-anchor':'middle', fill:C.b30, halo:1 });
+    this.rows = [['changes', 'the voltage', 'information'], ['works by', 'a magnetic field', 'attention'], ['can it learn?', 'no, the coils are fixed', 'yes, from examples'], ['you meet it', 'on a street pole', 'inside ChatGPT'], ['born', 'in the 1880s', 'in 2017']].map(([k, a, b], i) => { const g = group(svg), y = 742 + i * 66; el('line', { x1:120, x2:1800, y1:y - 42, y2:y - 42, stroke:C.g30, 'stroke-width':1.5 }, g); text(g, 960, y, k, { 'text-anchor':'middle', fill:C.grey }); text(g, 780, y, a, { 'text-anchor':'end', 'font-size':34 }); const r = group(svg); text(r, 1140, y, b, { 'font-size':34, fill:C.tint }); return [g, r]; });
+    every('twins', t => this.move(t)); this.move(1.3);
   },
-  go(step, dur, entering) {
-    if (this.hum) this.hum.kill(); const on = step !== 1;
-    if (dur && step === 0) this.hum = gsap.to(this.t.g, { x:1.6, duration:.05, repeat:-1, yoyo:true, ease:'none' }); else gsap.set(this.t.g, { x:0 });
-    const wire = i => { const x = i / (N - 1) * 1960 - 20, L = 1138, R = 1662, sag = (a, b, d) => { const k = (x - a) / (b - a); return 180 + d * 4 * k * (1 - k); }; return [x, x < L ? sag(-400, L, 190) : x > R ? sag(R, 2700, 170) : 180]; };
-    const quick = dur && step === 1;
-    if (quick) gsap.fromTo(this.zap, { opacity:1 }, { opacity:0, duration:.09, repeat:5 }); else gsap.set(this.zap, { opacity:0 });
-    const cut = quick ? .55 : 0;
-    gsap.to(this.win, { opacity:step === 1 ? 0 : step === 2 ? .35 : 1, duration:quick ? .05 : dur * .5, delay:cut, overwrite:true });
-    gsap.to(this.street, { opacity:step === 1 ? 0 : step === 2 ? .5 : 1, duration:quick ? .05 : dur * .5, delay:cut, overwrite:true });
-    gsap.to(this.pole, { opacity:step === 1 ? 0 : 1, scale:step === 2 ? 1.12 : 1, duration:quick ? .05 : dur * .7, delay:cut, overwrite:true });
-    fade(this.dark, step === 1, dur, 1.1);
-    fade(this.t.plate, step < 2, dur * .3); fade(this.net, step === 2, dur, .6);
-    Line.to({ pts:wire, w:4, color:C.b30, o:step === 1 ? 0 : 1 }, quick ? .3 : dur * 1.1, cut);
-  } };
+  move(t) {
+    const wave = (x0, x1, amp, ph) => path(Array.from({ length:60 }, (_, i) => [x0 + (x1 - x0) * i / 59, 482 + amp * Math.sin(i / 59 * 4 * Math.PI - ph)])), w = t * 3.2; this.in.setAttribute('d', wave(120, 355, 92, w)); this.out.setAttribute('d', wave(695, 930, 22, w)); // same rhythm, smaller height
+    this.flux.setAttribute('stroke-dashoffset', 46 * Math.sin(w)); this.flux.setAttribute('opacity', .25 + .75 * Math.abs(Math.cos(w)));
+    const q = Math.floor(t / .9) % 6; this.links.forEach(([n, a, b]) => n.setAttribute('opacity', b === q ? .95 : .13)); this.bars.forEach((n, i) => { const sum = this.v.reduce((s, v) => { const k = Math.max(.05, 1 - Math.abs(v - this.v[i]) * 2.6); return [s[0] + k * v, s[1] + k]; }, [0, 0]); n.setAttribute('width', 150 * sum[0] / sum[1]); n.setAttribute('opacity', i === q ? 1 : .55); });
+  },
+  go(step, dur) { come(this.L, true, dur, .2); come(this.R, step >= 1, dur, .1); this.rows.forEach(([a, b], i) => { come(a, true, dur, .8 + .35 * i); come(b, step >= 1, dur, .8 + .35 * i); }); Line.to({ pts:i => [120 + i / (N - 1) * 235, 482 + 92 * Math.sin(i / (N - 1) * 4 * Math.PI)], w:5, o:0 }, dur * .8); }
+};
+
+/* --- 5: inside a Transformer --- */
+Scenes.inside = {
+  build(svg) {
+    const X = [230, 570, 910, 1300, 1690], Y = 470, g = this.g = X.map(() => group(svg)), mini = (p, x, a, col) => { const [lo, hi] = lineRange; stroke(p, a.map((v, i) => [x - 105 + i / (a.length - 1) * 210, Y + 90 - (v - lo) / (hi - lo) * 180]), { stroke:col, 'stroke-width':5 }); };
+    mini(g[0], X[0], D.past.slice(-96), C.ink); mini(g[4], X[4], D.fedformer || D.dlinear, C.tint);
+    this.cells = []; for (let c = 0; c < 7; c++) for (let r = 0; r < 8; r++) this.cells.push(el('rect', { x:X[1] - 112 + c * 33, y:Y - 128 + r * 33, width:26, height:26, fill:C.b60, opacity:.25 + .75 * Math.abs(Math.sin(c * 2.3 + r * 1.7)) }, g[1]));
+    for (let c = 0; c < 7; c++) for (let r = 0; r < 8; r++) el('rect', { x:X[2] - 112 + c * 33, y:Y - 128 + r * 33, width:26, height:26, fill:C.tint, opacity:.12 + .88 * (.5 + .5 * Math.sin(c / Math.pow(2.2, r / 2) * 1.6 + (r % 2) * 1.57)) }, g[2]); // sine and cosine waves of different speed: the 2017 position code
+    text(svg, (X[1] + X[2]) / 2, Y + 14, '+', { 'text-anchor':'middle', 'font-size':64, class:'svg-text svg-num', fill:C.grey });
+    el('rect', { x:X[3] - 170, y:Y - 185, width:340, height:370, rx:12, fill:C.b12, stroke:C.b60, 'stroke-width':3 }, g[3]); [['Multi-head attention', Y - 92], ['Feed-forward', Y + 72]].forEach(([t, y]) => { el('rect', { x:X[3] - 146, y:y - 52, width:292, height:104, rx:8, fill:C.blue, stroke:C.tint, 'stroke-width':2.5 }, g[3]); text(g[3], X[3], y + 10, t, { 'text-anchor':'middle', 'font-size':28, 'font-weight':600 }); }); text(g[3], X[3] + 158, Y - 206, 'repeats × N', { 'text-anchor':'end', fill:C.tint });
+    [[340, 446], [1028, 1122], [1478, 1574]].forEach(([a, b]) => { el('line', { x1:a, x2:b - 8, y1:Y, y2:Y, stroke:C.b30, 'stroke-width':3 }, svg); el('path', { d:`M${b - 20} ${Y - 11}L${b} ${Y}L${b - 20} ${Y + 11}`, fill:'none', stroke:C.b30, 'stroke-width':3 }, svg); });
+    const T5 = [['Past values', 'the look-back\nwindow, for\nexample 96 hours'], ['Embedding', 'each hour becomes\na list of numbers'], ['Position', 'a wave pattern\nthat says “I am\nhour 1, 2, 3…”'], ['Encoder block', 'hours exchange information,\nthen each hour is processed\nalone by a small network'], ['Forecast', 'all future hours\ncome out in one go']];
+    this.t = T5.map(([n, m], i) => term(svg, X[i] - (i === 3 ? 170 : 110), 720, i === 3 ? 360 : 250, n, m, i === 4 ? C.tint : C.ink)); this.note = text(svg, 120, 1010, 'The 2017 original has 6 encoder layers and 8 attention heads. A head is one independent view. Patterns here are illustrations.', { fill:C.grey });
+    this.dots = Array.from({ length:7 }, () => el('circle', { r:8, fill:C.paper }, svg)); every('inside', t => this.move(t)); this.k = 0; this.X = X; this.Y = Y; this.move(1);
+  },
+  move(t) { const end = [340, 570, 910, 1470, 1690][this.k]; this.dots.forEach((d, i) => { const f = (t * .22 + i / 7) % 1, x = 340 + (end - 340) * f; d.setAttribute('cx', x); d.setAttribute('cy', this.Y + (i - 3) * 14 * Math.sin(Math.PI * f)); d.setAttribute('opacity', this.k ? .85 * Math.sin(Math.PI * f) : 0); }); },
+  go(step, dur) { this.k = step; this.g.forEach((g, i) => { fade(g, step >= i ? 1 : .1, dur); }); this.t.forEach((g, i) => come(g, step >= i, dur, .25)); fade(this.note, step >= 3, dur, .6); const [lo, hi] = lineRange; Line.to({ pts:i => { const k = Math.min(95, i / (N - 1) * 95), a = 240 + Math.floor(k); return [125 + k / 95 * 210, 560 - (temp[a] - lo) / (hi - lo) * 180]; }, w:5, o:0 }, dur * .8); }
+};
 
 /* --- 5: attention, shown on real temperatures. Link strength = how close two temperatures are (softmax), a picture of the idea --- */
 Scenes.attention = {
   build(svg) {
-    const [lo, hi] = lineRange, x = scale(240, 335, 160, 1760), y = scale(lo, hi, 900, 640), id = [...Array(12).keys()].map(i => 243 + i * 8); this.pts = i => [x(Math.max(240, Math.min(335, i))), y(temp[Math.max(240, Math.min(335, i))])];
+    const [lo, hi] = lineRange, x = scale(240, 335, 130, 1090), y = scale(lo, hi, 770, 610), id = [...Array(12).keys()].map(i => 243 + i * 8); this.pts = i => [x(Math.max(240, Math.min(335, i))), y(temp[Math.max(240, Math.min(335, i))])];
     const arc = (g, a, b, at) => { const [x1, y1] = this.pts(a), [x2, y2] = this.pts(b), h = Math.min(y1, y2) - 60 - Math.abs(x1 - x2) * .36; return el('path', { d:`M${x1} ${y1}C${x1} ${h} ${x2} ${h} ${x2} ${y2}`, fill:'none', stroke:C.tint, ...at }, g); };
     const near = (q, k) => Math.exp(-Math.abs(temp[q] - temp[k]) / 2), last = id[11], sum = id.slice(0, 11).reduce((s, k) => s + near(last, k), 0);
     this.all = group(svg); id.forEach((a, i) => id.forEach((b, j) => { if (j > i && j < 11) arc(this.all, a, b, { 'stroke-width':1 + 5 * near(a, b), opacity:.12 + .4 * near(a, b) }); }));
     this.one = id.slice(0, 11).map(k => { const w = near(last, k) / sum; const p = arc(svg, last, k, { 'stroke-width':2 + 46 * w, opacity:.35 + Math.min(.6, 3 * w), 'stroke-linecap':'round' }); p.setAttribute('pathLength', 1); return p; });
     id.forEach((k, i) => { const [a, b] = this.pts(k); el('circle', { cx:a, cy:b, r:i === 11 ? 17 : 11, fill:i === 11 ? C.tint : C.ink, stroke:C.bg, 'stroke-width':4 }, svg); });
-    const [a, b] = this.pts(last); text(svg, a + 6, b + 62, 'now', { fill:C.tint, 'text-anchor':'middle', 'font-weight':600 });
+    const [a, b] = this.pts(last); const mx = 1300, my = 300, z = 38; this.map = id.map((q, r) => { const sum = id.reduce((s, k) => s + (k === q ? .35 : near(q, k)), 0), g = group(svg); id.forEach((k, c) => el('rect', { x:mx + c * z, y:my + r * z, width:z - 3, height:z - 3, fill:C.tint, opacity:.08 + Math.min(.92, 4.2 * (k === q ? .35 : near(q, k)) / sum) }, g)); return g; }); el('rect', { x:mx - 5, y:my - 5, width:12 * z + 7, height:12 * z + 7, fill:'none', stroke:C.g30, 'stroke-width':2 }, svg); this.row = el('rect', { x:mx - 5, y:my + 11 * z - 4, width:12 * z + 7, height:z + 5, fill:'none', stroke:C.ink, 'stroke-width':3 }, svg);
+    text(svg, mx + 6 * z, my - 24, 'Attention map: hours looked at', { 'text-anchor':'middle', fill:C.grey }); const v = text(svg, 0, 0, 'hour that is asking', { 'text-anchor':'middle', fill:C.grey }); v.setAttribute('transform', `translate(${mx - 28} ${my + 6 * z}) rotate(-90)`);
+    this.t = [['Query', 'what this hour is\nlooking for'], ['Key', 'what every other hour\noffers'], ['Score', 'how well query and key\nmatch, as a share of 100%'], ['Value', 'what is passed on,\nweighted by the score']].map(([n, m], i) => term(svg, 120 + i * 430, 850, 390, n, m, i === 2 ? C.tint : C.ink)); text(svg, a + 6, b + 62, 'now', { fill:C.tint, 'text-anchor':'middle', 'font-weight':600 });
   },
   go(step, dur) {
     Line.to({ pts:this.pts, w:4 }, dur * 1.3);
-    this.one.forEach((p, i) => { gsap.to(p, { attr:{ 'stroke-dasharray':step >= 1 ? '1 0' : '0 1.1' }, duration:dur * .7, delay:dur && step === 1 ? .06 * (11 - i) : 0, overwrite:true }); }); fade(this.all, step >= 2, dur, .1);
+    this.one.forEach((p, i) => { gsap.to(p, { attr:{ 'stroke-dasharray':step >= 1 ? '1 0' : '0 1.1' }, duration:dur * .7, delay:dur && step === 1 ? .06 * (11 - i) : 0, overwrite:true }); }); fade(this.all, step >= 2, dur, .1); this.map.forEach((g, r) => fade(g, r === 11 ? step >= 1 : step >= 2, dur, r === 11 ? .9 : .12 * (11 - r))); fade(this.row, step === 1, dur, .8); this.t.forEach((g, i) => come(g, step >= 1, dur, .5 + .3 * i));
   } };
+
+/* --- 7: FEDformer. Turning circles (a Fourier sum of real Cholistan temperature) draw the curve --- */
+Scenes.fed = {
+  build(svg, sec) {
+    this.g = desertCanvas(sec); const n = this.n = 384, x = temp.slice(0, n), m = this.m = x.reduce((a, b) => a + b) / n; this.x = x; this.w = [];
+    for (let k = 1; k <= n / 2; k++) { let a = 0, b = 0; for (let i = 0; i < n; i++) { a += (x[i] - m) * Math.cos(2 * Math.PI * k * i / n); b += (x[i] - m) * Math.sin(2 * Math.PI * k * i / n); } this.w.push({ k, r:2 / n * Math.hypot(a, b), p:Math.atan2(a, b) }); } this.w.sort((a, b) => b.r - a.r);
+    const day = this.w.findIndex(w => w.k === n / 24); this.w.unshift(...this.w.splice(day, 1)); this.s = { t:0, q:1 };
+    this.t = [['Fourier transform', 'any curve is a sum\nof simple waves'], ['Mode', 'one of these waves,\nwith its own speed'], ['Frequency attention', 'attention between waves;\nit keeps 64 at most'], ['Trend split', 'the slow change is\ntaken out first']].map(([a, b], i) => term(svg, 120 + i * 430, 850, 390, a, b, i === 2 ? C.tint : C.ink));
+    this.c = text(svg, 1800, 296, '', { 'text-anchor':'end', 'font-size':44, class:'svg-text svg-num', fill:C.tint }); text(svg, 640, 800, '16 days of Cholistan temperature. Grey: real. Blue: sum of the waves', { fill:C.grey }); every('fed', () => this.draw());
+  },
+  sum(i, q) { let v = 0; for (let j = 0; j < q; j++) { const w = this.w[j]; v += w.r * Math.sin(2 * Math.PI * w.k * i / this.n + w.p); } return v; },
+  draw() {
+    const { g, n, m, x, s, w } = this, u = 13, cy = 540, X = i => 640 + i / (n - 1) * 1160; g.clearRect(0, 0, 1920, 1080); g.lineJoin = 'round';
+    g.strokeStyle = 'rgba(247,247,243,.32)'; g.lineWidth = 3; g.beginPath(); x.forEach((v, i) => g.lineTo(X(i), cy - (v - m) * u)); g.stroke();
+    const now = Math.min(n - 1, s.t * (n - 1)); g.strokeStyle = C.tint; g.lineWidth = 5; g.beginPath(); for (let i = 0; i <= now; i++) g.lineTo(X(i), cy - this.sum(i, s.q) * u); g.stroke();
+    let a = 330, b = cy; for (let j = 0; j < Math.min(s.q, 12); j++) { const c = w[j], th = 2 * Math.PI * c.k * now / n + c.p, r = c.r * u * 1; g.strokeStyle = j ? 'rgba(147,174,242,.35)' : 'rgba(147,174,242,.7)'; g.lineWidth = 2; g.beginPath(); g.arc(a, b, r, 0, 7); g.stroke(); const a2 = a + r * Math.cos(th), b2 = b - r * Math.sin(th); g.strokeStyle = C.ink; g.lineWidth = 4; g.beginPath(); g.moveTo(a, b); g.lineTo(a2, b2); g.stroke(); a = a2; b = b2; }
+    const y = cy - this.sum(now, s.q) * u; g.setLineDash([5, 9]); g.strokeStyle = 'rgba(147,174,242,.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(a, b); g.lineTo(X(now), y); g.stroke(); g.setLineDash([]); g.fillStyle = C.ink; [[a, b], [X(now), y]].forEach(([p, q]) => { g.beginPath(); g.arc(p, q, 8, 0, 7); g.fill(); });
+  },
+  go(step, dur) { const q = [1, 6, 40][step]; this.s.q = q; this.c.firstChild.textContent = q === 1 ? '1 wave' : q + ' waves'; gsap.killTweensOf(this.s); if (dur) gsap.fromTo(this.s, { t:0 }, { t:1, duration:[5.4, 5.8, 6.4][step], ease:'none' }); else { this.s.t = step === 2 ? .82 : 1; this.draw(); } this.t.forEach((g, i) => come(g, step >= [0, 1, 2, 2][i], dur, i === 3 ? 1 : .4)); Line.to({ pts:i => [640 + i / (N - 1) * 1160, 540], o:0 }, dur * .8); }
+};
+
+/* --- 8: does order matter? Numbers: Table 5 of the paper, "Average Drop", Shuf. column --- */
+const SHUFFLE = [['Exchange rates', [['Linear', 27.26], ['FEDformer', -.09], ['Autoformer', .09], ['Informer', -.12]]], ['ETTh1', [['Linear', 81.06], ['FEDformer', 73.28], ['Autoformer', 56.91], ['Informer', 1.98]]]];
+Scenes.order = {
+  build(svg) {
+    const K = 12, w = 1680 / K, [lo, hi] = lineRange, y = scale(lo, hi, 520, 300), mixd = [7, 2, 10, 5, 0, 8, 11, 3, 6, 1, 9, 4]; this.pos = mixd.map(p => 120 + p * w);
+    this.tiles = [...Array(K).keys()].map(k => { const g = group(svg); el('rect', { x:4, y:276, width:w - 8, height:268, rx:6, fill:C.b12, stroke:C.b60, 'stroke-width':1.5 }, g); stroke(g, Array.from({ length:9 }, (_, i) => [8 + i / 8 * (w - 16), y(temp[240 + k * 8 + i])]), { stroke:C.ink, 'stroke-width':4.5 }); text(g, w / 2, 584, k + 1, { 'text-anchor':'middle', fill:C.grey }); this['x' + k] = 120 + k * w; gsap.set(g, { x:120 + k * w }); return g; });
+    this.why = [['In a sentence', 'mixed words still\ncarry much meaning'], ['In a time series', 'one number alone says little;\nthe order is the message'], ['Position codes help', 'but the authors argue that\nsome order is still lost']].map(([a, b], i) => term(svg, 120 + i * 580, 700, 520, a, b, i === 1 ? C.tint : C.ink));
+    this.b = group(svg); text(this.b, 120, 672, 'How much the error rises after shuffling (Table 5 of the paper)', { fill:C.grey }); this.bars = [];
+    SHUFFLE.forEach(([n, rows], q) => { const x0 = 120 + q * 860; text(this.b, x0, 740, n, { 'font-size':38, class:'svg-text svg-num' }); rows.forEach(([m, v], i) => { const yy = 800 + i * 62, c = i ? C.b30 : C.tint; text(this.b, x0, yy, m, { fill:i ? C.ink : C.tint, 'font-size':30 }); const r = el('rect', { x:x0 + 190, y:yy - 25, width:0, height:32, fill:c }, this.b), t = text(this.b, x0 + 206 + Math.max(0, v) * 5.2, yy, (Math.abs(v) < .5 ? '0' : '+' + Math.round(v)) + '%', { fill:c, 'font-size':30, 'font-weight':600 }); this.bars.push([r, Math.max(3, v * 5.2), t]); }); });
+  },
+  go(step, dur) { this.tiles.forEach((g, k) => { const x = step ? this.pos[k] : this['x' + k]; if (dur && step === 1) { gsap.to(g, { x, duration:1.5, delay:.05 * k, ease:'power3.inOut', overwrite:true }); gsap.fromTo(g, { y:0 }, { keyframes:{ y:[0, k % 2 ? -46 : 46, 0] }, duration:1.5, delay:.05 * k, ease:'none' }); } else gsap.set(g, { x, y:0 }); });
+    if (dur && !step) this.tiles.forEach((g, k) => gsap.fromTo(g, { opacity:0 }, { opacity:1, duration:.4, delay:.12 * k })); this.why.forEach((g, i) => come(g, step < 2, dur, .8 + .4 * i)); come(this.b, step >= 2, dur, .3); this.bars.forEach(([r, w, t], i) => { T(r, { attr:{ width:step >= 2 ? w : 0 } }, dur * 1.2, .4 + .12 * i, 'power3.out'); fade(t, step >= 2, dur, 1 + .12 * i); }); Line.to({ pts:i => [120 + i / (N - 1) * 1680, 410], o:0 }, dur * .8); }
+};
 
 /* --- 6: short history --- */
 Scenes.popular = {
   build(svg) {
-    const x = y => 220 + (y - 2017) * 205, Y = 690, dot = (g, yr, c = C.ink, r = 13) => { el('circle', { cx:x(yr), cy:Y, r, fill:c }, g); };
-    const item = (yr, up, big, small, c = C.ink, size = 46) => { const g = group(svg); dot(g, yr, c, size > 50 ? 20 : 13); const n = big.split('\n').length, y = up ? Y - 70 - (n - 1) * size * 1.25 - (small ? 46 : 0) : Y + 128; el('line', { x1:x(yr), x2:x(yr), y1:up ? Y - 18 : Y + 18, y2:up ? Y - 48 : Y + 80, stroke:c, 'stroke-width':2.5 }, g);
-      text(g, x(yr) - 6, y, big, { 'font-size':size, class:'svg-text svg-num', fill:c }); if (small) text(g, x(yr) - 6, up ? Y - 66 : y + 46, small, { fill:C.grey }); text(g, x(yr), up ? Y + 58 : Y - 34, yr, { 'text-anchor':'middle', fill:C.grey }); return g; };
-    this.g = [[item(2017, true, 'Attention Is\nAll You Need', 'made for translating languages')], [item(2021, true, 'Informer\nAutoformer', '', C.ink), item(2022, false, 'FEDformer', 'the one I test')], [item(2023, true, 'Are they\neffective?', 'the question in this paper', C.tint, 76)]];
+    const Y = 520, X = { 2017:230, 2018:520, 2020:790, 2021:1060, 2022:1310, 2023:1540 }; this.X = X;
+    const item = (yr, up, big, small, c = C.ink, size = 42) => { const g = group(svg), x = X[yr], n = big.split('\n').length, y = up ? Y - 104 - (n - 1) * size * 1.25 : Y + 122; el('circle', { cx:x, cy:Y, r:size > 50 ? 20 : 13, fill:c }, g); el('line', { x1:x, x2:x, y1:up ? Y - 18 : Y + 18, y2:up ? Y - 48 : Y + 80, stroke:c, 'stroke-width':2.5 }, g); text(g, x - 6, y, big, { 'font-size':size, class:'svg-text svg-num', fill:c }); text(g, x - 6, up ? Y - 64 : y + 44 + (n - 1) * size * 1.25, small, { fill:C.b30, 'font-size':27 }); text(g, x + (up ? 0 : 0), up ? Y + 54 : Y - 32, yr, { 'text-anchor':'middle', fill:C.grey }); return g; };
+    this.g = [[item(2017, true, 'Attention Is\nAll You Need', 'translating languages')], [item(2018, false, 'BERT, GPT', 'reading and writing'), item(2020, true, 'Vision Transformer', 'images')], [item(2021, false, 'Informer\nAutoformer', 'time series'), item(2022, true, 'FEDformer', 'the one I test')], [item(2023, false, 'Are they\neffective?', 'the paper in this talk', C.tint, 64)]];
+    this.t = [['Reads everything at once', 'not word by word, so it trains\nfast on graphics cards'], ['Links things far apart', 'the first word can talk directly\nto the last word'], ['Grows with data', 'more layers and more text\ngave better language models']].map(([a, b], i) => term(svg, 120 + i * 580, 850, 520, a, b, C.tint));
   },
-  go(step, dur) { this.g.forEach((a, i) => a.forEach((g, j) => { fade(g, step >= i, dur, .25 + .35 * j); T(g, { y:step >= i ? 0 : 24 }, dur * .7, .25 + .35 * j); }));
-    Line.to({ pts:i => [120 + i / (N - 1) * 1680, 690], w:4, color:C.b30, show:[.2, .74, 1][step] }, dur * 1.3); } };
+  go(step, dur) { this.g.forEach((a, i) => a.forEach((g, j) => { fade(g, step >= i, dur, .25 + .4 * j); T(g, { y:step >= i ? 0 : 24 }, dur * .7, .25 + .4 * j); })); this.t.forEach((g, i) => come(g, true, dur, 1 + .5 * i));
+    Line.to({ pts:i => [120 + i / (N - 1) * 1680, 520], w:4, color:C.b30, show:[.1, .44, .75, 1][step] }, dur * 1.3); } };
 
 /* --- 7: the two problems. The squares are to scale: area = number of weights --- */
 Scenes.problem = {
   build(svg) {
-    const P = D.parameters, big = 560, small = big * Math.sqrt(P.DLinear / P.FEDformer), y1 = 950; this.a = group(svg); this.b = group(svg);
-    this.sq = el('rect', { x:120, y:y1 - big, width:big, height:big, fill:C.blue }, this.a); text(this.a, 156, 470, 'FEDformer', { 'font-size':36 }); text(this.a, 156, 545, (P.FEDformer / 1e6).toFixed(1) + ' million', { 'font-size':72, class:'svg-text svg-num' }); text(this.a, 156, 595, 'weights', { fill:C.b30 });
-    el('rect', { x:720, y:y1 - small, width:small, height:small, fill:C.tint }, this.a); text(this.a, 720, y1 - small - 104, 'DLinear', { 'font-size':36, fill:C.tint }); text(this.a, 720, y1 - small - 46, P.DLinear.toLocaleString('en-US'), { 'font-size':52, class:'svg-text svg-num', fill:C.tint }); text(this.a, 720 + small + 18, y1 - 8, 'weights', { fill:C.b30 });
-    this.pts = tempBox(1120, 1800, 700, 880); text(this.b, 1120, 950, 'The signal has holes', { fill:C.grey });
-    const st = group(this.b, { transform:'translate(1460 640)' }), l = (a, b, c, d, w = 7) => el('line', { x1:a, y1:b, x2:c, y2:d, stroke:C.b30, 'stroke-width':w, 'stroke-linecap':'round' }, st); l(0, 0, 0, -230); l(0, -60, -52, 0, 5); l(0, -60, 52, 0, 5); l(-70, -170, 0, -170, 5); l(0, -200, 78, -200, 5);
+    const P = D.parameters, big = 500, small = big * Math.sqrt(P.DLinear / P.FEDformer), y1 = 800; this.a = group(svg); this.b = group(svg);
+    this.sq = el('rect', { x:120, y:y1 - big, width:big, height:big, fill:C.blue }, this.a); text(this.a, 156, 380, 'FEDformer', { 'font-size':36 }); text(this.a, 156, 455, (P.FEDformer / 1e6).toFixed(1) + ' million', { 'font-size':72, class:'svg-text svg-num' }); text(this.a, 156, 505, 'weights', { fill:C.b30 });
+    el('rect', { x:680, y:y1 - small, width:small, height:small, fill:C.tint }, this.a); text(this.a, 680, y1 - small - 104, 'DLinear', { 'font-size':36, fill:C.tint }); text(this.a, 680, y1 - small - 46, P.DLinear.toLocaleString('en-US'), { 'font-size':52, class:'svg-text svg-num', fill:C.tint }); text(this.a, 680 + small + 18, y1 - 8, 'weights', { fill:C.b30 });
+    this.pts = tempBox(1100, 1800, 610, 790); 
+    const st = group(this.b, { transform:'translate(1450 560) scale(1.05)' }), l = (a, b, c, d, w = 7) => el('line', { x1:a, y1:b, x2:c, y2:d, stroke:C.b30, 'stroke-width':w, 'stroke-linecap':'round' }, st); l(0, 0, 0, -230); l(0, -60, -52, 0, 5); l(0, -60, 52, 0, 5); l(-70, -170, 0, -170, 5); l(0, -200, 78, -200, 5);
     for (let k = 0; k < 5; k++) el('rect', { x:-104, y:-196 + k * 13, width:52, height:8, rx:4, fill:C.ink }, st); el('rect', { x:64, y:-222, width:62, height:40, rx:4, fill:C.b60 }, st); // sun shield and solar panel
     this.cups = group(st); [0, 120, 240].forEach(a => { const q = a * Math.PI / 180, x = 46 * Math.cos(q), y = 13 * Math.sin(q); el('line', { x1:0, y1:0, x2:x, y2:y, stroke:C.b30, 'stroke-width':5 }, this.cups); el('circle', { cx:x, cy:y, r:12, fill:C.ink }, this.cups); }); gsap.set(this.cups, { x:0, y:-236 });
     this.lamp = el('circle', { cx:0, cy:-120, r:10, fill:C.tint }, st);
+    this.t = [['Big models cost more', 'more memory, more energy,\nand a graphics card to train'], ['Weight', 'one number that the model\nlearns from data'], ['Why sensors fail', 'heat, dust, dead batteries,\nlost network connection'], ['Missing data', 'the model still needs a full\nwindow, so gaps are filled']].map(([a, b], i) => term(svg, 120 + i * 430, 860, 390, a, b, i % 3 ? C.ink : C.tint));
   },
   go(step, dur, entering) {
-    if (entering && dur) gsap.fromTo(this.sq, { attr:{ width:35, height:35, y:915 } }, { attr:{ width:560, height:560, y:390 }, duration:1.4, ease:'power3.inOut' });
+    if (entering && dur) gsap.fromTo(this.sq, { attr:{ width:35, height:35, y:765 } }, { attr:{ width:500, height:500, y:300 }, duration:1.4, ease:'power3.inOut' });
     if (this.wind) this.wind.kill(); if (step && dur) { this.wind = gsap.timeline().fromTo(this.cups, { scaleX:1 }, { scaleX:-1, duration:.22, repeat:7, yoyo:true, ease:'sine.inOut' }).to(this.cups, { rotation:8, duration:.8, ease:'power2.out' }).to(this.lamp, { opacity:.12, duration:.09, repeat:5, yoyo:true }, 1.7).to(this.lamp, { opacity:.12, duration:.2 }); } else { gsap.set(this.cups, { scaleX:1, rotation:step ? 8 : 0 }); gsap.set(this.lamp, { opacity:step ? .12 : 1 }); }
-    fade(this.b, step >= 1, dur, .3); const gap = i => (i > 90 && i < 150) || (i > 262 && i < 300) || i > 385;
+    this.t.forEach((g, i) => come(g, step >= (i > 1 ? 1 : 0), dur, .6 + .3 * (i % 2))); fade(this.b, step >= 1, dur, .3); const gap = i => (i > 90 && i < 150) || (i > 262 && i < 300) || i > 385;
     Line.to({ pts:this.pts, w:4, o:step ? 1 : 0, a:i => step && gap(i) ? 0 : 1 }, dur * 2.6);
   } };
 
@@ -155,7 +206,7 @@ Scenes.claim = {
       const l = el('line', { x1:x(a), x2:x(b), y1:y(i), y2:y(i), stroke:C.b30, 'stroke-width':4 }, g); el('circle', { cx:x(b), cy:y(i), r:16, fill:C.bg, stroke:C.ink, 'stroke-width':4 }, g); const q = el('circle', { cx:x(a), cy:y(i), r:i ? 16 : 9, fill:C.tint }, g); this.dots.push([q, x(b), x(a), l]); });
     this.dn = text(svg, x(v('DLinear', 720)) - 28, y(3) + 11, 'DLinear', { fill:C.tint, 'font-weight':600, 'text-anchor':'end', halo:1 }); text(svg, x(v('FEDformer', 720)) - 40, y(3) + 62, 'FEDformer', {});
     [.36, .40, .44, .48, .52].forEach(q => text(svg, x(q), 912, q.toFixed(2), { fill:C.grey, 'text-anchor':'middle' })); text(svg, 420, 968, 'Forecast error (MSE) printed in the paper, ETTh1 data', { fill:C.grey });
-    this.j = group(svg); const t = group(this.j, { transform:'translate(1600 560) scale(.52)' }); poleTransformer(t); text(this.j, 1600, 930, 'The data comes from', { 'text-anchor':'middle', fill:C.grey }); text(this.j, 1600, 972, 'this transformer!', { 'text-anchor':'middle', 'font-size':38, fill:C.tint, 'font-weight':600 });
+this.j = group(svg); text(this.j, 1400, 330, 'Nine public datasets', { 'font-size':42, class:'svg-text svg-num' }); [['Electricity transformers', '4 sets, ETTh1 is one'], ['Electricity use', '321 customers'], ['Road traffic', '862 sensors'], ['Weather', '21 measurements'], ['Exchange rates', '8 countries'], ['Flu-like illness', 'weekly cases']].forEach(([a, b], i) => { const y = 412 + i * 92; el('line', { x1:1400, x2:1800, y1:y - 44, y2:y - 44, stroke:C.g30, 'stroke-width':1.5 }, this.j); text(this.j, 1400, y - 4, a, { 'font-size':30, fill:i ? C.ink : C.tint, 'font-weight':i ? 400 : 600 }); text(this.j, 1400, y + 30, b, { 'font-size':25, fill:C.grey }); });
   },
   go(step, dur, entering) { if (entering && dur) this.g.forEach((g, i) => gsap.fromTo(g, { opacity:0, x:-30 }, { opacity:1, x:0, duration:.6, delay:.3 + .2 * i })); this.dots.forEach(([q, from, to, l], i) => { T(q, { attr:{ cx:step ? to : from }, opacity:step ? 1 : 0 }, dur * 1.1, .15 * i, 'power3.inOut'); T(l, { attr:{ x1:step ? to : from } }, dur * 1.1, .15 * i, 'power3.inOut'); }); fade(this.dn, step >= 1, dur, 1.2);
     fade(this.j, step >= 2, dur); T(this.j, { y:step > 1 ? 0 : 40 }, dur * .6);
@@ -169,7 +220,7 @@ Scenes.dlinear = {
     this.trend = stroke(svg, D.trend.map((v, i) => [x(i), yT(v)]), { stroke:C.tint, 'stroke-width':6 });
     this.rem = stroke(svg, D.remainder.map((v, i) => [x(i), yR(v)]), { stroke:C.b60, 'stroke-width':3.5 });
     this.tl = group(svg); text(this.tl, 120, 316, 'Trend: the slow change', { fill:C.tint, 'font-size':34, 'font-weight':600 }); text(this.tl, 120, 1016, 'Remainder: the daily swing', { fill:C.b60, 'font-size':34, 'font-weight':600 });
-    this.fans = [[470, C.tint], [850, C.b60]].map(([y, c]) => { const g = group(svg); for (let i = 0; i < 9; i++) for (let j = 0; j < 5; j++) el('line', { x1:880, y1:y - 80 + i * 20, x2:1150, y2:y - 60 + j * 30, stroke:c, 'stroke-width':1.6, opacity:.45 }, g); for (let i = 0; i < 9; i++) el('circle', { cx:880, cy:y - 80 + i * 20, r:7, fill:c }, g); for (let j = 0; j < 5; j++) el('circle', { cx:1150, cy:y - 60 + j * 30, r:7, fill:c }, g); text(g, 1015, y + 128, 'one linear layer', { 'text-anchor':'middle' }); return g; });
+    this.fans = [[470, C.tint], [850, C.b60]].map(([y, c]) => { const g = group(svg); for (let i = 0; i < 9; i++) for (let j = 0; j < 5; j++) el('line', { x1:880, y1:y - 80 + i * 20, x2:1150, y2:y - 60 + j * 30, stroke:c, 'stroke-width':1.6, opacity:.45 }, g); for (let i = 0; i < 9; i++) el('circle', { cx:880, cy:y - 80 + i * 20, r:7, fill:c }, g); for (let j = 0; j < 5; j++) el('circle', { cx:1150, cy:y - 60 + j * 30, r:7, fill:c }, g); text(g, 1015, y + 128, 'one linear layer', { 'text-anchor':'middle' }); text(g, 1015, y + 166, 'future = W × past', { 'text-anchor':'middle', fill:C.grey, 'font-size':26 }); return g; });
     this.ft = stroke(svg, D.trend_forecast.map((v, i) => [xf(i), yT(v)]), { stroke:C.tint, 'stroke-width':6 });
     this.fr = stroke(svg, D.remainder_forecast.map((v, i) => [xf(i), yR(v)]), { stroke:C.b60, 'stroke-width':3.5 });
     [this.ft, this.fr].forEach(n => wipe(n, svg, 1290, 200, 400, 800));
@@ -189,13 +240,30 @@ Scenes.dlinear = {
     fade(this.plus, step >= 3, dur, 0); fade(this.sum, step >= 3, dur, .75);
   } };
 
+/* --- the learned weights of DLinear, straight from the trained model --- */
+Scenes.weights = {
+  build(svg, sec) {
+    const m = Live.load(window.LIVE), L = 336, H = 96, g = this.g = desertCanvas(sec), c = document.createElement('canvas'); c.width = L; c.height = H; const q = c.getContext('2d'), im = q.createImageData(L, H), A = [12, 12, 14], B = [147, 174, 242], W = [247, 247, 243];
+    for (let h = 0; h < H; h++) for (let i = 0; i < L; i++) { const v = Math.max(0, m.rw[h * L + i]) / .075, k = Math.min(1, v), o = ((H - 1 - h) * L + i) * 4, a = k < .6 ? A : B, b = k < .6 ? B : W, u = k < .6 ? k / .6 : (k - .6) / .4; for (let z = 0; z < 3; z++) im.data[o + z] = a[z] + (b[z] - a[z]) * u; im.data[o + 3] = 255; }
+    q.putImageData(im, 0, 0); this.c = c; this.s = { k:0 };
+    const lag = this.lag = Array.from({ length:168 }, (_, j) => { let s = 0, n = 0; for (let h = 0; h < H; h++) { const i = L + h - (j + 1); if (i >= 0 && i < L) { s += m.rw[h * L + i]; n++; } } return s / n; });
+    text(svg, 120, 288, 'Hours of the past, from 14 days ago to now', { fill:C.grey }); text(svg, 1800, 288, 'now', { fill:C.grey, 'text-anchor':'end' }); const v = text(svg, 0, 0, 'forecast hour', { 'text-anchor':'middle', fill:C.grey }); v.setAttribute('transform', 'translate(98 440) rotate(-90)');
+    this.read = [['One row', 'one hour of the forecast,\nfrom hour 1 to hour 96'], ['One column', 'one hour of the past, from\n14 days ago to now'], ['A bright diagonal', 'the same time of day,\none more day back']].map(([a, b], i) => term(svg, 120 + i * 580, 700, 520, a, b, i === 2 ? C.tint : C.ink));
+    const b = this.b = group(svg), x = j => 1800 - j * 10, y = v => 890 - v / .1 * 220; this.bars = lag.map((v, i) => { const j = i + 1, hot = j % 24 === 0 && j <= 96; return el('rect', { x:x(j), y:y(Math.min(.1, Math.max(0, v))), width:7, height:Math.max(.5, 890 - y(Math.min(.1, Math.max(0, v)))), fill:hot ? C.tint : C.g30 }, b); }); el('line', { x1:120, x2:1800, y1:891, y2:891, stroke:C.b30, 'stroke-width':2 }, b);
+    [24, 48, 72, 96].forEach(j => text(b, x(j) + 4, y(lag[j - 1]) - 20, j + ' h', { 'text-anchor':'middle', fill:C.tint, 'font-weight':600, 'font-size':30, halo:1 })); [1, 2, 3, 4, 5, 6, 7].forEach(d => text(b, x(d * 24) + 4, 928, d + (d === 1 ? ' day before' : ' days'), { 'text-anchor':d === 7 ? 'start' : 'middle', fill:C.grey, 'font-size':25 })); text(b, 120, 660, 'Average weight, by distance to the forecast hour', { fill:C.grey });
+    this.n = text(svg, 120, 1010, 'Remainder layer of my DLinear: 96 forecast hours × 336 past hours = 32,256 weights. Bars above 0.1 are cut at the top', { fill:C.grey, 'font-size':26 });
+  },
+  draw() { const g = this.g, k = this.s.k; g.clearRect(0, 0, 1920, 1080); g.imageSmoothingEnabled = false; const w = 336 * k; if (w > 0) g.drawImage(this.c, 336 - w, 0, w, 96, 1800 - 1680 * k, 310, 1680 * k, 270); if (k < 1) { g.fillStyle = C.ink; g.fillRect(1800 - 1680 * k - 3, 300, 4, 290); } },
+  go(step, dur) { gsap.killTweensOf(this.s); if (step || !dur) { this.s.k = 1; this.draw(); } else gsap.fromTo(this.s, { k:0 }, { k:1, duration:4, ease:'power1.inOut', onUpdate:() => this.draw() }); this.read.forEach((g, i) => come(g, !step, dur, 1 + .8 * i)); fade(this.b, step >= 1, dur, .3); this.bars.forEach((r, i) => gsap.killTweensOf(r)); if (dur && step === 1) gsap.fromTo(this.bars, { scaleY:0, transformOrigin:'50% 100%' }, { scaleY:1, duration:.6, stagger:.012, ease:'power2.out' }); Line.to({ pts:i => [120 + i / (N - 1) * 1680, 445], o:0 }, dur * .8); }
+};
+
 /* --- 10: my contribution, a bridge that needs four pillars --- */
 Scenes.contribution = {
   build(svg, sec) {
     this.g = desertCanvas(sec); this.g.canvas.style.zIndex = 25;
     el('path', { d:'M0 520L150 520L110 1080L0 1080Z', fill:C.bg }, svg); el('path', { d:'M1920 520L1800 520L1840 1080L1920 1080Z', fill:C.bg }, svg);
     text(svg, 40, 330, 'the paper', { fill:C.b30, 'font-size':34 }); text(svg, 1880, 330, 'Cholistan', { fill:C.b30, 'font-size':34, 'text-anchor':'end' });
-    this.p = [['Repeat it', 'the paper’s result,\nchecked with 3 runs'], ['Move it', 'four years of\ndesert weather'], ['Break it', 'up to 30% of the\ninput goes missing'], ['Be fair', 'both models also get\nthe same 96 hours']].map(([a, b], i) => { const g = group(svg), x = 190 + i * 396; el('rect', { x, y:560, width:352, height:560, fill:C.bg }, g); el('rect', { x:x - 14, y:528, width:380, height:32, fill:C.bg }, g); text(g, x + 34, 680, a, { 'font-size':62, class:'svg-text svg-num' }); text(g, x + 34, 750, b, { fill:C.b30, 'font-size':30 }); return g; });
+    this.p = [['Repeat it', 'the paper’s result,\nchecked with 3 runs'], ['Move it', 'four years of\ndesert weather'], ['Break it', 'up to 30% of the\ninput goes missing'], ['Be fair', 'both models also get\nthe same 96 hours']].map(([a, b], i) => { const g = group(svg), x = 190 + i * 396; el('rect', { x, y:560, width:352, height:560, fill:C.bg }, g); el('rect', { x:x - 14, y:528, width:380, height:32, fill:C.bg }, g); text(g, x + 34, 680, a, { 'font-size':62, class:'svg-text svg-num' }); text(g, x + 34, 750, b, { fill:C.b30, 'font-size':30 }); const f = [['4 × 3', 'forecast lengths ×\ntraining runs'], [D.report.rows.toLocaleString('en-US'), 'hours, five\nmeasurements'], ['2 × 3', 'failure types ×\nmissing rates'], ['3', 'trained models,\none shared test']][i]; el('line', { x1:x + 34, x2:x + 318, y1:836, y2:836, stroke:C.b60, 'stroke-width':2 }, g); text(g, x + 34, 910, f[0], { 'font-size':58, class:'svg-text svg-num', fill:C.tint }); text(g, x + 34, 956, f[1], { fill:C.grey, 'font-size':27 }); return g; });
   },
   walk(x, t) { const [lo, hi] = lineRange, g = this.g; g.clearRect(0, 0, 1920, 1080); for (let c = 0; c < 4; c++) { const q = x - c * 150; if (q < -90 || q > 1990) continue; const i = Math.max(0, Math.min(N - 1, Math.round(q / 1920 * (N - 1)))), a = i => 505 - (temp[Math.max(0, Math.min(N - 1, i))] - lo) / (hi - lo) * 110; let y = 0; for (let k = -12; k <= 12; k++) y = Math.min(y || 9e9, a(i + k)); Desert.camel(g, q, y + 4, .9, t * 5 + c * 1.7, C.paper); } },
   go(step, dur, entering) { if (this.w) this.w.kill(); const s = { k:0 }, end = 1500; if (step < 4) this.g.clearRect(0, 0, 1920, 1080); else if (!dur) this.walk(end, 0); else this.w = gsap.to(s, { k:1, duration:5.2, delay:.9, ease:'sine.out', onUpdate:() => this.walk(-60 + (end + 60) * s.k, s.k * 9) });
@@ -205,7 +273,7 @@ Scenes.contribution = {
 /* --- 11: paper and my results as paired dots --- */
 Scenes.repro = {
   build(svg) {
-    const H = [96, 192, 336, 720], x = scale(.35, .55, 420, 1700), y = i => 370 + i * 140; this.x = x; this.a = group(svg); this.b = group(svg); this.c = group(svg);
+    const H = [96, 192, 336, 720], x = scale(.35, .55, 400, 1230), y = i => 370 + i * 140; this.x = x; this.a = group(svg); this.b = group(svg); this.c = group(svg);
     const find = (r, h) => D.etth1_recipes.find(q => q.recipe === r && q.pred_len === h), pc = v => (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%';
     H.forEach((h, i) => { const main = D.etth1_main[i], o = find('original', h), p = main.paper_mse;
       text(this.a, 120, y(i) + 12, `${h / 24} days ahead`, { 'font-size':34 }); el('line', { x1:x(.35), x2:x(.55), y1:y(i), y2:y(i), stroke:C.g30, 'stroke-width':1.5 }, this.a);
@@ -214,13 +282,15 @@ Scenes.repro = {
       text(g, x(main.my_mse_mean) + 30, y(i) + 10, pc(main.mse_diff_pct), { fill:C.grey, halo:1 });
       const k = group(this.c); el('circle', { cx:x(o.mse_mean), cy:y(i), r:12, fill:C.tint }, k); text(k, x(p) - 34, y(i) + 10, pc(o.diff_pct), { halo:1, fill:C.tint, 'font-weight':600, 'text-anchor':'end' }); });
     const p0 = D.etth1_main[0].paper_mse; text(this.a, x(p0), y(0) - 40, 'Paper', { 'text-anchor':'middle' });
-    text(this.b, x(D.etth1_main[2].my_mse_mean) + 160, y(2) + 10, 'the authors’ script today', { fill:C.grey, halo:1 }); text(this.c, x(p0) + 70, y(0) - 40, 'their original recipe', { fill:C.tint, 'font-weight':600 });
-    this.ax = group(svg); [.35, .40, .45, .50, .55].forEach(v => text(this.ax, x(v), 952, v.toFixed(2), { 'text-anchor':'middle', fill:C.grey })); text(this.ax, 420, 1010, 'Test error on the ETTh1 benchmark (MSE, lower is better), mean of 3 runs', { fill:C.grey });
+    text(this.b, x(.55), y(3) + 62, 'grey: their script today', { fill:C.grey, halo:1, 'text-anchor':'end' }); text(this.c, x(p0) + 70, y(0) - 40, 'blue: original recipe', { fill:C.tint, 'font-weight':600 });
+    this.ax = group(svg); [.35, .40, .45, .50, .55].forEach(v => text(this.ax, x(v), 952, v.toFixed(2), { 'text-anchor':'middle', fill:C.grey })); text(this.ax, 400, 1010, 'Test error on ETTh1 (MSE), mean of 3 runs', { fill:C.grey });
+    this.v = group(svg); const vy = (cy, u) => cy + 150 * (1 - u * u); this.balls = [['Large steps', 'today’s script: 0.005', 400, C.b30], ['Small steps', 'original: 0.0001', 730, C.tint]].map(([t, d, cy, c], q) => { stroke(this.v, Array.from({ length:41 }, (_, i) => { const u = (i - 20) / 20; return [1580 + u * 200, vy(cy, u) - 0]; }), { stroke:C.g30, 'stroke-width':6 }); text(this.v, 1380, cy - 62, t, { 'font-size':38, class:'svg-text svg-num', fill:c }); text(this.v, 1380, cy - 24, d, { fill:C.grey, 'font-size':26 }); return [el('circle', { r:17, fill:c }, this.v), cy]; }); text(this.v, 1380, 990, 'Learning rate: how far the model\nmoves at each correction', { fill:C.b30, 'font-size':27 });
+    this.roll = t => { const k = Math.floor(t * 2.2), f = Math.min(1, (t * 2.2 % 1) * 1.6), big = k => [.86, -.62, .74, -.9, .55, -.7, .92, -.5][k % 8], small = k => .92 * Math.pow(.78, k % 14); [[big, 0], [small, 1]].forEach(([h, q]) => { const u = h(k) + (h(k + 1) - h(k)) * (q && k % 14 === 13 ? 0 : f), [n, cy] = this.balls[q]; n.setAttribute('cx', 1580 + u * 200); n.setAttribute('cy', vy(cy, u) - 20 - (q ? 0 : 40 * Math.sin(Math.PI * f))); }); }; every('repro', this.roll); this.roll(4.2);
   },
   go(step, dur, entering) {
-    Line.to({ pts:i => [420 + i / (N - 1) * 1280, 905], w:3, color:C.ink }, dur * 1.2); // the line lies down and becomes the axis
+    Line.to({ pts:i => [400 + i / (N - 1) * 830, 905], w:3, color:C.ink }, dur * 1.2); // the line lies down and becomes the axis
     if (entering) fade(this.ax, 1, dur, .7);
-    fade(this.b, step >= 1 ? (step >= 2 ? .6 : 1) : 0, dur); T(this.b, { x:step ? 0 : -60 }, dur * .9); fade(this.c, step >= 2, dur);
+    come(this.v, step >= 1, dur, .8); fade(this.b, step >= 1 ? (step >= 2 ? .6 : 1) : 0, dur); T(this.b, { x:step ? 0 : -60 }, dur * .9); fade(this.c, step >= 2, dur);
   } };
 
 /* --- 12: where the data comes from, one year, and the split --- */
@@ -265,7 +335,7 @@ Scenes.data = {
 /* --- 13: training, from the real logs --- */
 Scenes.training = {
   build(svg) {
-    const g = group(svg), cx = 400, cy = 640, r = 175; this.loop = g; el('circle', { cx, cy, r, fill:'none', stroke:C.g30, 'stroke-width':10 }, g);
+    const g = group(svg), cx = 400, cy = 520, r = 165; this.loop = g; el('circle', { cx, cy, r, fill:'none', stroke:C.g30, 'stroke-width':10 }, g);
     this.arc = el('circle', { cx, cy, r, fill:'none', stroke:C.tint, 'stroke-width':10, 'stroke-dasharray':`${r * 1.1} ${r * 6}`, 'stroke-linecap':'round' }, g);
     [['Guess', -90, 'middle', 0, -34], ['Compare', 30, 'start', 34, 24], ['Correct', 150, 'end', -34, 24]].forEach(([t, a, an, dx, dy]) => { const k = a * Math.PI / 180, x = cx + r * Math.cos(k), y = cy + r * Math.sin(k); el('circle', { cx:x, cy:y, r:20, fill:C.ink }, g); text(g, x + dx, y + dy, t, { 'font-size':44, class:'svg-text svg-num', 'text-anchor':an }); });
     text(g, cx, cy + 4, 'one full round\n= one epoch', { 'text-anchor':'middle', fill:C.grey });
@@ -274,11 +344,12 @@ Scenes.training = {
     this.c = [['DLinear', 336], ['FEDformer', 96]].map(([m, L]) => { const runs = D.curves.filter(c => c.model === m && c.seq_len === L), lines = group(svg), dots = group(svg); runs.forEach(c => { stroke(lines, c.val_loss.map((v, i) => [x(i + 1), y(v)]), { ...look(m), 'stroke-width':3.5 }); el('circle', { cx:x(c.saved_epoch), cy:y(Math.min(...c.val_loss)), r:11, fill:C.bg, stroke:look(m).stroke, 'stroke-width':4 }, dots); });
       const last = runs[0].val_loss.at(-1), q = group(dots); text(q, 1622, y(last) - 4, m, { fill:look(m).stroke, 'font-weight':600, 'font-size':32 }); text(q, 1622, y(last) + 34, m === 'DLinear' ? 'laptop' : 'Colab T4 GPU', { fill:C.grey }); return [wipe(lines, svg, 940, 300, 670, 620), dots]; });
     this.note = text(svg, 930, 1010, '3 training runs each. Circle = the version I keep', { fill:C.grey });
+    this.t = [['Loss', 'the error it tries to\nmake small (MSE)'], ['Early stopping', 'stop after 3 rounds\nwithout progress']].map(([a, b], i) => term(svg, 120 + i * 370, 850, 330, a, b));
   },
   go(step, dur) {
-    if (this.spin) this.spin.kill(); if (dur) this.spin = gsap.fromTo(this.arc, { rotation:-90, svgOrigin:'400 640' }, { rotation:270, duration:4, repeat:-1, ease:'none' }); else gsap.set(this.arc, { rotation:-90, svgOrigin:'400 640' });
-    fade(this.ax, step >= 1, dur); fade(this.note, step >= 1, dur, .6); this.c.forEach(([l, d], i) => { open(l, step > i, dur * 1.6, dur ? .3 : 0); fade(d, step > i, dur, 1.7); });
-    Line.to({ pts:i => { const a = i / (N - 1) * 2 * Math.PI - Math.PI / 2; return [400 + 175 * Math.cos(a), 640 + 175 * Math.sin(a)]; }, w:3, color:C.b30, o:.5 }, dur * 1.3);
+    if (this.spin) this.spin.kill(); if (dur) this.spin = gsap.fromTo(this.arc, { rotation:-90, svgOrigin:'400 520' }, { rotation:270, duration:4, repeat:-1, ease:'none' }); else gsap.set(this.arc, { rotation:-90, svgOrigin:'400 520' });
+    this.t.forEach((g, i) => come(g, step >= i, dur, .8)); fade(this.ax, step >= 1, dur); fade(this.note, step >= 1, dur, .6); this.c.forEach(([l, d], i) => { open(l, step > i, dur * 1.6, dur ? .3 : 0); fade(d, step > i, dur, 1.7); });
+    Line.to({ pts:i => { const a = i / (N - 1) * 2 * Math.PI - Math.PI / 2; return [400 + 165 * Math.cos(a), 520 + 165 * Math.sin(a)]; }, w:3, color:C.b30, o:.5 }, dur * 1.3);
   } };
 
 /* --- 14: forecasts, then errors --- */
@@ -318,6 +389,7 @@ Scenes.holes = {
     this.out = M.map(m => wipe(stroke(g, pts(m, 'outage'), look(m)), svg, 1230, 300, 345, 640));
     this.l1 = text(g, 1580, 806, 'Random gaps:\nalmost no rise', { opacity:0 });
     this.names = spread(M.map(m => ({ m, y:pts(m, 'outage')[3][1] })), 40).map(d => text(g, 1580, d.ly + 9, NAME[d.m], { opacity:0, fill:d.m === 'DLinear' ? C.tint : d.m === 'FEDformer' ? C.ink : C.grey, 'font-weight':d.m === 'DLinear' ? 600 : 400 }));
+    this.t = [term(svg, 120, 850, 440, 'Scattered gap', 'the hours next to it are\nknown, so a line fits well'), term(svg, 620, 850, 440, 'Outage', 'a whole day and night is\ngone; a line cannot invent it', C.tint)];
   },
   go(step, dur, entering) {
     const L = this.lost[step], o = step === 4;
@@ -325,7 +397,7 @@ Scenes.holes = {
     this.fill.forEach((g, i) => fade(g, i === step && step > 0, dur, .5));
     this.big.firstChild.textContent = [0, 10, 20, 30, 30][step] + '%';
     this.rand.forEach(n => T(n._r, { attr:{ width:this.xw[Math.min(step, 3)] } }, dur * .8, dur ? .4 : 0)); this.out.forEach(n => open(n, o, dur * 1.4, dur ? .5 : 0));
-    fade(this.l1, step === 3, dur, 1); this.names.forEach(n => fade(n, o, dur, 1.7));
+    come(this.t[0], step >= 1, dur, .8); come(this.t[1], step >= 4, dur, 1.2); fade(this.l1, step === 3, dur, 1); this.names.forEach(n => fade(n, o, dur, 1.7));
   } };
 
 /* --- 16: the answer --- */
@@ -397,7 +469,7 @@ function backups() {
 
 /* === START === */
 backups();
-document.querySelectorAll('.slides > section').forEach((s, i) => { if (['title', 'live', 'thanks'].includes(s.id)) return; const p = document.createElement('div'); p.className = 'pageno'; p.textContent = i + 1; s.append(p); });
+document.querySelectorAll('.slides > section').forEach((s, i) => { if (['title', 'contribution', 'live', 'thanks'].includes(s.id)) return; const p = document.createElement('div'); p.className = 'pageno'; p.textContent = i + 1; s.append(p); });
 buildAll();
 Line.init(document.querySelector('.slides'));
 Reveal.initialize({ width:1920, height:1080, margin:0, minScale:.1, maxScale:4, center:false, controls:false, progress:false, slideNumber:false, hash:true, keyboard:{ 39:next, 40:next, 34:next, 32:next, 13:next, 78:next, 38:() => Reveal.prev(), 33:() => Reveal.prev() }, transition:still ? 'none' : 'fade', backgroundTransition:still ? 'none' : 'fade', transitionSpeed:'default', plugins:[RevealNotes] }).then(() => { document.fonts.ready.then(() => { sync(true); document.body.dataset.ready = 1; }); });

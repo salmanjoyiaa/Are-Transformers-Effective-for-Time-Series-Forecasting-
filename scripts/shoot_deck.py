@@ -54,7 +54,7 @@ async def main():
     p = argparse.ArgumentParser()
     p.add_argument("--size", default="1920x1080")
     p.add_argument("--animated", action="store_true")
-    p.add_argument("--slides", nargs="+", default="title window joke attention popular problem claim dlinear contribution repro data training clean holes answer live thanks b1 b2 b3 b4 b5".split())
+    p.add_argument("--slides", nargs="+", default="title window twins popular inside attention fed order problem claim dlinear weights contribution repro data training clean holes answer live thanks b1 b2 b3 b4 b5".split())
     a = p.parse_args()
     out = ROOT / "deck" / "shots" / (a.size + ("_animated" if a.animated else ""))
     out.mkdir(parents=True, exist_ok=True)

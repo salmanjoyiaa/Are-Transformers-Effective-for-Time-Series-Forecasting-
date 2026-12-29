@@ -14,6 +14,7 @@ const Line = {
   /* move to a new shape. t: {pts:i=>[x,y], a:i=>0..1, w, color, show, o} */
   to(t, dur = 1.2, delay = 0, ease = 'power3.inOut') {
     if (this.tw) this.tw.kill();
+    if (t.o === 0) { const x = this.x.slice(), y = this.y.slice(); t = { ...t, color:this.s.color, w:this.s.w, pts:i => [x[i], y[i]] }; dur = Math.min(dur, .4); } // a hidden line fades where it is
     const x0 = this.x.slice(), y0 = this.y.slice(), a0 = this.a.slice(), p = { k:0 }, x1 = [], y1 = [], a1 = [];
     for (let i = 0; i < N; i++) { const q = t.pts(i); x1[i] = q[0]; y1[i] = q[1]; a1[i] = t.a ? t.a(i) : 1; }
     const s0 = { ...this.s }, s1 = { w:3, color:C.ink, show:1, o:1, ...t }, mix = gsap.utils.interpolate(s0.color, s1.color);

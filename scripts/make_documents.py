@@ -81,6 +81,11 @@ def script(numbers, st):
     md = ["# Speaker script", "", head, "", re.sub("</?b>", "**", how), "", "Made by `scripts/make_documents.py`; edit `deck/src/script.json` instead.", ""]
     story = [Paragraph("Speaker script", st["h1"]), Paragraph(head + " " + how, st["p"]),
              Paragraph("<b>How to memorise it:</b> first learn only the key idea of each slide (last page of this file). Then practise the words slide by slide. You do not need to say every word exactly.", st["p"])]
+    short = [s for s in main if s["id"] in ("inside", "fed", "order", "weights")]
+    saved = sum(s["seconds"] for s in short)
+    tip = f"If time is short: on {', '.join(s['title'] for s in short)} read only the slide headline aloud and press Next twice. This saves about {round(saved / 60)} minutes."
+    md += [f"**{tip.split(':')[0]}:**{tip.split(':', 1)[1]}", ""]
+    story.append(Paragraph(f"<b>{tip.split(':')[0]}:</b>{escape(tip.split(':', 1)[1])}", st["p"]))
     clock, sheet = 0, []
     order = re.findall(r'<section id="(\w+)"', (ROOT / "deck" / "src" / "slides.html").read_text(encoding="utf-8"))
     for s in main:

@@ -1,10 +1,12 @@
 # Speaker script
 
-11 min 45 s, 1454 spoken words, about 125 words per minute.
+15 min 30 s, 1924 spoken words, about 125 words per minute.
 
 Press **Next** (right arrow, space or clicker) once per slide. Each slide plays its whole animation alone. If you press Next too early, the animation finishes first, and the next press moves on. Words in [square brackets] are actions, not speech. Keys: R plays the slide again, S opens these notes on your screen, T shows a timer.
 
 Made by `scripts/make_documents.py`; edit `deck/src/script.json` instead.
+
+**If time is short:** on Inside a Transformer, FEDformer, the Transformer I test, The doubt: does order matter?, What the model learned read only the slide headline aloud and press Next twice. This saves about 3 minutes.
 
 ## 1. The paper and my name
 
@@ -40,61 +42,113 @@ The score is called mean squared error, or MSE. Squared means that big mistakes 
 
 **Words to know:** Time series = values in time order; Forecaster = a computer model that predicts the next values; MSE = the average of the squared errors; lower is better.
 
-**Next:** The second word in the title is Transformer. And here I must be careful.
+**Next:** The second word in the title is Transformer. That word has two meanings.
 
-## 3. "Transformer"? Not this one
+## 3. Two machines called transformer
 
-*30 seconds, from 1:45 to 2:15*
+*55 seconds, from 1:45 to 2:40*
 
-**Remember:** Not the bijli wala transformer. Mine lives in a computer.
+**Remember:** One changes voltage. The other changes information.
 
-**Point at:** the transformer on the poles
+**Point at:** the left machine, then the right machine, then the table
 
-In Pakistan, when I say transformer, everybody thinks of this one. [The slide goes dark after 7 seconds. Wait.]
+In Pakistan, the word transformer usually means this one, on the street pole. It has two coils on an iron core. The first coil makes a changing magnetic field, and the second coil catches it. So 11,000 volts become 400 volts for our homes.
 
-Load-shedding! Even in my presentation. [The light comes back.]
+The AI Transformer has the same name but a different job. Data goes in. Every input looks at every other input, and new meaning comes out.
 
-My Transformer is different. It lives inside a computer. It works on data, not on voltage. And if it fails, nobody has to call the lineman.
+So one changes voltage, and the other changes information. The first can never learn, because its coils are fixed. The second learns from examples. From now on, I speak only about the second one.
 
-**Next:** So what does this other Transformer do?
+**Words to know:** Coil = wire wound many times around iron; Attention = each input decides which other inputs matter.
 
-## 4. What is a Transformer?
+**Next:** Why is this second one so famous?
 
-*50 seconds, from 2:15 to 3:05*
+## 4. Why Transformers became popular
 
-**Remember:** Attention: every hour looks at every other hour.
+*50 seconds, from 2:40 to 3:30*
 
-**Point at:** the blue dot called "now"
-
-A Transformer is a type of AI model. Its main idea is called attention. Here are four days of temperature, and each dot is one hour.
-
-The newest hour looks back and asks: which past hours are important for me? A thicker line means more attention. It is like a student who listens more to some people in class than to others.
-
-Then every hour does the same, layer after layer. This is powerful, but it makes the model very big. The picture shows the idea only. A real Transformer learns these links by itself.
-
-**Words to know:** Attention = the model decides which past hours matter more; Layer = one step of calculation inside the model.
-
-**Next:** If it is so heavy, why does everybody use it?
-
-## 5. Why are Transformers popular?
-
-*45 seconds, from 3:05 to 3:50*
-
-**Remember:** They won at language, so people tried them on time.
+**Remember:** They won at language, then moved to images and time.
 
 **Point at:** each year, from left to right
 
-The Transformer was born in 2017, in a paper called Attention Is All You Need. It was made for translating languages. Today the same idea is inside ChatGPT. The T in GPT means Transformer.
+It was born in 2017, in a paper called Attention Is All You Need, for translating languages. Today the same idea is inside ChatGPT. The T in GPT means Transformer.
 
-So researchers thought: a sentence is words in order, and a time series is numbers in order. Maybe it works there too. They built Informer, Autoformer and FEDformer. FEDformer is the one that I test.
+There are three reasons for its success. It reads everything at once, so it trains fast. It can link things that are far apart. And it grows well with more data.
 
-Then, in 2023, our paper asked an uncomfortable question. Are they really better than something simple?
+Then it moved to images, and after that to time series, with Informer, Autoformer and FEDformer. FEDformer is the one that I test. In 2023, our paper asked an uncomfortable question. Are they really better than something simple?
 
-**Next:** This gives me my problem statement. It has two parts.
+**Next:** Let us look inside one.
 
-## 6. Problem statement
+## 5. Inside a Transformer
 
-*35 seconds, from 3:50 to 4:25*
+*35 seconds, from 3:30 to 4:05*
+
+**Remember:** Values, embedding, position, attention, forecast.
+
+**Point at:** each part, from left to right
+
+Start on the left with the past values. Embedding turns each hour into a list of numbers. Then a position code is added. It tells the model which hour came first, second and third.
+
+Next is the main block. In attention, the hours share information. Then a small network, called feed-forward, processes each hour alone. This block repeats several times. At the end, the last layer gives the forecast.
+
+**Words to know:** Embedding = turning one value into a list of numbers; Position code = a pattern that marks the order; Feed-forward = a small network that works on each hour alone.
+
+**Next:** The most important part is attention.
+
+## 6. How attention works
+
+*50 seconds, from 4:05 to 4:55*
+
+**Remember:** Query asks, key answers, the score decides, the value is passed on.
+
+**Point at:** the blue dot called "now", then the map
+
+Here are four days of temperature. The newest hour asks a question. That is the query. Every other hour offers an answer. That is the key.
+
+If the query and the key match well, the score is high, and the line is thick. The scores are shares, so together they make 100 percent. The value is the information that is passed on.
+
+Then every hour does the same. The square map on the right shows all these links. The picture shows the idea with a simple rule. A real Transformer learns its own rule.
+
+**Words to know:** Query = what this hour is looking for; Key = what another hour offers; Value = the information that is passed on.
+
+**Next:** FEDformer changes this idea in a clever way.
+
+## 7. FEDformer, the Transformer I test
+
+*45 seconds, from 4:55 to 5:40*
+
+**Remember:** FEDformer pays attention to waves, not hours.
+
+**Point at:** the turning circles, then the blue line
+
+Any curve can be made by adding simple waves. This is called the Fourier transform. One wave of 24 hours already looks like day and night. With six waves, the weather begins to appear. With forty, the curve is almost complete.
+
+FEDformer uses this. It splits off the slow trend, keeps 64 waves at most, and applies attention to the waves, not to the hours. That is less work. The F, E and D mean Frequency Enhanced Decomposed.
+
+**Words to know:** Fourier transform = writing a curve as a sum of waves; Mode = one of these waves.
+
+**Next:** It sounds excellent. So why do the authors have a doubt?
+
+## 8. The doubt: does order matter?
+
+*50 seconds, from 5:40 to 6:30*
+
+**Remember:** Shuffle the input. Who notices?
+
+**Point at:** the moving tiles, then the bars
+
+Attention compares hours, but by itself it does not know which came first. In a sentence, mixed words still carry some meaning. In a time series, the order is the message.
+
+So the authors shuffled the input. If a model really uses the order, its error must go up. On exchange rates, the error of the linear model rose by 27 percent. The Transformers did not notice at all.
+
+To be fair, on the ETTh1 data FEDformer did notice, with 73 percent. So the doubt is serious, but it is not true for every dataset.
+
+**Words to know:** Shuffle = to put in a random order.
+
+**Next:** This brings me to my problem statement.
+
+## 9. Problem statement
+
+*35 seconds, from 6:30 to 7:05*
 
 **Remember:** The model is huge, and sensors fail.
 
@@ -108,9 +162,9 @@ Problem two is real life. In a desert, heat, dust and power cuts can stop a sens
 
 **Next:** First, what did the paper find?
 
-## 7. What the paper says
+## 10. What the paper says
 
-*45 seconds, from 4:25 to 5:10*
+*50 seconds, from 7:05 to 7:55*
 
 **Remember:** In the paper, the simple model wins in most cases.
 
@@ -118,15 +172,15 @@ Problem two is real life. In a desert, heat, dust and power cuts can stop a sens
 
 These are the errors printed in the paper, for forecasts of 4, 8, 14 and 30 days. The white circles are FEDformer. The blue dots are DLinear. Left means less error. At 4 days they are almost equal. At 30 days the gap is clear.
 
-DLinear does not win everywhere in the paper, but it wins in most cases.
+The authors tested nine public datasets: electricity, traffic, weather, exchange rates and illness. DLinear does not win everywhere, but it wins in most cases.
 
-And a small surprise. This dataset is called ETTh1. It was recorded on a real electricity transformer! So here an AI Transformer is forecasting a bijli wala transformer.
+And a small surprise. The data on this slide, ETTh1, was recorded on a real electricity transformer. So here, one transformer is forecasting the other.
 
 **Next:** How can such a small model win? Let us open it.
 
-## 8. How DLinear works
+## 11. How DLinear works
 
-*55 seconds, from 5:10 to 6:05*
+*55 seconds, from 7:55 to 8:50*
 
 **Remember:** Split, forecast each part, add back.
 
@@ -142,11 +196,29 @@ Add. We put the two parts back together. Blue is the forecast and white is the r
 
 **Words to know:** Trend = the slow change, a 25-hour average; Remainder = the data minus the trend; Linear layer = a weighted sum of the inputs.
 
+**Next:** And because it is so simple, we can even look at what it learned.
+
+## 12. What the model learned
+
+*50 seconds, from 8:50 to 9:40*
+
+**Remember:** It found the 24-hour day by itself.
+
+**Point at:** the bright diagonal lines, then the blue bars
+
+These are the real weights of my trained model. Each row is one hour of the forecast. Each column is one hour of the past. Bright means that this past hour matters.
+
+Do you see the diagonal lines? They are the same time of day, one day back, two days back, and so on. Below is the average. There are peaks at 24, 48, 72 and 96 hours.
+
+Nobody told the model that a day has 24 hours. It learned this from the data. With a model of 16 million weights, this is much harder to see.
+
+**Words to know:** Weight = a number the model learns; a bigger one means more influence.
+
 **Next:** Now you know the paper. So what is my own part?
 
-## 9. My contribution
+## 13. My contribution
 
-*50 seconds, from 6:05 to 6:55*
+*50 seconds, from 9:40 to 10:30*
 
 **Remember:** Repeat it, move it, break it, be fair.
 
@@ -162,9 +234,9 @@ With four pillars standing, even the camels can cross.
 
 **Next:** Let us check the first pillar.
 
-## 10. Repeating the paper
+## 14. Repeating the paper
 
-*45 seconds, from 6:55 to 7:40*
+*55 seconds, from 10:30 to 11:25*
 
 **Remember:** The result is real, but the training recipe matters.
 
@@ -174,15 +246,15 @@ The white circles are the errors in the paper.
 
 First I ran the authors' script as it is online today. My error was up to 7.3 percent higher. My own limit was 5 percent, so I had to find the reason.
 
-I found it in the history of their code. The script had been changed later, and the new one learns in steps that are 50 times larger. With the original recipe I am within 2.0 percent of the paper at every distance. So the paper's result is real.
+I found it in the history of their code. The script had been changed later, and the new one learns in steps that are 50 times larger. Look at the two balls. Large steps jump over the bottom of the valley. Small steps settle in it. With the original recipe I am within 2.0 percent of the paper at every distance. So the paper's result is real.
 
-**Words to know:** Recipe = the training settings, such as the size of each learning step.
+**Words to know:** Learning rate = the size of each learning step.
 
 **Next:** The second pillar is new data.
 
-## 11. How the data was collected
+## 15. How the data was collected
 
-*65 seconds, from 7:40 to 8:45*
+*65 seconds, from 11:25 to 12:30*
 
 **Remember:** Four years of hourly weather, split in time order.
 
@@ -198,9 +270,9 @@ I split the data in time order. The first 70 percent is for learning, 10 percent
 
 **Next:** With the data ready, we can train.
 
-## 12. How the models were trained
+## 16. How the models were trained
 
-*55 seconds, from 8:45 to 9:40*
+*55 seconds, from 12:30 to 13:25*
 
 **Remember:** Guess, compare, correct, repeat. Keep the best version.
 
@@ -216,9 +288,9 @@ The white line is FEDformer. It needs a graphics card, so I used Google Colab. F
 
 **Next:** And now, the results.
 
-## 14. When the sensor breaks
+## 18. When the sensor breaks
 
-*55 seconds, from 9:40 to 10:35*
+*55 seconds, from 13:25 to 14:20*
 
 **Remember:** Scattered gaps are harmless. Day-long outages hurt.
 
@@ -234,9 +306,9 @@ So the question is not only how much data is missing. It is how it is missing.
 
 **Words to know:** Outage = all readings lost for 24 hours or more.
 
-## 16. The model, live
+## 20. The model, live
 
-*55 seconds, from 10:35 to 11:30*
+*55 seconds, from 14:20 to 15:15*
 
 **Remember:** This is not a video. DLinear runs inside the slide.
 
@@ -257,9 +329,9 @@ In this example the average miss is about 1.6 degrees. Over the whole test perio
 
 **Next:** That is my story.
 
-## 17. Thank you
+## 21. Thank you
 
-*15 seconds, from 11:30 to 11:45*
+*15 seconds, from 15:15 to 15:30*
 
 **Remember:** Before a giant model, try a simple one first.
 
@@ -273,16 +345,20 @@ So before you train a giant model, try a simple one first. All my code, data and
 |---|---|
 | 1. The paper and my name | A question: are Transformers effective for forecasting? |
 | 2. What is time series forecasting? | Use the past to predict the future, then measure the error. |
-| 3. "Transformer"? Not this one | Not the bijli wala transformer. Mine lives in a computer. |
-| 4. What is a Transformer? | Attention: every hour looks at every other hour. |
-| 5. Why are Transformers popular? | They won at language, so people tried them on time. |
-| 6. Problem statement | The model is huge, and sensors fail. |
-| 7. What the paper says | In the paper, the simple model wins in most cases. |
-| 8. How DLinear works | Split, forecast each part, add back. |
-| 9. My contribution | Repeat it, move it, break it, be fair. |
-| 10. Repeating the paper | The result is real, but the training recipe matters. |
-| 11. How the data was collected | Four years of hourly weather, split in time order. |
-| 12. How the models were trained | Guess, compare, correct, repeat. Keep the best version. |
-| 14. When the sensor breaks | Scattered gaps are harmless. Day-long outages hurt. |
-| 16. The model, live | This is not a video. DLinear runs inside the slide. |
-| 17. Thank you | Before a giant model, try a simple one first. |
+| 3. Two machines called transformer | One changes voltage. The other changes information. |
+| 4. Why Transformers became popular | They won at language, then moved to images and time. |
+| 5. Inside a Transformer | Values, embedding, position, attention, forecast. |
+| 6. How attention works | Query asks, key answers, the score decides, the value is passed on. |
+| 7. FEDformer, the Transformer I test | FEDformer pays attention to waves, not hours. |
+| 8. The doubt: does order matter? | Shuffle the input. Who notices? |
+| 9. Problem statement | The model is huge, and sensors fail. |
+| 10. What the paper says | In the paper, the simple model wins in most cases. |
+| 11. How DLinear works | Split, forecast each part, add back. |
+| 12. What the model learned | It found the 24-hour day by itself. |
+| 13. My contribution | Repeat it, move it, break it, be fair. |
+| 14. Repeating the paper | The result is real, but the training recipe matters. |
+| 15. How the data was collected | Four years of hourly weather, split in time order. |
+| 16. How the models were trained | Guess, compare, correct, repeat. Keep the best version. |
+| 18. When the sensor breaks | Scattered gaps are harmless. Day-long outages hurt. |
+| 20. The model, live | This is not a video. DLinear runs inside the slide. |
+| 21. Thank you | Before a giant model, try a simple one first. |

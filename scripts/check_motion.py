@@ -14,7 +14,7 @@ from playwright.async_api import async_playwright
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "deck" / "shots" / "motion"
 URL = (ROOT / "deck" / "presentation.html").as_uri()
-SLIDES = "title window joke attention popular problem claim dlinear contribution repro data training clean holes answer live thanks".split()
+SLIDES = "title window twins popular inside attention fed order problem claim dlinear weights contribution repro data training clean holes answer live thanks".split()
 DONE = "document.body.dataset.done === '{}'"
 
 

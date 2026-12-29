@@ -26,7 +26,7 @@
     "The gap between them is the error. A good forecaster has a small gap. We slide the box forward, repeat this thousands of times, and take the average.",
     "The score is called mean squared error, or MSE. Squared means that big mistakes cost much more. Lower is better."
    ],
-   "transition": "The second word in the title is Transformer. And here I must be careful.",
+   "transition": "The second word in the title is Transformer. That word has two meanings.",
    "words": [
     [
      "Time series",
@@ -43,53 +43,134 @@
    ]
   },
   {
-   "id": "joke",
-   "title": "\"Transformer\"? Not this one",
-   "seconds": 30,
-   "key": "Not the bijli wala transformer. Mine lives in a computer.",
-   "point": "the transformer on the poles",
+   "id": "twins",
+   "title": "Two machines called transformer",
+   "seconds": 55,
+   "key": "One changes voltage. The other changes information.",
+   "point": "the left machine, then the right machine, then the table",
    "say": [
-    "In Pakistan, when I say transformer, everybody thinks of this one. [The slide goes dark after 7 seconds. Wait.]",
-    "Load-shedding! Even in my presentation. [The light comes back.]",
-    "My Transformer is different. It lives inside a computer. It works on data, not on voltage. And if it fails, nobody has to call the lineman."
+    "In Pakistan, the word transformer usually means this one, on the street pole. It has two coils on an iron core. The first coil makes a changing magnetic field, and the second coil catches it. So 11,000 volts become 400 volts for our homes.",
+    "The AI Transformer has the same name but a different job. Data goes in. Every input looks at every other input, and new meaning comes out.",
+    "So one changes voltage, and the other changes information. The first can never learn, because its coils are fixed. The second learns from examples. From now on, I speak only about the second one."
    ],
-   "transition": "So what does this other Transformer do?"
-  },
-  {
-   "id": "attention",
-   "title": "What is a Transformer?",
-   "seconds": 50,
-   "key": "Attention: every hour looks at every other hour.",
-   "point": "the blue dot called \"now\"",
-   "say": [
-    "A Transformer is a type of AI model. Its main idea is called attention. Here are four days of temperature, and each dot is one hour.",
-    "The newest hour looks back and asks: which past hours are important for me? A thicker line means more attention. It is like a student who listens more to some people in class than to others.",
-    "Then every hour does the same, layer after layer. This is powerful, but it makes the model very big. The picture shows the idea only. A real Transformer learns these links by itself."
-   ],
-   "transition": "If it is so heavy, why does everybody use it?",
+   "transition": "Why is this second one so famous?",
    "words": [
     [
-     "Attention",
-     "the model decides which past hours matter more"
+     "Coil",
+     "wire wound many times around iron"
     ],
     [
-     "Layer",
-     "one step of calculation inside the model"
+     "Attention",
+     "each input decides which other inputs matter"
     ]
    ]
   },
   {
    "id": "popular",
-   "title": "Why are Transformers popular?",
-   "seconds": 45,
-   "key": "They won at language, so people tried them on time.",
+   "title": "Why Transformers became popular",
+   "seconds": 50,
+   "key": "They won at language, then moved to images and time.",
    "point": "each year, from left to right",
    "say": [
-    "The Transformer was born in 2017, in a paper called Attention Is All You Need. It was made for translating languages. Today the same idea is inside ChatGPT. The T in GPT means Transformer.",
-    "So researchers thought: a sentence is words in order, and a time series is numbers in order. Maybe it works there too. They built Informer, Autoformer and FEDformer. FEDformer is the one that I test.",
-    "Then, in 2023, our paper asked an uncomfortable question. Are they really better than something simple?"
+    "It was born in 2017, in a paper called Attention Is All You Need, for translating languages. Today the same idea is inside ChatGPT. The T in GPT means Transformer.",
+    "There are three reasons for its success. It reads everything at once, so it trains fast. It can link things that are far apart. And it grows well with more data.",
+    "Then it moved to images, and after that to time series, with Informer, Autoformer and FEDformer. FEDformer is the one that I test. In 2023, our paper asked an uncomfortable question. Are they really better than something simple?"
    ],
-   "transition": "This gives me my problem statement. It has two parts."
+   "transition": "Let us look inside one."
+  },
+  {
+   "id": "inside",
+   "title": "Inside a Transformer",
+   "seconds": 35,
+   "key": "Values, embedding, position, attention, forecast.",
+   "point": "each part, from left to right",
+   "say": [
+    "Start on the left with the past values. Embedding turns each hour into a list of numbers. Then a position code is added. It tells the model which hour came first, second and third.",
+    "Next is the main block. In attention, the hours share information. Then a small network, called feed-forward, processes each hour alone. This block repeats several times. At the end, the last layer gives the forecast."
+   ],
+   "transition": "The most important part is attention.",
+   "words": [
+    [
+     "Embedding",
+     "turning one value into a list of numbers"
+    ],
+    [
+     "Position code",
+     "a pattern that marks the order"
+    ],
+    [
+     "Feed-forward",
+     "a small network that works on each hour alone"
+    ]
+   ]
+  },
+  {
+   "id": "attention",
+   "title": "How attention works",
+   "seconds": 50,
+   "key": "Query asks, key answers, the score decides, the value is passed on.",
+   "point": "the blue dot called \"now\", then the map",
+   "say": [
+    "Here are four days of temperature. The newest hour asks a question. That is the query. Every other hour offers an answer. That is the key.",
+    "If the query and the key match well, the score is high, and the line is thick. The scores are shares, so together they make 100 percent. The value is the information that is passed on.",
+    "Then every hour does the same. The square map on the right shows all these links. The picture shows the idea with a simple rule. A real Transformer learns its own rule."
+   ],
+   "transition": "FEDformer changes this idea in a clever way.",
+   "words": [
+    [
+     "Query",
+     "what this hour is looking for"
+    ],
+    [
+     "Key",
+     "what another hour offers"
+    ],
+    [
+     "Value",
+     "the information that is passed on"
+    ]
+   ]
+  },
+  {
+   "id": "fed",
+   "title": "FEDformer, the Transformer I test",
+   "seconds": 45,
+   "key": "FEDformer pays attention to waves, not hours.",
+   "point": "the turning circles, then the blue line",
+   "say": [
+    "Any curve can be made by adding simple waves. This is called the Fourier transform. One wave of 24 hours already looks like day and night. With six waves, the weather begins to appear. With forty, the curve is almost complete.",
+    "FEDformer uses this. It splits off the slow trend, keeps 64 waves at most, and applies attention to the waves, not to the hours. That is less work. The F, E and D mean Frequency Enhanced Decomposed."
+   ],
+   "transition": "It sounds excellent. So why do the authors have a doubt?",
+   "words": [
+    [
+     "Fourier transform",
+     "writing a curve as a sum of waves"
+    ],
+    [
+     "Mode",
+     "one of these waves"
+    ]
+   ]
+  },
+  {
+   "id": "order",
+   "title": "The doubt: does order matter?",
+   "seconds": 50,
+   "key": "Shuffle the input. Who notices?",
+   "point": "the moving tiles, then the bars",
+   "say": [
+    "Attention compares hours, but by itself it does not know which came first. In a sentence, mixed words still carry some meaning. In a time series, the order is the message.",
+    "So the authors shuffled the input. If a model really uses the order, its error must go up. On exchange rates, the error of the linear model rose by 27 percent. The Transformers did not notice at all.",
+    "To be fair, on the ETTh1 data FEDformer did notice, with 73 percent. So the doubt is serious, but it is not true for every dataset."
+   ],
+   "transition": "This brings me to my problem statement.",
+   "words": [
+    [
+     "Shuffle",
+     "to put in a random order"
+    ]
+   ]
   },
   {
    "id": "problem",
@@ -112,13 +193,13 @@
   {
    "id": "claim",
    "title": "What the paper says",
-   "seconds": 45,
+   "seconds": 50,
    "key": "In the paper, the simple model wins in most cases.",
    "point": "the blue dots moving to the left",
    "say": [
     "These are the errors printed in the paper, for forecasts of 4, 8, 14 and 30 days. The white circles are FEDformer. The blue dots are DLinear. Left means less error. At 4 days they are almost equal. At 30 days the gap is clear.",
-    "DLinear does not win everywhere in the paper, but it wins in most cases.",
-    "And a small surprise. This dataset is called ETTh1. It was recorded on a real electricity transformer! So here an AI Transformer is forecasting a bijli wala transformer."
+    "The authors tested nine public datasets: electricity, traffic, weather, exchange rates and illness. DLinear does not win everywhere, but it wins in most cases.",
+    "And a small surprise. The data on this slide, ETTh1, was recorded on a real electricity transformer. So here, one transformer is forecasting the other."
    ],
    "transition": "How can such a small model win? Let us open it."
   },
@@ -134,7 +215,7 @@
     "Forecast. Each part goes into one linear layer. That means a weighted sum: every future hour is a mix of the past hours. It is like a recipe: a little from yesterday, a little from last week.",
     "Add. We put the two parts back together. Blue is the forecast and white is the real weather. That is the whole model."
    ],
-   "transition": "Now you know the paper. So what is my own part?",
+   "transition": "And because it is so simple, we can even look at what it learned.",
    "words": [
     [
      "Trend",
@@ -147,6 +228,25 @@
     [
      "Linear layer",
      "a weighted sum of the inputs"
+    ]
+   ]
+  },
+  {
+   "id": "weights",
+   "title": "What the model learned",
+   "seconds": 50,
+   "key": "It found the 24-hour day by itself.",
+   "point": "the bright diagonal lines, then the blue bars",
+   "say": [
+    "These are the real weights of my trained model. Each row is one hour of the forecast. Each column is one hour of the past. Bright means that this past hour matters.",
+    "Do you see the diagonal lines? They are the same time of day, one day back, two days back, and so on. Below is the average. There are peaks at 24, 48, 72 and 96 hours.",
+    "Nobody told the model that a day has 24 hours. It learned this from the data. With a model of 16 million weights, this is much harder to see."
+   ],
+   "transition": "Now you know the paper. So what is my own part?",
+   "words": [
+    [
+     "Weight",
+     "a number the model learns; a bigger one means more influence"
     ]
    ]
   },
@@ -167,19 +267,19 @@
   {
    "id": "repro",
    "title": "Repeating the paper",
-   "seconds": 45,
+   "seconds": 55,
    "key": "The result is real, but the training recipe matters.",
    "point": "the white circles, then the blue dots",
    "say": [
     "The white circles are the errors in the paper.",
     "First I ran the authors' script as it is online today. My error was up to {{abs:etth1.diff.336}} percent higher. My own limit was 5 percent, so I had to find the reason.",
-    "I found it in the history of their code. The script had been changed later, and the new one learns in steps that are 50 times larger. With the original recipe I am within {{abs:etth1.original.diff.720}} percent of the paper at every distance. So the paper's result is real."
+    "I found it in the history of their code. The script had been changed later, and the new one learns in steps that are 50 times larger. Look at the two balls. Large steps jump over the bottom of the valley. Small steps settle in it. With the original recipe I am within {{abs:etth1.original.diff.720}} percent of the paper at every distance. So the paper's result is real."
    ],
    "transition": "The second pillar is new data.",
    "words": [
     [
-     "Recipe",
-     "the training settings, such as the size of each learning step"
+     "Learning rate",
+     "the size of each learning step"
     ]
    ]
   },
