@@ -26,11 +26,13 @@ def tex(v):
 def main():
     lines = [r"\makeatletter", r"\newcommand{\N}[1]{\@ifundefined{n@#1}{\errmessage{Unknown number #1}}{\@nameuse{n@#1}}}"]
     lines += [rf"\@namedef{{n@{k}}}{{{tex(v)}}}" for k, v in N.items()]
+    lines += [r"\newcommand{\Nabs}[1]{\@ifundefined{a@#1}{\errmessage{Unknown number #1}}{\@nameuse{a@#1}}}"]  # without the sign
+    lines += [rf"\expandafter\def\csname a@{k}\endcsname{{{tex(v.lstrip('+-'))}}}" for k, v in N.items()]
     write("numbers.tex", "\n".join(lines + [r"\makeatother"]))
 
     rows = [rf"{h} & {N[f'etth1.paper.{h}']} & {N[f'etth1.mse.{h}']} $\pm$ {N[f'etth1.sd.{h}']} & {tex(N[f'etth1.diff.{h}'])}\% & "
             rf"{N[f'etth1.original.mse.{h}']} $\pm$ {N[f'etth1.original.sd.{h}']} & {tex(N[f'etth1.original.diff.{h}'])}\% \\" for h in H]
-    write("table_etth1.tex", "\n".join([r"\begin{tabular}{@{}rccrcr@{}}", r"\toprule", r"$T$ & Paper & Current script & Diff. & Original recipe & Diff. \\",
+    write("table_etth1.tex", "\n".join([r"\begin{tabular}{@{}rccrcr@{}}", r"\toprule", r"$T$ & Paper & Current & Diff. & Original & Diff. \\",
                                         r"\midrule", *rows, r"\bottomrule", r"\end{tabular}"]))
 
     out = [r"\begin{tabular}{@{}l" + "ccc" * 4 + "@{}}", r"\toprule",

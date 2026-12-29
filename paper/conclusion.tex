@@ -1,0 +1,4 @@
+\section{Conclusion}
+The ETTh1 results of DLinear can be reproduced when the original training recipe is used. On Cholistan weather, DLinear has the lowest MSE at all horizons with about 65 thousand weights at $T=96$, against more than 16 million for FEDformer. This advantage is clear at only one horizon, and it disappears when both models see the same 96 hours. FEDformer is better on temperature alone. A fair summary is that the simple model keeps up with the Transformer at a very small fraction of its size, and that it can use a longer input cheaply.
+
+For a field system, the way data are lost matters more than the amount. Scattered gaps can be filled with a straight line. Day-long outages need attention first. Next steps are real station records, FEDformer with longer inputs, better ways to fill long gaps, and newer Transformers.

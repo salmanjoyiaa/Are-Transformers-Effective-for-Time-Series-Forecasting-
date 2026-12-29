@@ -9,3 +9,5 @@ runs/
 data/raw/ETTh1.csv
 .claude/
 shots/
+paper/paper.log
+paper/paper.blg

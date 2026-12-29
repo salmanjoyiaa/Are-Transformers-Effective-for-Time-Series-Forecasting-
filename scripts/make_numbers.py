@@ -35,6 +35,7 @@ def collect():
     for r in s.to_dict("records"):
         m, h, p = r["model"], r["pred_len"], round(100 * r["rate"])
         if p == 0 and r["pattern"] == "random":
+            n[f"seeds.{m}.{h}"] = str(int(r["n_model_seeds"]))
             for name, col, k in (("mse", "mse", 3), ("mae", "mae", 3), ("temp", "temp_mae_c", 2)):
                 n[f"{name}.{m}.{h}"] = f"{r[col + '_mean']:.{k}f}"
                 if pd.notna(r[col + "_seed_sd"]):

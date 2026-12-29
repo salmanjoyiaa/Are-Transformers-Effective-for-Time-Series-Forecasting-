@@ -1,6 +1,6 @@
 # Speaker script
 
-8 min 00 s, 1004 spoken words, about 125 words per minute.
+9 min 10 s, 1148 spoken words, about 125 words per minute.
 
 Press **Next** (right arrow, space or clicker) once per slide. Each slide plays its whole animation alone. If you press Next too early, the animation finishes first, and the next press moves on. Words in [square brackets] are actions, not speech. Keys: R plays the slide again, S opens these notes on your screen, T shows a timer.
 
@@ -198,7 +198,7 @@ I split it in time order: 70 percent to learn, 10 to tune, and 20 for the exam. 
 
 ## 13. How the models were trained
 
-*25 seconds, from 6:15 to 6:40*
+*30 seconds, from 6:15 to 6:45*
 
 **Remember:** Guess, compare, correct, repeat. Keep the best version.
 
@@ -206,29 +206,65 @@ I split it in time order: 70 percent to learn, 10 to tune, and 20 for the exam. 
 
 The model guesses, compares with the real answer, corrects its weights, and repeats. One full round is an epoch.
 
-DLinear learns quickly on my laptop. FEDformer needs a graphics card, so I used Google Colab. I used the authors' settings, tuned nothing, and trained each model three times to rule out luck.
+DLinear learns quickly on my laptop. FEDformer needs a graphics card, so I used Google Colab. I used the authors' settings, tuned nothing, and repeated each training two or three times, to rule out luck.
 
 **Words to know:** Epoch = one full round through the training data.
 
 **Next:** And now, the results.
 
+## 14. Results on clean data
+
+*30 seconds, from 6:45 to 7:15*
+
+**Remember:** DLinear has the lowest error, but the gap is small.
+
+**Point at:** the shaded forecast, then the two lowest lines
+
+On the left is one example. Both forecasts follow the real weather for four days.
+
+On the right is the average error over the whole test period. DLinear is lowest at every distance. But the gap to FEDformer is small, and only at 14 days ahead is it statistically clear.
+
+And to be honest: for temperature alone, FEDformer is a little better.
+
+**Words to know:** Statistically clear = the difference stays when I resample the test weeks many times.
+
+**Next:** Now I break the sensor.
+
 ## 15. When the sensor breaks
 
-*35 seconds, from 6:40 to 7:15*
+*35 seconds, from 7:15 to 7:50*
 
 **Remember:** Scattered gaps are harmless. Day-long outages hurt.
 
 **Point at:** the big percentage, then the two groups of lines
 
-Now I break the sensor. I remove up to 30 percent of the readings, one random hour at a time. Straight lines fill the gaps. DLinear's error rises by only 0.8 percent, because the neighbouring hours are known.
+I remove up to 30 percent of the readings, one random hour at a time. Straight lines fill the gaps. DLinear's error rises by only 0.8 percent, because the neighbouring hours are known.
 
-Now I remove the same share in 24-hour outages. The error rises by 25.5 percent. So it is not only how much data is missing. It is how it is missing.
+Now I remove the same share in 24-hour outages. DLinear's error rises by 25.5 percent, and FEDformer's by 38.3. So it is not only how much data is missing. It is how it is missing.
 
 **Words to know:** Outage = all readings lost for 24 hours or more.
 
+**Next:** So what is the answer?
+
+## 16. The answer
+
+*35 seconds, from 7:50 to 8:25*
+
+**Remember:** The simple model keeps up. With the same past, it is a tie.
+
+**Point at:** the solid line, then the dotted line
+
+With 14 days of input, DLinear has the lowest error in all three tests.
+
+Now look at the dotted line. This is DLinear with only 4 days, the same as FEDformer. There is no clear winner. So the advantage comes from reading more past, and a small model can do that cheaply.
+
+My limits: one place, reanalysis data, simulated failures, and only one Transformer.
+
+**Next:** Now let us watch the model work.
+
 ## 17. The model, live
 
-*35 seconds, from 7:15 to 7:50*
+*35 seconds, from 8:25 to 9:00*
 
 **Remember:** This is not a video. DLinear runs inside the slide.
 
@@ -249,7 +285,7 @@ Here the average miss is about 1.6 degrees. Over the whole test period it is abo
 
 ## 18. Thank you
 
-*10 seconds, from 7:50 to 8:00*
+*10 seconds, from 9:00 to 9:10*
 
 **Remember:** Before a giant model, try a simple one first.
 
@@ -322,6 +358,8 @@ To be fair, on the ETTh1 data FEDformer did notice, with 73 percent. So the doub
 | 11. Repeating the paper | The result is real, but the training recipe matters. |
 | 12. How the data was collected | Four years of hourly weather, split in time order. |
 | 13. How the models were trained | Guess, compare, correct, repeat. Keep the best version. |
+| 14. Results on clean data | DLinear has the lowest error, but the gap is small. |
 | 15. When the sensor breaks | Scattered gaps are harmless. Day-long outages hurt. |
+| 16. The answer | The simple model keeps up. With the same past, it is a tie. |
 | 17. The model, live | This is not a video. DLinear runs inside the slide. |
 | 18. Thank you | Before a giant model, try a simple one first. |

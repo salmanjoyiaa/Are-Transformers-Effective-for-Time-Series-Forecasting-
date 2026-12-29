@@ -1,0 +1,44 @@
+\section{Results on Cholistan}
+\subsection{Clean inputs}
+Table~\ref{tab:clean} and Fig.~\ref{fig:clean} give the results. DLinear has the lowest MSE at every horizon. Its difference from FEDformer is \N{gap.DLinear.FEDformer.96}\%, \N{gap.DLinear.FEDformer.192}\%, \N{gap.DLinear.FEDformer.336}\% and \N{gap.DLinear.FEDformer.720}\% for $T=96$, 192, 336 and 720. Only the difference at $T=336$ is clear (\N{diff.FEDformer.336}, 95\% interval \N{diff.FEDformer.336.lo} to \N{diff.FEDformer.336.hi}). At the other horizons the interval includes zero.
+
+\begin{table*}[t]
+\caption{Clean inputs on Cholistan: scaled MSE and MAE over all variables, and temperature MAE in \textdegree C. Mean over seeds (three; two for FEDformer at $T=336$ and $T=720$). Bold: lowest in the column}
+\label{tab:clean}\centering\setlength{\tabcolsep}{4pt}
+\input{table_clean}
+\end{table*}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{clean_mse.pdf}
+\caption{Test MSE on clean inputs. Error bars: standard deviation over training seeds.}
+\label{fig:clean}
+\end{figure}
+
+\textbf{Equal input length.} DLinear-L96 sees the same 96 hours as FEDformer. Its MSE differs from that of FEDformer by \N{gap.DLinear-L96.FEDformer.96}\%, \N{gap.DLinear-L96.FEDformer.192}\%, \N{gap.DLinear-L96.FEDformer.336}\% and \N{gap.DLinear-L96.FEDformer.720}\%, and all four intervals include zero. The 336-hour DLinear is clearly better than DLinear-L96 at every horizon, by \Nabs{gap.DLinear.DLinear-L96.96}\% at $T=96$ and \Nabs{gap.DLinear.DLinear-L96.336}\% at $T=336$. On these data, the advantage of DLinear over FEDformer is therefore linked to its longer input, not to a better use of the same input.
+
+\textbf{Other measures.} The ranking depends on the measure. For temperature alone, FEDformer has the lowest MAE at every horizon: \N{temp.FEDformer.96}\degC{} against \N{temp.DLinear.96}\degC{} for DLinear at $T=96$, and \N{temp.FEDformer.720}\degC{} against \N{temp.DLinear.720}\degC{} at $T=720$. Intervals were not computed for this measure. Seasonal-naive is also hard to beat on temperature: at $T=96$ its MAE is \N{temp.Seasonal-naive.96}\degC{}, slightly lower than that of DLinear. Over all variables, however, its MSE is far higher.
+
+\subsection{Missing inputs}
+Table~\ref{tab:missing} shows the rise in MSE over the clean score of the same model.
+
+\begin{table*}[t]
+\caption{Rise in MSE (\%) over clean input when 10\%, 20\% or 30\% of the input values are missing. Mean over training seeds and three mask seeds}
+\label{tab:missing}\centering\setlength{\tabcolsep}{4pt}
+\input{table_missing}
+\end{table*}
+
+\textbf{Random gaps} do almost no harm. With 30\% missing at $T=96$ the MSE changes by \N{rise.random.DLinear.96.30}\% for DLinear, \N{rise.random.DLinear-L96.96.30}\% for DLinear-L96 and \N{rise.random.FEDformer.96.30}\% for FEDformer (Fig.~\ref{fig:missing}). Most gaps are only one or two hours long, and hourly weather changes slowly, so a straight line is close to the lost values.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{missing_rise.pdf}
+\caption{Rise in MSE with random gaps. The vertical scale covers only a few percent.}
+\label{fig:missing}
+\end{figure}
+
+\textbf{Outages} of at least 24 hours are very different (Fig.~\ref{fig:outage}). With the same 30\% missing at $T=96$, the MSE rises by \Nabs{rise.outage.DLinear.96.30}\% for DLinear, \Nabs{rise.outage.DLinear-L96.96.30}\% for DLinear-L96 and \Nabs{rise.outage.FEDformer.96.30}\% for FEDformer. A straight line across a full day removes the daily cycle. The rise is smaller at longer horizons, where the clean error is already larger. DLinear keeps the lowest MSE at 30\% outages at every horizon, for example \N{risemse.outage.DLinear.96.30} against \N{risemse.outage.FEDformer.96.30} for FEDformer at $T=96$. Part of this again comes from input length, because a longer input still contains intact days. Repeat-last hardly changes, but its error is by far the highest.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{outage_rise.pdf}
+\caption{Rise in MSE with 24-hour outages. Error bars: standard deviation over mask seeds.}
+\label{fig:outage}
+\end{figure}

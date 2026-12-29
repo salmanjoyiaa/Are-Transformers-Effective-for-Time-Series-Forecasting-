@@ -3,7 +3,24 @@
 This project reproduces DLinear (Zeng et al., AAAI 2023) and tests it on weather data from the Cholistan desert, with complete inputs and with simulated sensor failure.
 Muhammad Salman Iqbal, MS Robotics & AI, NUST. Track A project.
 
-RESULTS_BLOCK
+## Results in short
+
+Test MSE on clean Cholistan data (lower is better):
+
+| Model | 96 h | 192 h | 336 h | 720 h |
+|---|---|---|---|---|
+| DLinear, 336 h input | 0.289 | 0.338 | 0.373 | 0.432 |
+| DLinear, 96 h input | 0.306 | 0.362 | 0.402 | 0.461 |
+| FEDformer, 96 h input | 0.300 | 0.348 | 0.411 | 0.450 |
+| Same as yesterday | 0.415 | 0.496 | 0.549 | 0.636 |
+| Last value | 0.974 | 1.059 | 1.117 | 1.206 |
+
+- **Reproduction:** with the authors' original recipe, DLinear on ETTh1 is within 2.0% of the paper. Their current script gives up to 7.3% more error.
+- **Clean data:** DLinear has the lowest MSE at every horizon, but the gap to FEDformer is statistically clear only at 336 hours.
+- **Same 96 hours of input:** no clear winner.
+- **Temperature alone:** FEDformer is best (2.08 °C against 2.15 °C at 96 hours).
+- **Simulated sensor failure, 30% missing, 96 hours ahead:** random gaps cost less than 1%. Day-long outages cost +25.5% (DLinear) and +38.3% (FEDformer).
+- FEDformer has three training seeds at 96 and 192 hours and two at 336 and 720, because the Colab session ended early. See [docs/DECISIONS.md](docs/DECISIONS.md), D32.
 
 ## What is where
 

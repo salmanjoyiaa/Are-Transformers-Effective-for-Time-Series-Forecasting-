@@ -1,8 +1,9 @@
 /* === COPY that depends on results. Checked against results/ by tests/test_numbers.py === */
 const COPY = {
-  clean: "Draft: this headline waits for the last FEDformer runs",
+  clean: "DLinear has the lowest error at every distance",
   holes: "Scattered gaps barely matter. Day-long outages do",
-  answer: "Draft: the answer waits for the last FEDformer runs",
+  answer: "The simple model keeps up, because it can read more past",
+  temp: "But for <i>temperature alone</i>, FEDformer is a little better: {{temp.FEDformer.96}} °C against {{temp.DLinear.96}} °C, 4 days ahead.",
   limits: "One place, reanalysis data, simulated failures. Real sensors may fail differently.",
 };
 /* === TEXT: every headline and caption. caps[i] belongs to animation step i. <b> is blue, <i> is white === */
@@ -23,10 +24,10 @@ const R0 = D.report, TEXT = {
   contribution: { h:'The paper never went to the desert. I built the bridge', caps:['Four pillars take the paper’s question to Cholistan.', '<i>Repeat it.</i> Can I get the same result as the authors?', '<i>Move it.</i> Does it hold on Pakistani desert weather?', '<i>Break it.</i> What happens when sensor readings disappear?', '<i>Be fair.</i> Is it still true when both models see the same past?'], hold:[2.8, 3, 3, 3, 6.5] },
   repro: { h:'I repeated the paper, and its result is real', caps:['White circles: the errors printed in the paper.', 'The authors’ script, as it is online today, gave me up to {{abs:etth1.diff.336}}% more error.', 'Their <b>original training recipe</b> brought me within {{abs:etth1.original.diff.720}}% of the paper everywhere.'] },
   data: { h:'My data: four years of Cholistan weather, every hour', caps:['Five measurements near Derawar Fort, 2020 to 2023. Source: Open-Meteo reanalysis.', `One year. Each column is a day, and brighter is hotter: from ${Math.round(R0.min.temperature_2m)} to ${Math.round(R0.max.temperature_2m)} °C over the four years.`, 'Split in time order. The model is tested only on weather it has <b>never seen</b>.'] },
-  training: { h:'Training is practice: guess, compare, correct, repeat', caps:['The model guesses, checks the real answer, and corrects its weights.', '<b>DLinear</b> learns in a few rounds, on a laptop.', '<i>FEDformer</i> needs a graphics card. Each model was trained 3 times to rule out luck.'] },
-  clean: { h:COPY.clean, caps:['One example. The model knows the past and must predict the next 4 days.', 'Both models draw their forecast. White is what really happened.', 'Average error over all test weather, for 4 to 30 days ahead. Lower is better.'] },
+  training: { h:'Training is practice: guess, compare, correct, repeat', caps:['The model guesses, checks the real answer, and corrects its weights.', '<b>DLinear</b> learns in a few rounds, on a laptop.', '<i>FEDformer</i> needs a graphics card. I repeated the training to rule out luck.'] },
+  clean: { h:COPY.clean, caps:['One example. The model knows the past and must predict the next 4 days.', 'Both models draw their forecast. White is what really happened.', 'Average error over all test weather, for 4 to 30 days ahead. The gap to FEDformer is small.', COPY.temp] },
   holes: { h:COPY.holes, caps:['Now I break the sensor. All 14 days of readings are still here.', '10% of the readings vanish, one hour at a time. Straight lines fill the gaps.', '20% are gone.', '30% are gone, and the forecast error has almost not moved.', 'Now the <b>same share</b> is lost in 24-hour outages. The error jumps.'], hold:[3.4, 4, 2.4, 4, 6] },
-  answer: { h:COPY.answer, caps:['Error of both models: with clean data, with scattered gaps, and with day-long outages.', COPY.limits] },
+  answer: { h:COPY.answer, caps:['With 14 days of input, <b>DLinear</b> has the lowest error in all three tests.', 'Give both models the <i>same 4 days</i>, and there is no clear winner.', COPY.limits] },
   live: { h:'The model, live in Cholistan', caps:['DLinear reads the past <b>14 days</b> of temperature…', '…and draws the <b>next 4 days</b> in one go.', '<i>White</i> is the real weather. <b>Blue</b> is the forecast. Watch the gap.', 'Average miss here: <b>{A} °C</b>. Over the whole test period: {B} °C.'], hold:[2.8, 1.8, 11, 3] },
 };
 /* === SCENES: one per slide. go(step) always describes the complete picture for that step === */
@@ -341,9 +342,10 @@ Scenes.training = {
     text(g, cx, cy + 4, 'one full round\n= one epoch', { 'text-anchor':'middle', fill:C.grey });
     const x = scale(1, 10, 960, 1580), y = scale(.19, .235, 860, 360), ax = this.ax = group(svg); text(ax, 900, 300, 'Error on validation data, 96 hours ahead', { fill:C.grey }); el('line', { x1:930, x2:1610, y1:860, y2:860, stroke:C.ink, 'stroke-width':2.5 }, ax);
     [.19, .20, .21, .22, .23].forEach(v => text(ax, 910, y(v) + 9, v.toFixed(2), { fill:C.grey, 'text-anchor':'end', 'font-size':26 })); [1, 4, 7, 10].forEach(v => text(ax, x(v), 902, v, { fill:C.grey, 'text-anchor':'middle', 'font-size':26 })); text(ax, 1270, 950, 'epoch', { fill:C.grey, 'text-anchor':'middle', 'font-size':26 });
+    this.c0 = [['DLinear', 336], ['FEDformer', 96]].map(([m, L]) => `${D.curves.filter(c => c.model === m && c.seq_len === L).length} ${m}`);
     this.c = [['DLinear', 336], ['FEDformer', 96]].map(([m, L]) => { const runs = D.curves.filter(c => c.model === m && c.seq_len === L), lines = group(svg), dots = group(svg); runs.forEach(c => { stroke(lines, c.val_loss.map((v, i) => [x(i + 1), y(v)]), { ...look(m), 'stroke-width':3.5 }); el('circle', { cx:x(c.saved_epoch), cy:y(Math.min(...c.val_loss)), r:11, fill:C.bg, stroke:look(m).stroke, 'stroke-width':4 }, dots); });
       const last = runs[0].val_loss.at(-1), q = group(dots); text(q, 1622, y(last) - 4, m, { fill:look(m).stroke, 'font-weight':600, 'font-size':32 }); text(q, 1622, y(last) + 34, m === 'DLinear' ? 'laptop' : 'Colab T4 GPU', { fill:C.grey }); return [wipe(lines, svg, 940, 300, 670, 620), dots]; });
-    this.note = text(svg, 930, 1010, '3 training runs each. Circle = the version I keep', { fill:C.grey });
+    this.note = text(svg, 930, 1010, `Runs shown: ${this.c0.join(', ')}. Circle = the version I keep`, { fill:C.grey });
     this.t = [['Loss', 'the error it tries to\nmake small (MSE)'], ['Early stopping', 'stop after 3 rounds\nwithout progress']].map(([a, b], i) => term(svg, 120 + i * 370, 850, 330, a, b));
   },
   go(step, dur) {
@@ -387,7 +389,7 @@ Scenes.holes = {
     const pts = (m, p) => [0, .1, .2, .3].map(r => [x(r * 100), y(S(m, 96, r, p).rise_pct_mean)]);
     this.rand = M.map(m => wipe(stroke(g, pts(m, 'random'), look(m)), svg, 1230, 300, 345, 640)); this.xw = [10, 121, 228, 345];
     this.out = M.map(m => wipe(stroke(g, pts(m, 'outage'), look(m)), svg, 1230, 300, 345, 640));
-    this.l1 = text(g, 1580, 806, 'Random gaps:\nalmost no rise', { opacity:0 });
+    this.l1 = text(g, 1590, 760, 'Random gaps:\nalmost no rise', { opacity:0 });
     this.names = spread(M.map(m => ({ m, y:pts(m, 'outage')[3][1] })), 40).map(d => text(g, 1580, d.ly + 9, NAME[d.m], { opacity:0, fill:d.m === 'DLinear' ? C.tint : d.m === 'FEDformer' ? C.ink : C.grey, 'font-weight':d.m === 'DLinear' ? 600 : 400 }));
     this.t = [term(svg, 120, 850, 440, 'Scattered gap', 'the hours next to it are\nknown, so a line fits well'), term(svg, 620, 850, 440, 'Outage', 'a whole day and night is\ngone; a line cannot invent it', C.tint)];
   },
@@ -403,16 +405,21 @@ Scenes.holes = {
 /* --- 16: the answer --- */
 Scenes.answer = {
   build(svg) {
-    const g = group(svg), M = ['DLinear', 'FEDformer'].filter(m => S(m, 96)); this.g = g;
-    const H = [96, 192, 336, 720], rows = [['Clean', 0, 'random'], ['30% random gaps', .3, 'random'], ['30% in day-long outages', .3, 'outage']], lo = .25, hi = .5, bx = [560, 1000, 1440];
-    this.cols = rows.map(([t, r, p], c) => { const q = group(g), x = scale(0, 3, bx[c] - 40, bx[c] + 250), y = scale(lo, hi, 900, 570); text(q, bx[c] - 40, 520, t, { fill:C.paper, 'font-size':30 });
-      el('line', { x1:bx[c] - 40, x2:bx[c] + 250, y1:920, y2:920, stroke:C.b30, 'stroke-width':2 }, q); H.forEach((h, i) => text(q, x(i), 952, h, { 'text-anchor':'middle', fill:C.b30, 'font-size':24 }));
-      M.forEach(m => stroke(q, H.map((h, i) => [x(i), y(S(m, h, r, p).mse_mean)]), look(m))); return q; });
-    const y = scale(lo, hi, 900, 570); [.3, .4, .5].forEach(v => text(g, 480, y(v) + 9, v.toFixed(1), { fill:C.b30, 'text-anchor':'end', 'font-size':26 }));
-    text(g, 120, 590, 'Test error (MSE)', { fill:C.b30 }); [['DLinear', 660], ['FEDformer', 720]].forEach(([m, ky]) => { el('line', { x1:120, x2:180, y1:ky, y2:ky, ...look(m) }, g); text(g, 196, ky + 10, m, { fill:C.paper, 'font-size':30 }); }); text(g, 120, 952, 'hours ahead', { fill:C.b30, 'font-size':24 });
+    const g = group(svg), H = [96, 192, 336, 720], lo = .27, hi = .55, bx = [520, 960, 1400], y = scale(lo, hi, 640, 370); this.g = g;
+    const L96 = { fill:'none', stroke:C.paper, 'stroke-width':3, 'stroke-dasharray':'2 9', 'stroke-linecap':'round' };
+    const rows = [['Clean', 0, 'random'], ['30% random gaps', .3, 'random'], ['30% in day-long outages', .3, 'outage']]; this.short = [];
+    this.cols = rows.map(([t, r, p], c) => { const q = group(g), x = scale(0, 3, bx[c], bx[c] + 330), pts = m => H.map((h, i) => [x(i), y(S(m, h, r, p).mse_mean)]); text(q, bx[c], 325, t, { fill:C.paper, 'font-size':30 });
+      el('line', { x1:bx[c], x2:bx[c] + 330, y1:660, y2:660, stroke:C.b30, 'stroke-width':2 }, q); H.forEach((h, i) => text(q, x(i), 694, h, { 'text-anchor':'middle', fill:C.b30, 'font-size':24 }));
+      ['DLinear', 'FEDformer'].forEach(m => stroke(q, pts(m), look(m))); const s = group(q); stroke(s, pts('DLinear-L96'), L96); this.short.push(s); return q; });
+    [.3, .4, .5].forEach(v => text(g, 490, y(v) + 9, v.toFixed(1), { fill:C.b30, 'text-anchor':'end', 'font-size':26 }));
+    text(g, 120, 400, 'Test error (MSE)', { fill:C.b30 }); text(g, 120, 694, 'hours ahead', { fill:C.b30, 'font-size':24 });
+    const key = (p, m, l, ky) => { el('line', { x1:120, x2:176, y1:ky, y2:ky, ...l }, p); text(p, 190, ky + 10, m, { fill:C.paper, 'font-size':28 }); };
+    key(g, 'DLinear, 14 days', look('DLinear'), 460); key(g, 'FEDformer, 4 days', look('FEDformer'), 512); this.k = group(g); key(this.k, 'DLinear, 4 days', L96, 564);
+    this.t = [['With 14 days', 'DLinear is lowest everywhere;\nclearly so 14 days ahead'], ['With the same 4 days', 'no clear winner:\nthe longer past is the edge'], ['When sensors go silent', 'every trained model suffers;\nrepair long outages first']].map(([a, b], i) => term(svg, 120 + i * 580, 790, 520, a, b, C.paper));
   },
   go(step, dur, entering) {
     if (entering && dur) this.cols.forEach((q, i) => gsap.fromTo(q, { opacity:0 }, { opacity:1, duration:.6, delay:.5 + .35 * i }));
+    this.short.forEach((n, i) => fade(n, step >= 1, dur, .3 + .3 * i)); fade(this.k, step >= 1, dur, .2); this.t.forEach((n, i) => come(n, step >= i, dur, i ? .8 : 1.8));
     Line.to({ pts:i => [i / (N - 1) * 1920, 1100 + (i % 2)], color:C.paper, o:0 }, dur);
   } };
 
@@ -456,15 +463,15 @@ function table(id, head, rows, foot) { const t = document.createElement('table')
 const H4 = [96, 192, 336, 720], ALL = ['DLinear', 'DLinear-L96', 'FEDformer', 'Seasonal-naive', 'Repeat-last'].filter(m => S(m, 96)), FULL = { 'DLinear':'DLinear (336 h input)', 'DLinear-L96':'DLinear (96 h input)', 'FEDformer':'FEDformer (96 h input)', 'Seasonal-naive':'Same as yesterday', 'Repeat-last':'Last value' };
 function backups() {
   const pm = (m, s, k) => s ? `${m.toFixed(k)} ± ${s.toFixed(k)}` : m.toFixed(k), col = (key, k) => ALL.map(m => [FULL[m], ...H4.map(h => { const r = S(m, h), best = Math.min(...ALL.map(q => S(q, h)[key + '_mean'])); return { v:pm(r[key + '_mean'], r[key + '_seed_sd'], k), best:r[key + '_mean'] === best }; })]);
-  const hh = H4.map(h => h + ' h');
-  table('b1', ['MSE, all variables', ...hh], [...col('mse', 3), [{ v:'<b>Temperature error (MAE, °C)</b>' }, '', '', '', ''], ...col('temp_mae_c', 2)], 'Mean ± spread over 3 training runs. Blue is the lowest error in its column.');
+  const hh = H4.map(h => h + ' h'), miss = H4.filter(h => S('FEDformer', h).n_model_seeds < 3).map(h => h + ' h').join(' and '), few = miss && ` (FEDformer: 2 at ${miss})`;
+  table('b1', ['MSE, all variables', ...hh], [...col('mse', 3), [{ v:'<b>Temperature error (MAE, °C)</b>' }, '', '', '', ''], ...col('temp_mae_c', 2)], 'Mean ± spread over 3 training runs' + few + '. Blue is the lowest error in its column.');
   const dif = o => H4.map(h => { const d = D.differences.find(q => q.other === o && q.pred_len === h); return d ? `${d.dlinear_minus_other_mse.toFixed(3)}<br><small>${d.ci_low.toFixed(3)} to ${d.ci_high.toFixed(3)}</small>` : ''; });
   table('b2', ['Difference in MSE', ...hh], [['DLinear 336 h − FEDformer', ...dif('FEDformer')], ['DLinear 96 h − FEDformer', ...dif('FEDformer (vs DLinear-L96)')], ['DLinear 336 h − its 96 h version', ...dif('DLinear-L96')]], 'A negative number means the first model has less error. Small numbers: 95% range from resampling whole weeks. If the range includes 0, there is no clear winner.');
   const V = [['temperature_2m', 'Temperature'], ['relative_humidity_2m', 'Humidity'], ['wind_speed_10m', 'Wind speed'], ['surface_pressure', 'Air pressure'], ['shortwave_radiation', 'Sunlight']], mm = ALL.filter(m => m !== 'Repeat-last');
   table('b3', ['MSE, 96 hours ahead', ...mm.map(m => FULL[m])], V.map(([k, n]) => { const v = mm.map(m => D.per_variable.find(r => r.model === m && r.pred_len === 96)['mse_' + k]); return [n, ...v.map(q => ({ v:q.toFixed(3), best:q === Math.min(...v) }))]; }), 'Each variable is scaled to the same size first, so the rows can be compared. Blue is the lowest error in its row.');
   table('b4', ['Rise in MSE', ...hh], ['random', 'outage'].flatMap(p => [.1, .3].flatMap(r => ALL.filter(m => m !== 'Repeat-last').map(m => [`${FULL[m]}, ${r * 100}% ${p === 'random' ? 'random' : 'outages'}`, ...H4.map(h => { const v = S(m, h, r, p).rise_pct_mean; return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%'; })]))), '');
   document.querySelector('#b4 table').style.cssText = 'font-size:25px;top:190px'; document.querySelectorAll('#b4 td,#b4 th').forEach(c => c.style.padding = '6px 16px 6px 0');
-  table('b5', ['Setting', 'DLinear', 'FEDformer'], [['Input length', '336 h (and 96 h control)', '96 h'], ['Weights, 96 h forecast', D.parameters.DLinear.toLocaleString('en-US'), D.parameters.FEDformer.toLocaleString('en-US')], ['Batch size', '16', '32'], ['Learning rate', '0.0001, halved each epoch', '0.0001, halved each epoch'], ['Epochs', 'up to 10, early stop after 3', 'up to 10, early stop after 3'], ['Training seeds', '2021, 2022, 2023', '2021, 2022, 2023'], ['Trained on', 'laptop CPU', 'Colab T4 GPU, mixed precision']], 'Both use the authors’ own settings for their Weather dataset. I tuned nothing.');
+  table('b5', ['Setting', 'DLinear', 'FEDformer'], [['Input length', '336 h (and 96 h control)', '96 h'], ['Weights, 96 h forecast', D.parameters.DLinear.toLocaleString('en-US'), D.parameters.FEDformer.toLocaleString('en-US')], ['Batch size', '16', '32'], ['Learning rate', '0.0001, halved each epoch', '0.0001, halved each epoch'], ['Epochs', 'up to 10, early stop after 3', 'up to 10, early stop after 3'], ['Training seeds', '2021, 2022, 2023', '2021, 2022, 2023' + (miss && `<br><small>2023 not finished at ${miss}</small>`)], ['Trained on', 'laptop CPU', 'Colab T4 GPU, mixed precision']], 'Both use the authors’ own settings for their Weather dataset. I tuned nothing.');
 }
 
 /* === START === */

@@ -43,11 +43,11 @@ def test_slide_code_reads_results_from_data():
 @pytest.mark.parametrize("name", TEX)
 def test_paper(name):
     text = (ROOT / "paper" / name).read_text(encoding="utf-8")
-    keys = [k for k in re.findall(r"\\N\{([^}]+)\}", text) if k != "..."]
+    keys = [k for k in re.findall(r"\\N(?:abs)?\{([^}]+)\}", text) if k != "..."]
     assert not [k for k in keys if k not in NUMBERS]
-    text = re.sub(r"\\(N|includegraphics(\[[^]]*\])?|setlength\{[^}]*\})\{[^}]*\}|^%.*$", "", text, flags=re.M)
+    text = re.sub(r"\\(N|Nabs|includegraphics(\[[^]]*\])?|setlength\{[^}]*\})\{[^}]*\}|^%.*$", "", text, flags=re.M)
     typed = set(re.findall(r"(?<![\w.])\d+\.\d+(?!\w)", text))
-    assert typed <= ALLOWED | {"0.5", "3.5"}, typed
+    assert typed <= ALLOWED | {"0.5"}, typed
 
 
 def test_built_files_hold_the_same_numbers():

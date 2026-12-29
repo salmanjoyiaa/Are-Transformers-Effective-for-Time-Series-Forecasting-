@@ -71,7 +71,9 @@ def block_bootstrap(a, b, block=168, n=2000, seed=0):
 
 def windows(model, h, seeds=(2021, 2022, 2023)):
     names = [f"{model}_T{h}"] if model.startswith(("Repeat", "Seasonal")) else [f"{model}_T{h}_s{s}" for s in seeds]
-    return np.mean([np.load(CHO / "scores" / f"{n}_windows.npy") for n in names], 0)
+    files = [CHO / "scores" / f"{n}_windows.npy" for n in names]
+    files = [f for f in files if f.exists()]  # some FEDformer runs have fewer seeds; summary.csv says how many
+    return np.mean([np.load(f) for f in files], 0)
 
 
 def save(fig, name):
@@ -116,7 +118,7 @@ def figures(d, both):
         k = t.index.month.isin(months)
         cyc = t[k].groupby(pk[k]).mean()
         ax[1].plot(cyc, color=c, ls=ls, lw=1.1)
-        ax[1].text(23.4, cyc.iloc[-1], n, fontsize=6.2, va="center", color=c)
+        ax[1].text(23.4, cyc.iloc[-1] + {"Mar–May": 1, "Sep–Nov": -1.4}.get(n, 0), n, fontsize=6.2, va="center", color=c)
     ax[1].set(xlabel="Hour of day (Pakistan time, UTC+5)", ylabel="Mean temp. (°C)", xlim=(0, 29), xticks=range(0, 24, 6))
     fig.tight_layout()
     save(fig, "cholistan_overview")
@@ -138,10 +140,10 @@ def figures(d, both):
             a.errorbar([100 * r for r in g.index], g.rise_pct_mean, yerr=g.rise_pct_seed_sd.fillna(0), capsize=1.5, label=m, **STYLE[m])
         a.set_title(f"{h} h ahead", fontsize=7.5, pad=3)
         a.set_xticks([0, 10, 20, 30])
-    fig.supxlabel("Input values missing (%)", fontsize=7.5, y=.05)
+    fig.supxlabel("Input values missing (%)", fontsize=7.5)
     fig.supylabel("Rise in MSE over clean input (%)", fontsize=7.5)
-    ax[0, 0].legend(frameon=False, handlelength=2.2)
-    fig.tight_layout(pad=.5)
+    fig.tight_layout(pad=.5, rect=(0, 0, 1, .93))
+    fig.legend(*ax[0, 0].get_legend_handles_labels(), loc="upper center", ncol=4, frameon=False, handlelength=1.8, columnspacing=.9, fontsize=6)
     save(fig, "missing_rise")
 
     fig, ax = plt.subplots(1, 2, figsize=(3.5, 1.9), sharey=True)

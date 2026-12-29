@@ -235,12 +235,12 @@
   {
    "id": "training",
    "title": "How the models were trained",
-   "seconds": 25,
+   "seconds": 30,
    "key": "Guess, compare, correct, repeat. Keep the best version.",
    "point": "the turning circle, then the falling lines",
    "say": [
     "The model guesses, compares with the real answer, corrects its weights, and repeats. One full round is an epoch.",
-    "DLinear learns quickly on my laptop. FEDformer needs a graphics card, so I used Google Colab. I used the authors' settings, tuned nothing, and trained each model three times to rule out luck."
+    "DLinear learns quickly on my laptop. FEDformer needs a graphics card, so I used Google Colab. I used the authors' settings, tuned nothing, and repeated each training two or three times, to rule out luck."
    ],
    "transition": "And now, the results.",
    "words": [
@@ -251,22 +251,55 @@
    ]
   },
   {
+   "id": "clean",
+   "title": "Results on clean data",
+   "seconds": 30,
+   "key": "DLinear has the lowest error, but the gap is small.",
+   "point": "the shaded forecast, then the two lowest lines",
+   "say": [
+    "On the left is one example. Both forecasts follow the real weather for four days.",
+    "On the right is the average error over the whole test period. DLinear is lowest at every distance. But the gap to FEDformer is small, and only at 14 days ahead is it statistically clear.",
+    "And to be honest: for temperature alone, FEDformer is a little better."
+   ],
+   "transition": "Now I break the sensor.",
+   "words": [
+    [
+     "Statistically clear",
+     "the difference stays when I resample the test weeks many times"
+    ]
+   ]
+  },
+  {
    "id": "holes",
    "title": "When the sensor breaks",
    "seconds": 35,
    "key": "Scattered gaps are harmless. Day-long outages hurt.",
    "point": "the big percentage, then the two groups of lines",
    "say": [
-    "Now I break the sensor. I remove up to 30 percent of the readings, one random hour at a time. Straight lines fill the gaps. DLinear's error rises by only {{abs:rise.random.DLinear.96.30}} percent, because the neighbouring hours are known.",
-    "Now I remove the same share in 24-hour outages. The error rises by {{abs:rise.outage.DLinear.96.30}} percent. So it is not only how much data is missing. It is how it is missing."
+    "I remove up to 30 percent of the readings, one random hour at a time. Straight lines fill the gaps. DLinear's error rises by only {{abs:rise.random.DLinear.96.30}} percent, because the neighbouring hours are known.",
+    "Now I remove the same share in 24-hour outages. DLinear's error rises by {{abs:rise.outage.DLinear.96.30}} percent, and FEDformer's by {{abs:rise.outage.FEDformer.96.30}}. So it is not only how much data is missing. It is how it is missing."
    ],
-   "transition": "",
+   "transition": "So what is the answer?",
    "words": [
     [
      "Outage",
      "all readings lost for 24 hours or more"
     ]
    ]
+  },
+  {
+   "id": "answer",
+   "title": "The answer",
+   "seconds": 35,
+   "key": "The simple model keeps up. With the same past, it is a tie.",
+   "point": "the solid line, then the dotted line",
+   "say": [
+    "With 14 days of input, DLinear has the lowest error in all three tests.",
+    "Now look at the dotted line. This is DLinear with only 4 days, the same as FEDformer. There is no clear winner. So the advantage comes from reading more past, and a small model can do that cheaply.",
+    "My limits: one place, reanalysis data, simulated failures, and only one Transformer."
+   ],
+   "transition": "Now let us watch the model work.",
+   "words": []
   },
   {
    "id": "live",

@@ -11,9 +11,15 @@ RUNS = [(m, h, s, p) for m in ("Repeat-last", "Seasonal-naive", "DLinear", "DLin
         for s in ((None,) if m in ("Repeat-last", "Seasonal-naive") else SEEDS) for p in ("random", "outage")]
 
 
+# The Colab session ended before these two runs finished (docs/DECISIONS.md, D32). The paper and slides say so.
+UNFINISHED = {("FEDformer", 336, 2023), ("FEDformer", 720, 2023)}
+
+
 @pytest.mark.parametrize("m,h,s,p", RUNS)
 def test_score_file(m, h, s, p):
     name = f"{m}_T{h}" + (f"_s{s}" if s else "") + ("" if p == "random" else "_outage")
+    if (m, h, s) in UNFINISHED and not (SCORES / f"{name}.json").exists():
+        pytest.xfail("training run not finished")
     rows = json.loads((SCORES / f"{name}.json").read_text())
     assert len(rows) == 10 and {r["test_windows"] for r in rows} == {7012 - h + 1}
     if s:

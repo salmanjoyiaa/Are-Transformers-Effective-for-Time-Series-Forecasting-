@@ -1,5 +1,6 @@
 \documentclass[conference]{IEEEtran}
 \usepackage[T1]{fontenc}
+\PassOptionsToPackage{hyphens}{url}
 \usepackage{amsmath,graphicx,booktabs,cite,url,microtype}
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{../results/figures/}}
@@ -35,7 +36,7 @@ The contributions are:
 \begin{equation}
 \hat{\mathbf{y}} = \mathbf{W}_{t}\,\mathrm{MA}_{25}(\mathbf{x}) + \mathbf{W}_{r}\,\bigl(\mathbf{x}-\mathrm{MA}_{25}(\mathbf{x})\bigr) + \mathbf{b}.
 \end{equation}
-All variables share the same weights. For $L=336$ and $T=96$ the model has \N{params.DLinear} weights. \textbf{FEDformer-f} \cite{zhou2022} has two encoder layers, one decoder layer and 64 random Fourier modes, and \N{params.FEDformer} trainable weights for the same horizon. \textbf{Repeat-last} repeats the last observed value. \textbf{Seasonal-naive} repeats the last 24 hours.
+All variables share the same weights. For $L=336$ and $T=96$ the model has \N{params.DLinear} weights. \textbf{FEDformer-f} \cite{zhou2022} has two encoder layers, one decoder layer and up to 64 randomly chosen Fourier modes, and \N{params.FEDformer} trainable weights for the same horizon. \textbf{Repeat-last} repeats the last observed value. \textbf{Seasonal-naive} repeats the last 24 hours.
 
 As in \cite{zeng2023}, DLinear uses $L=336$ hours and FEDformer uses $L=96$ hours. This gives DLinear a longer history. \textbf{DLinear-L96} is therefore a control that sees the same 96 hours as FEDformer.
 
@@ -51,28 +52,28 @@ The series is split in time order into 70\% training, 10\% validation and 20\% t
 \end{figure}
 
 \subsection{Training and scoring}
-The models are trained with the authors' code \cite{zeng2023} and Adam, for at most 10 epochs, with early stopping on validation loss. ETTh1 uses the authors' ETTh1 settings. Cholistan uses their Weather settings, without further tuning: learning rate $10^{-4}$, with batch size 16 for DLinear and 32 for FEDformer. FEDformer was trained in mixed precision on a Tesla T4 GPU. Each case is trained with seeds 2021, 2022 and 2023.
+The models are trained with the authors' code \cite{zeng2023} and Adam, for at most 10 epochs, with early stopping on validation loss. ETTh1 uses the authors' ETTh1 settings. Cholistan uses their Weather settings, without further tuning: learning rate $10^{-4}$, with batch size 16 for DLinear and 32 for FEDformer. FEDformer was trained in mixed precision on a Tesla T4 GPU. A check on one case (seed 2021, $T=96$) gave an MSE of \N{amp.mse} in mixed precision and \N{fp32.mse} in full precision. Each case is trained with seeds 2021, 2022 and 2023, with one exception: the GPU session ended before the seed-2023 FEDformer runs at $T=336$ and $T=720$ had finished, so these two cases have \N{seeds.FEDformer.336} seeds.
 
-One scoring program tests all models on the same target hours, \N{windows.96} test windows at $T=96$. On clean inputs it must agree with the authors' own test loop. Mean squared error (MSE) and mean absolute error (MAE) are computed on standardised values over all variables; scale-dependent measures should not be compared across datasets \cite{hyndman2006}. Temperature MAE is also given in \textdegree C. Test windows overlap, so their errors are not independent. The 95\% intervals for differences between models therefore come from a circular block bootstrap \cite{kunsch1989} with blocks of 168 windows and 2{,}000 resamples.
+One scoring program tests all models on the same target hours, \N{windows.96} test windows at $T=96$. On clean inputs it must agree with the authors' own test loop. Mean squared error (MSE) and mean absolute error (MAE) are computed on standardised values over all variables; scale-dependent measures should not be compared across datasets \cite{hyndman2006}. Temperature MAE is also given in \textdegree C. Test windows overlap, so their errors are not independent. The 95\% intervals for differences between models therefore come from a circular block bootstrap \cite{kunsch1989} with blocks of 168 windows and 2{,}000 resamples. A difference is called clear when its interval excludes zero. The intervals describe variation over test weeks, not over training seeds.
 
 \subsection{Simulated sensor failure}
 Only test inputs are damaged; targets stay clean. In the main test, each reading (one hour of one variable) is lost independently with probability 10\%, 20\% or 30\%. An additional test uses outages of 24 hours or more with the same expected share of lost readings. Masks are drawn once for the whole series, with three mask seeds, so every model gets exactly the same lost readings. Gaps are filled inside the input window by linear interpolation, with the nearest known value at the edges.
 
 \section{Reproduction on ETTh1}
-Table~\ref{tab:etth1} compares my results with Table~2 of \cite{zeng2023}. With the authors' current script the mean MSE is within 0.5\% of the paper at $T=96$, but \N{etth1.diff.192}\% to \N{etth1.diff.336}\% away at longer horizons. Recomputing all scores with separate code gave the same values, so scoring is not the cause.
+Table~\ref{tab:etth1} compares my results with Table~2 of \cite{zeng2023}. With the authors' current script the mean MSE is within 0.5\% of the paper at $T=96$, but \Nabs{etth1.diff.192}\% to \Nabs{etth1.diff.336}\% away at longer horizons. Recomputing all scores with separate code gave the same values, so scoring is not the cause.
 
 \begin{table}[t]
-\caption{DLinear on ETTh1: test MSE, mean $\pm$ standard deviation over 3 seeds}
-\label{tab:etth1}\centering\setlength{\tabcolsep}{3.5pt}
+\caption{DLinear on ETTh1: test MSE with the current script and with the original recipe, mean $\pm$ standard deviation over 3 seeds}
+\label{tab:etth1}\centering\setlength{\tabcolsep}{3pt}
 \input{table_etth1}
 \end{table}
 
-The repository history explains the gap. Before 15 August 2022 the script used a learning rate of $10^{-4}$, batch size 8 and initial weights of $1/L$. The current script uses a learning rate 50 times larger. The validation loss then jumps between epochs, and early stopping can keep a poor early epoch. With the original recipe, all four horizons are within \N{etth1.original.diff.720}\% of the paper. The published result is therefore reproducible, but it depends on the training recipe. I cannot confirm which recipe produced the published table.
+The repository history explains the gap. Before 15 August 2022 the script used a learning rate of $10^{-4}$, batch size 8 and initial weights of $1/L$. The current script uses a learning rate 50 times larger. The validation loss then jumps between epochs, and early stopping can keep a poor early epoch. With the original recipe, all four horizons are within \Nabs{etth1.original.diff.720}\% of the paper. The published result is therefore reproducible, but it depends on the training recipe. I cannot confirm which recipe produced the published table.
 
 \input{results_text}
 
 \section{Limitations}
-The study covers one location, four years and a single test period of about ten months. The data are reanalysis, which is smoother than real sensor data, and the failures are simulated. Real sensors can also drift or report wrong values. Only one Transformer is tested, with the authors' default settings, and neither model was tuned for Cholistan. Three training seeds give only a rough estimate of the spread. The models were trained on complete data; training them on damaged data might make them more robust. Only one filling method is used.
+The study covers one location, four years and a single test period of about ten months. The data are reanalysis, which is smoother than real sensor data, and the failures are simulated. Real sensors can also drift or report wrong values. Only one Transformer is tested, with the authors' default settings, and neither model was tuned for Cholistan. Two or three training seeds give only a rough estimate of the spread. FEDformer was not tested with longer inputs, so the study cannot say whether it would also gain from them. The models were trained on complete data; training them on damaged data might make them more robust. Only one filling method is used.
 
 \input{conclusion}
 

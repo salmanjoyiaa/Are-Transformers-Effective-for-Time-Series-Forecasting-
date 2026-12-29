@@ -140,3 +140,13 @@ I report both recipes. The reproduction succeeds with the original recipe; the c
 - **Illustrations are named as illustrations.** The attention lines use a simple similarity rule, not weights from a trained Transformer. The weight map and the wave sums use my real model and data.
 - **The load-shedding joke is gone.** The slide now compares the electrical transformer with the AI Transformer.
 - **10-minute slot.** The slides "Inside a Transformer", "FEDformer" and "Does order matter?" are now backup slides after "Thank you". The script is planned at 125 words per minute, and a test checks that the main part stays within 10 minutes.
+
+## Final results
+
+**D32. Ten of twelve FEDformer runs.** The Colab session stopped answering on 29 December 2026 before seed 2023 at 336 and 720 hours was finished. I use the runs that exist: three seeds at 96 and 192 hours, two at 336 and 720. The paper, slides and Q&A say so. Two tests are marked as expected failures until the files exist. If the runs are added later, step 3 of the README updates every table; `tests/test_claims.py` then checks that the sentences are still true.
+
+**D33. Training curves.** Only the log of one FEDformer run (96 hours, seed 2021) was copied from Colab, so the training slide shows one FEDformer curve and says so.
+
+**D34. How I word the result.** DLinear has the lowest MSE everywhere, but against FEDformer the 95% interval excludes zero only at 336 hours. With equal input there is no clear winner. FEDformer is best on temperature. Saying only "the simple model wins" would hide this, so the paper, slides and script give all three facts.
+
+**D35. What the intervals leave out.** The bootstrap resamples test weeks. It does not include the spread between training seeds, which for FEDformer rests on two or three runs.
