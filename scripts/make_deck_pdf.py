@@ -1,11 +1,11 @@
-"""Backup slides as PDF: one page per click step, made from the 1920x1080 screenshots."""
+"""Backup slides as PDF: one page per animation step, made from the 1920x1080 screenshots."""
 from pathlib import Path
 
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 SHOTS = ROOT / "deck" / "shots" / "1920x1080"
-ORDER = "title paper window joke attention popular problem claim dlinear contribution repro data training clean holes answer live thanks b1 b2 b3 b4 b5".split()
+ORDER = "title window joke attention popular problem claim dlinear contribution repro data training clean holes answer live thanks b1 b2 b3 b4 b5".split()
 
 files = [f for s in ORDER for f in sorted(SHOTS.glob(f"{s}_*.png"))]
 pages = [Image.open(f).convert("RGB") for f in files]

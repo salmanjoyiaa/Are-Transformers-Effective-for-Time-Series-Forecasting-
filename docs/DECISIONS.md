@@ -123,3 +123,11 @@ I report both recipes. The reproduction succeeds with the original recipe; the c
 **D30. The map.** The outline is from Natural Earth (public domain), in its Pakistan point-of-view version. It only shows where Cholistan is and makes no statement about borders.
 
 **D31. Libraries inside the slide file.** reveal.js (MIT), Apache ECharts (Apache 2.0), GSAP (its own "Standard no charge" licence, https://gsap.com/standard-license), fonts Hedvig Letters Serif and Instrument Sans (SIL Open Font Licence). Copies of the licences are in `deck/lib/`.
+
+## Slides, second redesign
+
+- **One press per slide.** Each slide plays its animation alone. An early press finishes the animation, so nothing is cut. I drive the animation clock myself because the library's speed control moves its clock backwards.
+- **One headline and one changing caption.** A viewer who does not listen can still follow. Studies of "assertion-evidence" slides (a full-sentence headline plus a picture) report better understanding than topic slides with bullet lists.
+- **Desert scene.** Dunes, fort and camels are drawn by code (`deck/src/desert.js`), so there is no image licence to worry about. The hour moves the sun. The temperature changes the haze and the thermometer. The fort is a drawing inspired by Derawar Fort, not a measured copy.
+- **No outage in the live scene.** I tried it. In this one example the miss hardly changed, or even became smaller, but the average over the test period clearly rises. One example would mislead, so the outage result is shown only as an average on its own slide.
+- **The live example** is the test case with the median DLinear error that starts at midnight. It was not chosen because it looks good. The slide also shows the average over the whole test period.

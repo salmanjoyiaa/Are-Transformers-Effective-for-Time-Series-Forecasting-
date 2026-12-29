@@ -5,52 +5,63 @@ const COPY = {
   answer: "Draft: the answer waits for the last FEDformer runs",
   limits: "One place, reanalysis data, simulated failures. Real sensors may fail differently.",
 };
+/* === TEXT: every headline and caption. caps[i] belongs to animation step i. <b> is blue, <i> is white === */
+const R0 = D.report, TEXT = {
+  title: { caps:[''], hold:[6] },
+  thanks: { caps:[''], hold:[5] },
+  window: { h:'Forecasting uses the past to predict the future', caps:['A time series is one value after another in time. This one is air temperature.', 'A <b>forecaster</b> is a computer model. It studies the <i>known past</i>…', '…and draws the <b>next 4 days</b>. White is what really happened.', 'The gap between the two is the <b>error</b>. A smaller gap means a better forecaster.', 'Slide forward and repeat thousands of times. The average error is the score.'] },
+  joke: { heads:['“Transformer”? In Pakistan, it means this one', '', 'My Transformer lives inside a computer'], caps:['When it fails, the whole street knows.', '', 'It is an AI model. It works on data, not on voltage.'], hold:[7, 4, 5] },
+  attention: { h:'A Transformer compares every hour with every other hour', caps:['Four days of temperature. Each dot is one hour.', 'This is <b>attention</b>: the newest hour decides which past hours matter. Thicker line, more attention.', 'Every hour does this, layer after layer. Powerful, but very heavy.'] },
+  popular: { h:'Transformers won at language, so people tried them on time', caps:['2017: built for translation. Today it is the <b>T in ChatGPT</b>.', '2021 to 2022: researchers rebuilt it to forecast weather, traffic and electricity.', '2023: this paper asks whether those models are really better than simple ones.'] },
+  problem: { h:'Two problems: the model is huge, and sensors fail', caps:['<i>Problem 1.</i> A Transformer needs about {{params.ratio}} times more weights. Are they worth it?', '<i>Problem 2.</i> In a desert, sensors stop working. Which model survives missing data?'] },
+  claim: { h:'The paper’s answer: the simple model usually wins', caps:['Forecast error of FEDformer, a strong Transformer. Further left is better.', '<b>DLinear</b>, a very simple model, has less error. The gap grows for longer forecasts.', 'And the data? It was recorded on a real <b>electricity transformer</b>.'] },
+  dlinear: { h:'How the simple model works: split, forecast, add', caps:['Start with 14 days of real temperature.', '<i>Split.</i> The slow <b>trend</b> goes up. The daily swing stays below.', '<i>Forecast.</i> Each part gets one linear layer: a weighted sum of past hours.', '<i>Add.</i> Together they give the <b>forecast</b>. That is the whole model.'] },
+  contribution: { h:'The paper never went to the desert. I built the bridge', caps:['Four pillars take the paper’s question to Cholistan.', '<i>Repeat it.</i> Can I get the same result as the authors?', '<i>Move it.</i> Does it hold on Pakistani desert weather?', '<i>Break it.</i> What happens when sensor readings disappear?', '<i>Be fair.</i> Is it still true when both models see the same past?'], hold:[2.8, 3, 3, 3, 6.5] },
+  repro: { h:'I repeated the paper, and its result is real', caps:['White circles: the errors printed in the paper.', 'The authors’ script, as it is online today, gave me up to {{abs:etth1.diff.336}}% more error.', 'Their <b>original training recipe</b> brought me within {{abs:etth1.original.diff.720}}% of the paper everywhere.'] },
+  data: { h:'My data: four years of Cholistan weather, every hour', caps:['Five measurements near Derawar Fort, 2020 to 2023. Source: Open-Meteo reanalysis.', `One year. Each column is a day, and brighter is hotter: from ${Math.round(R0.min.temperature_2m)} to ${Math.round(R0.max.temperature_2m)} °C over the four years.`, 'Split in time order. The model is tested only on weather it has <b>never seen</b>.'] },
+  training: { h:'Training is practice: guess, compare, correct, repeat', caps:['The model guesses, checks the real answer, and corrects its weights.', '<b>DLinear</b> learns in a few rounds, on a laptop.', '<i>FEDformer</i> needs a graphics card. Each model was trained 3 times to rule out luck.'] },
+  clean: { h:COPY.clean, caps:['One example. The model knows the past and must predict the next 4 days.', 'Both models draw their forecast. White is what really happened.', 'Average error over all test weather, for 4 to 30 days ahead. Lower is better.'] },
+  holes: { h:COPY.holes, caps:['Now I break the sensor. All 14 days of readings are still here.', '10% of the readings vanish, one hour at a time. Straight lines fill the gaps.', '20% are gone.', '30% are gone, and the forecast error has almost not moved.', 'Now the <b>same share</b> is lost in 24-hour outages. The error jumps.'], hold:[3.4, 4, 2.4, 4, 6] },
+  answer: { h:COPY.answer, caps:['Error of both models: with clean data, with scattered gaps, and with day-long outages.', COPY.limits] },
+  live: { h:'The model, live in Cholistan', caps:['DLinear reads the past <b>14 days</b> of temperature…', '…and draws the <b>next 4 days</b> in one go.', '<i>White</i> is the real weather. <b>Blue</b> is the forecast. Watch the gap.', 'Average miss here: <b>{A} °C</b>. Over the whole test period: {B} °C.'], hold:[2.8, 1.8, 11, 3] },
+};
 /* === SCENES: one per slide. go(step) always describes the complete picture for that step === */
 const lineRange = range(temp);
 const deg = v => `${Math.round(v)} °C`;
 
-/* --- dunes made of real temperature curves (slides 1 and 12) --- */
-function dunes(svg) {
-  const g = group(svg), smooth = (a, k) => a.map((_, i) => { let s = 0, n = 0; for (let j = Math.max(0, i - k); j <= Math.min(a.length - 1, i + k); j++) { s += a[j]; n++; } return s / n; });
-  const sun = el('circle', { cx:1500, cy:640, r:112, fill:C.paper }, g);
-  const layer = (a, n, y0, y1, fill) => { const v = smooth(a, 4).slice(0, n), [lo, hi] = range(v), sx = scale(0, n - 1, -20, 1940), sy = scale(lo, hi, y1, y0); return el('path', { d:path(v.map((t, i) => [sx(i), sy(t)])) + 'L1940 1100L-20 1100Z', fill }, g); };
-  const back = [layer(D.dunes.jan, 62, 600, 770, '#2B4B96'), layer(D.dunes.apr, 100, 690, 850, '#1C3A82'), layer(D.dunes.oct, 150, 770, 900, '#0D2256')];
-  const pts = duneLine(), front = el('path', { d:path(Array.from({ length:N }, (_, i) => pts(i))) + 'L1960 1100L-40 1100Z', fill:C.bg }, g);
-  return { g, sun, back, front };
-}
-const duneLine = () => tempBox(-10, 1930, 850, 985);
-function duneScene(o) { return { ...o,
-  build(svg) { this.d = dunes(svg); },
-  go(step, dur, entering) { const d = this.d;
-    if (entering && dur) { gsap.fromTo(d.sun, { attr:{ cy:900 } }, { attr:{ cy:640 }, duration:3.2, ease:'power2.out' }); d.back.forEach((n, i) => gsap.fromTo(n, { y:220 + 60 * i }, { y:0, duration:1.8, delay:.1 * i, ease:'power3.out' })); gsap.fromTo(d.front, { opacity:0 }, { opacity:1, duration:1.4, delay:o.first ? 1.2 : .7 }); }
-    Line.to({ pts:duneLine(), w:5, color:C.paper, show:1, from:o.first && dur ? 0 : undefined }, dur * (o.first ? 3.4 : 1.6), 0, o.first ? 'power1.inOut' : 'power3.inOut'); } }; }
-Scenes.title = duneScene({ first:true });
-Scenes.thanks = duneScene({});
-
-/* --- 2: the paper --- */
-Scenes.paper = {
-  build(svg) { this.t = text(svg, 126, 960, 'I repeat it, then I test it in the desert', { fill:C.tint, 'font-size':46, class:'svg-text svg-num' }); },
-  go(step, dur) { fade(this.t, step >= 1, dur, .5); Line.to({ pts:step ? tempBox(1080, 1800, 850, 965) : i => [126 + i / (N - 1) * 536, 432], w:step ? 4 : 6, color:C.tint }, dur * 1.6); } }; // underlines the word Effective, then turns back into weather
+/* --- 1 and last: Cholistan before sunrise, and after sunset --- */
+function desertCanvas(sec) { const cv = document.createElement('canvas'); cv.width = 1920; cv.height = 1080; cv.className = 'scene'; sec.insertBefore(cv, sec.firstChild); return cv.getContext('2d'); }
+function scrim(g, a = .78) { const q = g.createLinearGradient(0, 0, 0, 520); q.addColorStop(0, `rgba(12,12,14,${a})`); q.addColorStop(1, 'rgba(12,12,14,0)'); g.fillStyle = q; g.fillRect(0, 0, 1920, 520); }
+function skyScene(id, h0, h1, x0) { return {
+  build(svg, sec) { this.g = desertCanvas(sec); this.s = { h:h0, x:x0 }; this.sec = sec; let c = 0; gsap.ticker.add(t => { if (current === id && ++c % 2 === 0) this.draw(t); }); },
+  draw(t = 0) { Desert.draw(this.g, { hour:this.s.h, temp:27, t, camels:this.s.x }); scrim(this.g, .55); const q = this.g.createLinearGradient(0, 760, 0, 1080); q.addColorStop(0, 'rgba(12,12,14,0)'); q.addColorStop(1, 'rgba(12,12,14,.8)'); this.g.fillStyle = q; this.g.fillRect(0, 760, 1920, 320); },
+  go(step, dur) {
+    const h = this.sec.querySelector('h1'), rest = this.sec.querySelectorAll('.authors, .me');
+    if (dur) { gsap.fromTo(this.s, { h:h0, x:x0 }, { h:h1, x:x0 + 520, duration:16, ease:'power1.out', overwrite:true }); rise(h, 1.4); gsap.fromTo(rest, { opacity:0, y:26 }, { opacity:1, y:0, duration:1, delay:1.3, stagger:.7, overwrite:true }); } else { gsap.killTweensOf(this.s); this.s.h = h1; this.s.x = x0 + 520; this.draw(); gsap.set(rest, { opacity:1, y:0 }); }
+    const e = document.getElementById('eff'), w = e.parentElement, x = w.offsetLeft + h.offsetLeft, y = w.offsetTop + h.offsetTop + w.offsetHeight - 10;
+    if (id === 'title') Line.to({ pts:i => [x + i / (N - 1) * (w.offsetWidth - 6), y], w:6, color:C.tint, show:1, from:dur ? 0 : undefined }, dur * 1.4, 1.5); else Line.to({ pts:i => [i / (N - 1) * 1920, 560], o:0 }, dur * .8); } }; }
+Scenes.title = skyScene('title', 3.6, 5.15, 260);
+Scenes.thanks = skyScene('thanks', 18.7, 20.1, 300);
 
 /* --- 3: sliding window, real forecasts from the 96-hour DLinear --- */
 Scenes.window = {
   build(svg) {
-    this.pts = tempBox(120, 1800, 430, 760); const [lo, hi] = lineRange, sx = scale(0, N - 1, 120, 1800), sy = scale(lo, hi, 760, 430); this.sx = sx;
+    this.pts = tempBox(120, 1800, 340, 780); const [lo, hi] = lineRange, sx = scale(0, N - 1, 120, 1800), sy = scale(lo, hi, 780, 340); this.sx = sx;
     const w = sx(96) - sx(0); this.w = w;
     this.win = group(svg);
-    el('rect', { x:120, y:380, width:w, height:430, fill:C.b12 }, this.win);
-    el('rect', { x:120 + w, y:380, width:w, height:430, fill:'none', stroke:C.tint, 'stroke-width':3, 'stroke-dasharray':'12 9' }, this.win);
+    el('rect', { x:120, y:290, width:w, height:540, fill:C.b12 }, this.win);
+    el('rect', { x:120 + w, y:290, width:w, height:540, fill:'none', stroke:C.tint, 'stroke-width':3, 'stroke-dasharray':'12 9' }, this.win);
     text(this.win, 120 + w / 2, 866, 'Known past', { 'text-anchor':'middle', 'font-size':36 }); text(this.win, 120 + w / 2, 908, '4 days', { 'text-anchor':'middle', fill:C.grey });
     text(this.win, 120 + 1.5 * w, 866, 'Forecast', { 'text-anchor':'middle', 'font-size':36, fill:C.tint, 'font-weight':600 }); text(this.win, 120 + 1.5 * w, 908, 'next 4 days', { 'text-anchor':'middle', fill:C.grey });
-    this.f = D.slide3.map(s => { const n = stroke(svg, s.forecast.map((v, i) => [sx(s.at + 96 + i), sy(v)]), { stroke:C.tint, 'stroke-width':6 }); return wipe(n, svg, sx(s.at + 95), 300, w + 20, 600); });
-    this.cap = text(svg, 120, 985, 'Blue: a real forecast. White: what really happened. Cholistan air temperature, 18 days', { fill:C.grey });
+    this.f = D.slide3.map(s => { const n = stroke(svg, s.forecast.map((v, i) => [sx(s.at + 96 + i), sy(v)]), { stroke:C.tint, 'stroke-width':6 }); return wipe(n, svg, sx(s.at + 95), 280, w + 20, 600); });
+    const w0 = D.slide3[0], top = w0.forecast.map((v, i) => [sx(97 + i), sy(v)]), low = w0.forecast.map((_, i) => [sx(97 + i), sy(temp[Math.min(N - 1, w0.at + 96 + i)])]).reverse(); // the gap between forecast and truth
+    this.gap = wipe(el('path', { d:path(top.concat(low)) + 'Z', fill:C.tint, opacity:.42 }, svg), svg, sx(95), 280, w + 20, 600); this.gl = text(svg, sx(192) + 26, 350, 'error', { fill:C.tint, 'font-size':40, 'font-weight':600 });
+    this.k = text(svg, 120, 990, 'Real temperature in Cholistan over 18 days, with real DLinear forecasts', { fill:C.grey });
   },
-  go(step, dur) {
-    const k = Math.max(0, step - 1), at = D.slide3[k].at;
-    fade(this.win, step > 0, dur); T(this.win, { x:this.sx(at) - 120 }, step ? dur * 1.3 : 0, 0, 'power3.inOut');
-    this.f.forEach((n, i) => open(n, step > 0 && i === k, dur * 1.4, dur ? 1.1 : 0));
-    fade(this.cap, step > 0, dur, .8);
-    Line.to({ pts:this.pts, w:step ? 3 : 4, a:i => !step ? 1 : i >= at && i <= at + 96 ? 1 : i > at + 96 && i <= at + 192 ? .55 : .16 }, dur * 1.3);
+  go(step, dur, entering) {
+    const W = this.win, put = (k, d) => { const at = D.slide3[k].at; T(W, { x:this.sx(at) - 120 }, d * 1.3, 0, 'power3.inOut'); this.f.forEach((n, i) => open(n, step > 1 && i === k, d * 1.4, d ? (step === 4 ? 1 : .2) : 0)); Line.to({ pts:this.pts, w:step ? 3 : 5, from:entering && d ? 0 : undefined, a:i => !step ? 1 : i >= at && i <= at + 96 ? 1 : step > 1 && i > at + 96 && i <= at + 192 ? .8 : .14 }, d * (entering ? 2.2 : 1.1)); };
+    if (this.more) this.more.kill(); fade(W, step > 0, dur); put(step === 4 ? (dur ? 1 : 2) : 0, dur); if (step === 4 && dur) this.more = gsap.delayedCall(2.6, () => put(2, 1));
+    open(this.gap, step === 3, dur * 1.3, 0); fade(this.gap, step === 3, dur); fade(this.gl, step === 3, dur, .8); fade(this.k, true, dur, .6);
   } };
 
 /* --- 4: the other transformer --- */
@@ -65,7 +76,7 @@ function poleTransformer(p) { // two poles, a platform, a tank with cooling fins
 }
 Scenes.joke = {
   build(svg, sec) {
-    this.h = sec.querySelector('h2'); this.street = group(svg); this.win = group(svg);
+    this.street = group(svg); this.win = group(svg);
     const roof = [[60, 250, 730], [300, 210, 660], [500, 280, 770], [770, 190, 700]];
     roof.forEach(([x, w, y], q) => { el('rect', { x, y, width:w, height:1080 - y, fill:'#1A1C22' }, this.street); el('rect', { x:x + 26, y:y - 44, width:64, height:44, rx:8, fill:C.g30 }, this.street); // roof water tank
       for (let r = 0; r < 3; r++) for (let c = 0; c < Math.floor(w / 72); c++) if ((r * 3 + c * 5 + q) % 4) el('rect', { x:x + 26 + c * 68, y:y + 42 + r * 84, width:34, height:46, fill:C.b30 }, this.win); });
@@ -73,9 +84,7 @@ Scenes.joke = {
     this.net = group(this.pole); const nx = [-96, -32, 32, 96], ny = [-36, 50, 136];
     ny.slice(1).forEach((y, r) => nx.forEach(a => nx.forEach(b => el('line', { x1:a, y1:ny[r], x2:b, y2:y, stroke:C.tint, 'stroke-width':1.6, opacity:.7 }, this.net)))); ny.forEach(y => nx.forEach(x => el('circle', { cx:x, cy:y, r:9, fill:C.paper }, this.net)));
     this.zap = group(this.pole); [[-150, -190, 1], [120, -210, -1], [20, -250, 1]].forEach(([x, y, s]) => el('path', { d:`M${x} ${y}l${30 * s} -46l${-14 * s} 4l${22 * s} -46l${-52 * s} 58l${16 * s} -4z`, fill:C.paper }, this.zap));
-    this.cap = text(svg, 120, 490, 'When this one fails,\nthe whole street knows.', { 'font-size':44, fill:C.b30 });
     this.dark = text(svg, 960, 560, 'Load-shedding.', { 'font-size':96, class:'svg-text svg-num', 'text-anchor':'middle', fill:C.grey });
-    this.cap2 = text(svg, 120, 490, 'It changes data,\nnot voltage.', { 'font-size':44, fill:C.b30 });
   },
   go(step, dur, entering) {
     if (this.hum) this.hum.kill(); const on = step !== 1;
@@ -87,9 +96,7 @@ Scenes.joke = {
     gsap.to(this.win, { opacity:step === 1 ? 0 : step === 2 ? .35 : 1, duration:quick ? .05 : dur * .5, delay:cut, overwrite:true });
     gsap.to(this.street, { opacity:step === 1 ? 0 : step === 2 ? .5 : 1, duration:quick ? .05 : dur * .5, delay:cut, overwrite:true });
     gsap.to(this.pole, { opacity:step === 1 ? 0 : 1, scale:step === 2 ? 1.12 : 1, duration:quick ? .05 : dur * .7, delay:cut, overwrite:true });
-    gsap.to(this.h, { opacity:on ? 1 : 0, duration:quick ? .05 : dur * .3, delay:cut, overwrite:true });
-    const say = step === 2 ? 'Ours lives inside a computer' : '“Transformer”? Not this one'; if (step !== 1) this.h.textContent = say;
-    fade(this.cap, step === 0, quick ? .05 : dur, .3); fade(this.cap2, step === 2, dur, .5); fade(this.dark, step === 1, dur, 1.2);
+    fade(this.dark, step === 1, dur, 1.1);
     fade(this.t.plate, step < 2, dur * .3); fade(this.net, step === 2, dur, .6);
     Line.to({ pts:wire, w:4, color:C.b30, o:step === 1 ? 0 : 1 }, quick ? .3 : dur * 1.1, cut);
   } };
@@ -98,18 +105,16 @@ Scenes.joke = {
 Scenes.attention = {
   build(svg) {
     const [lo, hi] = lineRange, x = scale(240, 335, 160, 1760), y = scale(lo, hi, 900, 640), id = [...Array(12).keys()].map(i => 243 + i * 8); this.pts = i => [x(Math.max(240, Math.min(335, i))), y(temp[Math.max(240, Math.min(335, i))])];
-    const arc = (g, a, b, at) => { const [x1, y1] = this.pts(a), [x2, y2] = this.pts(b), h = Math.min(y1, y2) - 60 - Math.abs(x1 - x2) * .3; return el('path', { d:`M${x1} ${y1}C${x1} ${h} ${x2} ${h} ${x2} ${y2}`, fill:'none', stroke:C.tint, ...at }, g); };
+    const arc = (g, a, b, at) => { const [x1, y1] = this.pts(a), [x2, y2] = this.pts(b), h = Math.min(y1, y2) - 60 - Math.abs(x1 - x2) * .36; return el('path', { d:`M${x1} ${y1}C${x1} ${h} ${x2} ${h} ${x2} ${y2}`, fill:'none', stroke:C.tint, ...at }, g); };
     const near = (q, k) => Math.exp(-Math.abs(temp[q] - temp[k]) / 2), last = id[11], sum = id.slice(0, 11).reduce((s, k) => s + near(last, k), 0);
     this.all = group(svg); id.forEach((a, i) => id.forEach((b, j) => { if (j > i && j < 11) arc(this.all, a, b, { 'stroke-width':1 + 5 * near(a, b), opacity:.12 + .4 * near(a, b) }); }));
     this.one = id.slice(0, 11).map(k => { const w = near(last, k) / sum; const p = arc(svg, last, k, { 'stroke-width':2 + 46 * w, opacity:.35 + Math.min(.6, 3 * w), 'stroke-linecap':'round' }); p.setAttribute('pathLength', 1); return p; });
     id.forEach((k, i) => { const [a, b] = this.pts(k); el('circle', { cx:a, cy:b, r:i === 11 ? 17 : 11, fill:i === 11 ? C.tint : C.ink, stroke:C.bg, 'stroke-width':4 }, svg); });
     const [a, b] = this.pts(last); text(svg, a + 6, b + 62, 'now', { fill:C.tint, 'text-anchor':'middle', 'font-weight':600 });
-    this.k0 = text(svg, 160, 990, 'Four days of temperature', { fill:C.grey }); this.k1 = text(svg, 160, 990, 'Thicker link = more attention', { fill:C.tint, 'font-size':34 }); this.k2 = text(svg, 160, 990, 'Every hour does this, in many layers', { fill:C.tint, 'font-size':34 });
   },
   go(step, dur) {
     Line.to({ pts:this.pts, w:4 }, dur * 1.3);
     this.one.forEach((p, i) => { gsap.to(p, { attr:{ 'stroke-dasharray':step >= 1 ? '1 0' : '0 1.1' }, duration:dur * .7, delay:dur && step === 1 ? .06 * (11 - i) : 0, overwrite:true }); }); fade(this.all, step >= 2, dur, .1);
-    [this.k0, this.k1, this.k2].forEach((t, i) => fade(t, step === i, dur, .2));
   } };
 
 /* --- 6: short history --- */
@@ -129,25 +134,31 @@ Scenes.problem = {
     const P = D.parameters, big = 560, small = big * Math.sqrt(P.DLinear / P.FEDformer), y1 = 950; this.a = group(svg); this.b = group(svg);
     this.sq = el('rect', { x:120, y:y1 - big, width:big, height:big, fill:C.blue }, this.a); text(this.a, 156, 470, 'FEDformer', { 'font-size':36 }); text(this.a, 156, 545, (P.FEDformer / 1e6).toFixed(1) + ' million', { 'font-size':72, class:'svg-text svg-num' }); text(this.a, 156, 595, 'weights', { fill:C.b30 });
     el('rect', { x:720, y:y1 - small, width:small, height:small, fill:C.tint }, this.a); text(this.a, 720, y1 - small - 104, 'DLinear', { 'font-size':36, fill:C.tint }); text(this.a, 720, y1 - small - 46, P.DLinear.toLocaleString('en-US'), { 'font-size':52, class:'svg-text svg-num', fill:C.tint }); text(this.a, 720 + small + 18, y1 - 8, 'weights', { fill:C.b30 });
-    this.pts = tempBox(1120, 1800, 560, 800); text(this.b, 1120, 470, 'And if the sensor fails?', { 'font-size':50, class:'svg-text svg-num' }); this.n = text(this.b, 1120, 900, 'no signal, no input', { fill:C.grey });
+    this.pts = tempBox(1120, 1800, 700, 880); text(this.b, 1120, 950, 'The signal has holes', { fill:C.grey });
+    const st = group(this.b, { transform:'translate(1460 640)' }), l = (a, b, c, d, w = 7) => el('line', { x1:a, y1:b, x2:c, y2:d, stroke:C.b30, 'stroke-width':w, 'stroke-linecap':'round' }, st); l(0, 0, 0, -230); l(0, -60, -52, 0, 5); l(0, -60, 52, 0, 5); l(-70, -170, 0, -170, 5); l(0, -200, 78, -200, 5);
+    for (let k = 0; k < 5; k++) el('rect', { x:-104, y:-196 + k * 13, width:52, height:8, rx:4, fill:C.ink }, st); el('rect', { x:64, y:-222, width:62, height:40, rx:4, fill:C.b60 }, st); // sun shield and solar panel
+    this.cups = group(st); [0, 120, 240].forEach(a => { const q = a * Math.PI / 180, x = 46 * Math.cos(q), y = 13 * Math.sin(q); el('line', { x1:0, y1:0, x2:x, y2:y, stroke:C.b30, 'stroke-width':5 }, this.cups); el('circle', { cx:x, cy:y, r:12, fill:C.ink }, this.cups); }); gsap.set(this.cups, { x:0, y:-236 });
+    this.lamp = el('circle', { cx:0, cy:-120, r:10, fill:C.tint }, st);
   },
   go(step, dur, entering) {
     if (entering && dur) gsap.fromTo(this.sq, { attr:{ width:35, height:35, y:915 } }, { attr:{ width:560, height:560, y:390 }, duration:1.4, ease:'power3.inOut' });
+    if (this.wind) this.wind.kill(); if (step && dur) { this.wind = gsap.timeline().fromTo(this.cups, { scaleX:1 }, { scaleX:-1, duration:.22, repeat:7, yoyo:true, ease:'sine.inOut' }).to(this.cups, { rotation:8, duration:.8, ease:'power2.out' }).to(this.lamp, { opacity:.12, duration:.09, repeat:5, yoyo:true }, 1.7).to(this.lamp, { opacity:.12, duration:.2 }); } else { gsap.set(this.cups, { scaleX:1, rotation:step ? 8 : 0 }); gsap.set(this.lamp, { opacity:step ? .12 : 1 }); }
     fade(this.b, step >= 1, dur, .3); const gap = i => (i > 90 && i < 150) || (i > 262 && i < 300) || i > 385;
-    Line.to({ pts:this.pts, w:4, o:step ? 1 : 0, a:i => step && gap(i) ? 0 : 1 }, dur * 1.2);
+    Line.to({ pts:this.pts, w:4, o:step ? 1 : 0, a:i => step && gap(i) ? 0 : 1 }, dur * 2.6);
   } };
 
 /* --- 8: what the paper reports --- */
 Scenes.claim = {
   build(svg) {
-    const H = [96, 192, 336, 720], x = scale(.36, .52, 420, 1300), y = i => 360 + i * 130, v = (m, h) => D.paper_etth1.find(r => r.model === m && r.pred_len === h).mse; this.g = [];
+    const H = [96, 192, 336, 720], x = scale(.36, .52, 420, 1300), y = i => 360 + i * 130, v = (m, h) => D.paper_etth1.find(r => r.model === m && r.pred_len === h).mse; this.g = []; this.dots = [];
     H.forEach((h, i) => { const g = group(svg), a = v('DLinear', h), b = v('FEDformer', h); this.g.push(g); text(g, 120, y(i) + 12, `${h / 24} days ahead`, { 'font-size':34 }); el('line', { x1:420, x2:1300, y1:y(i), y2:y(i), stroke:C.g30, 'stroke-width':2 }, g);
-      el('line', { x1:x(a), x2:x(b), y1:y(i), y2:y(i), stroke:C.b30, 'stroke-width':4 }, g); el('circle', { cx:x(b), cy:y(i), r:16, fill:C.bg, stroke:C.ink, 'stroke-width':4 }, g); el('circle', { cx:x(a), cy:y(i), r:i ? 16 : 9, fill:C.tint }, g); });
-    text(svg, x(v('DLinear', 720)) - 28, y(3) + 11, 'DLinear', { fill:C.tint, 'font-weight':600, 'text-anchor':'end', halo:1 }); text(svg, x(v('FEDformer', 720)) - 40, y(3) + 62, 'FEDformer', {});
-    [.36, .40, .44, .48, .52].forEach(q => text(svg, x(q), 912, q.toFixed(2), { fill:C.grey, 'text-anchor':'middle' })); text(svg, 420, 968, 'Error in the paper, ETTh1 data (MSE, lower is better)', { fill:C.grey });
+      const l = el('line', { x1:x(a), x2:x(b), y1:y(i), y2:y(i), stroke:C.b30, 'stroke-width':4 }, g); el('circle', { cx:x(b), cy:y(i), r:16, fill:C.bg, stroke:C.ink, 'stroke-width':4 }, g); const q = el('circle', { cx:x(a), cy:y(i), r:i ? 16 : 9, fill:C.tint }, g); this.dots.push([q, x(b), x(a), l]); });
+    this.dn = text(svg, x(v('DLinear', 720)) - 28, y(3) + 11, 'DLinear', { fill:C.tint, 'font-weight':600, 'text-anchor':'end', halo:1 }); text(svg, x(v('FEDformer', 720)) - 40, y(3) + 62, 'FEDformer', {});
+    [.36, .40, .44, .48, .52].forEach(q => text(svg, x(q), 912, q.toFixed(2), { fill:C.grey, 'text-anchor':'middle' })); text(svg, 420, 968, 'Forecast error (MSE) printed in the paper, ETTh1 data', { fill:C.grey });
     this.j = group(svg); const t = group(this.j, { transform:'translate(1600 560) scale(.52)' }); poleTransformer(t); text(this.j, 1600, 930, 'The data comes from', { 'text-anchor':'middle', fill:C.grey }); text(this.j, 1600, 972, 'this transformer!', { 'text-anchor':'middle', 'font-size':38, fill:C.tint, 'font-weight':600 });
   },
-  go(step, dur, entering) { if (entering && dur) this.g.forEach((g, i) => gsap.fromTo(g, { opacity:0, x:-30 }, { opacity:1, x:0, duration:.6, delay:.3 + .2 * i })); fade(this.j, step >= 1, dur); T(this.j, { y:step ? 0 : 40 }, dur * .6);
+  go(step, dur, entering) { if (entering && dur) this.g.forEach((g, i) => gsap.fromTo(g, { opacity:0, x:-30 }, { opacity:1, x:0, duration:.6, delay:.3 + .2 * i })); this.dots.forEach(([q, from, to, l], i) => { T(q, { attr:{ cx:step ? to : from }, opacity:step ? 1 : 0 }, dur * 1.1, .15 * i, 'power3.inOut'); T(l, { attr:{ x1:step ? to : from } }, dur * 1.1, .15 * i, 'power3.inOut'); }); fade(this.dn, step >= 1, dur, 1.2);
+    fade(this.j, step >= 2, dur); T(this.j, { y:step > 1 ? 0 : 40 }, dur * .6);
     Line.to({ pts:i => [420 + i / (N - 1) * 880, 860], w:3 }, dur * 1.2); } };
 
 /* --- 9: how DLinear works, with the trained model's own parts --- */
@@ -180,12 +191,15 @@ Scenes.dlinear = {
 
 /* --- 10: my contribution, a bridge that needs four pillars --- */
 Scenes.contribution = {
-  build(svg) {
+  build(svg, sec) {
+    this.g = desertCanvas(sec); this.g.canvas.style.zIndex = 25;
     el('path', { d:'M0 520L150 520L110 1080L0 1080Z', fill:C.bg }, svg); el('path', { d:'M1920 520L1800 520L1840 1080L1920 1080Z', fill:C.bg }, svg);
     text(svg, 40, 330, 'the paper', { fill:C.b30, 'font-size':34 }); text(svg, 1880, 330, 'Cholistan', { fill:C.b30, 'font-size':34, 'text-anchor':'end' });
     this.p = [['Repeat it', 'the paper’s result,\nchecked with 3 runs'], ['Move it', 'four years of\ndesert weather'], ['Break it', 'up to 30% of the\ninput goes missing'], ['Be fair', 'both models also get\nthe same 96 hours']].map(([a, b], i) => { const g = group(svg), x = 190 + i * 396; el('rect', { x, y:560, width:352, height:560, fill:C.bg }, g); el('rect', { x:x - 14, y:528, width:380, height:32, fill:C.bg }, g); text(g, x + 34, 680, a, { 'font-size':62, class:'svg-text svg-num' }); text(g, x + 34, 750, b, { fill:C.b30, 'font-size':30 }); return g; });
   },
-  go(step, dur) { this.p.forEach((g, i) => { T(g, { y:step > i ? 0 : 600 }, dur * .9, 0, 'power3.out'); fade(g, step > i, dur * .3); });
+  walk(x, t) { const [lo, hi] = lineRange, g = this.g; g.clearRect(0, 0, 1920, 1080); for (let c = 0; c < 4; c++) { const q = x - c * 150; if (q < -90 || q > 1990) continue; const i = Math.max(0, Math.min(N - 1, Math.round(q / 1920 * (N - 1)))), a = i => 505 - (temp[Math.max(0, Math.min(N - 1, i))] - lo) / (hi - lo) * 110; let y = 0; for (let k = -12; k <= 12; k++) y = Math.min(y || 9e9, a(i + k)); Desert.camel(g, q, y + 4, .9, t * 5 + c * 1.7, C.paper); } },
+  go(step, dur, entering) { if (this.w) this.w.kill(); const s = { k:0 }, end = 1500; if (step < 4) this.g.clearRect(0, 0, 1920, 1080); else if (!dur) this.walk(end, 0); else this.w = gsap.to(s, { k:1, duration:5.2, delay:.9, ease:'sine.out', onUpdate:() => this.walk(-60 + (end + 60) * s.k, s.k * 9) });
+    this.p.forEach((g, i) => { T(g, { y:step > i ? 0 : 600 }, dur * .9, 0, 'power3.out'); fade(g, step > i, dur * .3); });
     const [lo, hi] = lineRange; Line.to({ pts:i => [i / (N - 1) * 1920, 505 - (temp[i] - lo) / (hi - lo) * 110], w:5, show:step ? Math.min(1, (190 + step * 396) / 1920 + (step === 4 ? .2 : 0)) : .085 }, dur * 1.1, 0, 'power2.inOut'); } };
 
 /* --- 11: paper and my results as paired dots --- */
@@ -213,7 +227,6 @@ Scenes.repro = {
 const DataScene = {
   build(svg, sec) {
     const R = D.report, lo = R.min.temperature_2m, hi = R.max.temperature_2m;
-    document.getElementById('data-h').textContent = `Cholistan swings from ${Math.round(lo)} °C winter nights to ${Math.round(hi)} °C summer days`;
     const box = document.createElement('div'); box.className = 'abs'; box.style.cssText = 'left:210px;top:270px;width:1500px;height:420px'; sec.append(box); this.box = box;
     const ch = echarts.init(box, null, { renderer:'canvas', devicePixelRatio:2, width:1500, height:420 }), cells = [], flat = D.heatmap_2023.flat().filter(v => v !== null); D.heatmap_2023.forEach((row, d) => row.forEach((v, h) => v !== null && cells.push([d, h, v])));
     ch.setOption({ animation:false, grid:{ left:0, right:0, top:0, bottom:0 }, xAxis:{ type:'category', show:false, data:D.heatmap_2023.map((_, i) => i) }, yAxis:{ type:'category', show:false, data:[...Array(24).keys()] },
@@ -234,17 +247,15 @@ const DataScene = {
   } };
 Scenes.data = {
   build(svg, sec) {
-    this.h = sec.querySelector('h2'); this.first = group(svg); const M = D.map, px = lon => 70 + (lon - 60.8) * 40, py = lat => 1000 - (lat - 23.6) * 46.3, g = this.first;
+    this.first = group(svg); const M = D.map, px = lon => 70 + (lon - 60.8) * 40, py = lat => 1000 - (lat - 23.6) * 46.3, g = this.first;
     M.pakistan.forEach(r => el('path', { d:path(r.map(p => [px(p[0]), py(p[1])])) + 'Z', fill:C.blue }, g)); M.rivers.forEach(r => stroke(g, r.map(p => [px(p[0]), py(p[1])]), { stroke:C.b60, 'stroke-width':2.5 }));
     const s = [px(71.33), py(28.77)], i = [px(73.05), py(33.68)]; el('circle', { cx:i[0], cy:i[1], r:6, fill:C.b30 }, g); text(g, i[0] - 16, i[1] + 9, 'Islamabad', { fill:C.b30, 'text-anchor':'end', 'font-size':26 });
     this.ring = el('circle', { cx:s[0], cy:s[1], r:14, fill:'none', stroke:C.paper, 'stroke-width':4 }, g); el('circle', { cx:s[0], cy:s[1], r:11, fill:C.paper }, g); text(g, s[0] - 22, s[1] - 18, 'Cholistan', { 'font-size':42, 'text-anchor':'end', class:'svg-text svg-num' });
     const V = [['temperature_2m', 'Temperature', '°C'], ['relative_humidity_2m', 'Humidity', '%'], ['wind_speed_10m', 'Wind speed', 'km/h'], ['surface_pressure', 'Air pressure', 'hPa'], ['shortwave_radiation', 'Sunlight', 'W/m²']];
     this.box = i => 270 + i * 145; this.sig = V.map(([k, n, u], q) => { const v = D.signals[k], [lo, hi] = range(v), y = scale(lo, hi, this.box(q) + 100, this.box(q)), sx = scale(0, v.length - 1, 1130, 1790), h = group(g); text(h, 860, this.box(q) + 48, n, { 'font-size':32 }); text(h, 860, this.box(q) + 86, u, { fill:C.grey, 'font-size':26 }); return q ? wipe(stroke(h, v.map((t, j) => [sx(j), y(t)]), { stroke:C.b30, 'stroke-width':2.5 }), svg, 1120, this.box(q) - 10, 690, 130) : null; });
-    text(g, 860, 1030, 'Open-Meteo reanalysis: weather model plus real observations', { fill:C.grey });
-    this.two = group(svg); DataScene.build(this.two, sec); this.h2 = this.h.textContent;
+    this.two = group(svg); DataScene.build(this.two, sec);
   },
   go(step, dur, entering) {
-    this.h.textContent = step ? this.h2 : `Four years, every hour: ${D.report.rows.toLocaleString('en-US')} rows of Cholistan weather`;
     fade(this.first, !step, dur); fade(this.two, step > 0, dur, .2); DataScene.box.style.opacity = step ? 1 : 0; DataScene.go(Math.max(0, step - 1), dur, step === 1);
     if (!step) { this.sig.forEach((n, i) => n && (entering && dur ? gsap.fromTo(n._r, { attr:{ width:0 } }, { attr:{ width:690 }, duration:1.4, delay:.5 + .15 * i, overwrite:true }) : gsap.set(n._r, { attr:{ width:690 } })));
       if (entering && dur) gsap.fromTo(this.ring, { attr:{ r:14 }, opacity:1 }, { attr:{ r:70 }, opacity:0, duration:1.5, repeat:2 }); else this.ring.setAttribute('opacity', 0);
@@ -273,7 +284,6 @@ Scenes.training = {
 /* --- 14: forecasts, then errors --- */
 Scenes.clean = {
   build(svg) {
-    document.getElementById('clean-h').textContent = COPY.clean;
     const x = scale(0, 191, 120, 940), xs = scale(0, 95, x(96), x(191)), all = temp.slice(240).concat(D.dlinear, D.fedformer || []), [lo, hi] = range(all), y = scale(lo, hi, 800, 400); this.y = y; this.x = x;
     el('rect', { x:x(96), y:360, width:x(191) - x(96), height:480, fill:C.b12, opacity:.6 }, svg);
     text(svg, 120, 900, 'Known past', { fill:C.grey }); text(svg, x(96), 900, 'Next 4 days', { fill:C.grey }); text(svg, 120, 335, 'Temperature in °C, one typical test case', { fill:C.grey });
@@ -296,13 +306,10 @@ Scenes.clean = {
 /* --- 15: break the sensors --- */
 Scenes.holes = {
   build(svg) {
-    document.getElementById('holes-h').textContent = COPY.holes;
     this.pts0 = tempBox(120, 1060, 470, 760, 0, 335); const n = 336;
     this.lost = [new Set(), new Set(D.lost_at[10]), new Set(D.lost_at[20]), new Set(D.lost_at[30]), new Set(D.outage_at)];
     this.fill = this.lost.map((L, k) => { const g = group(svg, { opacity:0 }); let i = 0; while (i < n) { if (!L.has(i)) { i++; continue; } let j = i; while (j < n && L.has(j)) j++; const a = i ? this.pts0(i - 1) : [120, this.pts0(Math.min(j, n - 1))[1]], b = j < n ? this.pts0(j) : [1060, this.pts0(i - 1)[1]]; stroke(g, [a, b], { stroke:C.tint, 'stroke-width':k === 4 ? 5 : 4, 'stroke-dasharray':k === 4 ? '4 12' : undefined }); i = j; } return g; });
     this.big = text(svg, 120, 380, '0%', { 'font-size':110, class:'svg-text svg-num' }); this.sub = text(svg, 400, 376, 'of readings missing', { 'font-size':36 });
-    this.k1 = text(svg, 120, 850, 'Gaps are filled with straight lines (blue)', { fill:C.tint });
-    this.k2 = text(svg, 120, 850, 'Same share missing, but in 24-hour outages', { fill:C.tint, 'font-weight':600 });
     const g = group(svg), M = ['DLinear', 'FEDformer', 'Seasonal-naive'].filter(m => S(m, 96)); this.g = g; const mx = Math.max(...M.map(m => S(m, 96, .3, 'outage').rise_pct_mean)), top = Math.ceil(mx / 10) * 10, x = scale(0, 30, 1240, 1560), y = scale(0, top, 840, 420);
     text(g, 1200, 335, 'Rise in error, 96 hours ahead', { fill:C.grey }); el('line', { x1:1220, x2:1580, y1:840, y2:840, stroke:C.ink, 'stroke-width':2.5 }, g);
     for (let v = 0; v <= top; v += top > 30 ? 20 : 10) text(g, 1202, y(v) + 9, v + '%', { 'text-anchor':'end', fill:C.grey, 'font-size':26 }); [0, 10, 20, 30].forEach(v => text(g, x(v), 882, v + '%', { 'text-anchor':'middle', fill:C.grey, 'font-size':26 })); text(g, 1400, 926, 'readings missing', { 'text-anchor':'middle', fill:C.grey, 'font-size':26 });
@@ -317,7 +324,6 @@ Scenes.holes = {
     Line.to({ pts:i => this.pts0(Math.min(i, 335)), a:i => i > 335 || L.has(i) ? 0 : 1, w:4 }, dur * (entering ? 1.2 : .7));
     this.fill.forEach((g, i) => fade(g, i === step && step > 0, dur, .5));
     this.big.firstChild.textContent = [0, 10, 20, 30, 30][step] + '%';
-    fade(this.k1, step > 0 && !o, dur, .5); fade(this.k2, o, dur, .3);
     this.rand.forEach(n => T(n._r, { attr:{ width:this.xw[Math.min(step, 3)] } }, dur * .8, dur ? .4 : 0)); this.out.forEach(n => open(n, o, dur * 1.4, dur ? .5 : 0));
     fade(this.l1, step === 3, dur, 1); this.names.forEach(n => fade(n, o, dur, 1.7));
   } };
@@ -325,7 +331,6 @@ Scenes.holes = {
 /* --- 16: the answer --- */
 Scenes.answer = {
   build(svg) {
-    document.getElementById('answer-h').textContent = COPY.answer;
     const g = group(svg), M = ['DLinear', 'FEDformer'].filter(m => S(m, 96)); this.g = g;
     const H = [96, 192, 336, 720], rows = [['Clean', 0, 'random'], ['30% random gaps', .3, 'random'], ['30% in day-long outages', .3, 'outage']], lo = .25, hi = .5, bx = [560, 1000, 1440];
     this.cols = rows.map(([t, r, p], c) => { const q = group(g), x = scale(0, 3, bx[c] - 40, bx[c] + 250), y = scale(lo, hi, 900, 570); text(q, bx[c] - 40, 520, t, { fill:C.paper, 'font-size':30 });
@@ -333,51 +338,45 @@ Scenes.answer = {
       M.forEach(m => stroke(q, H.map((h, i) => [x(i), y(S(m, h, r, p).mse_mean)]), look(m))); return q; });
     const y = scale(lo, hi, 900, 570); [.3, .4, .5].forEach(v => text(g, 480, y(v) + 9, v.toFixed(1), { fill:C.b30, 'text-anchor':'end', 'font-size':26 }));
     text(g, 120, 590, 'Test error (MSE)', { fill:C.b30 }); [['DLinear', 660], ['FEDformer', 720]].forEach(([m, ky]) => { el('line', { x1:120, x2:180, y1:ky, y2:ky, ...look(m) }, g); text(g, 196, ky + 10, m, { fill:C.paper, 'font-size':30 }); }); text(g, 120, 952, 'hours ahead', { fill:C.b30, 'font-size':24 });
-    this.lim = text(svg, 120, 1048, COPY.limits, { fill:C.b30, 'font-size':28 });
   },
   go(step, dur, entering) {
-    if (entering && dur) this.cols.forEach((q, i) => gsap.fromTo(q, { opacity:0 }, { opacity:1, duration:.6, delay:.5 + .35 * i })); fade(this.lim, step >= 1, dur);
+    if (entering && dur) this.cols.forEach((q, i) => gsap.fromTo(q, { opacity:0 }, { opacity:1, duration:.6, delay:.5 + .35 * i }));
     Line.to({ pts:i => [i / (N - 1) * 1920, 1100 + (i % 2)], color:C.paper, o:0 }, dur);
   } };
 
-/* --- 17: DLinear running inside this page (see live.js) --- */
+/* --- live: DLinear runs in this page (live.js) and its forecast meets the real weather over Cholistan (desert.js) --- */
 Scenes.live = {
   build(svg, sec) {
-    const m = this.m = Live.load(window.LIVE), $ = id => document.getElementById(id), x = scale(0, 431, 120, 1470), y = scale(0, 50, 640, 240); Object.assign(this, { x, y, at:1919, rate:0, outage:false, fed:null });
-    this.max = m.temperature.length - 432; el('rect', { x:x(336), y:230, width:x(431) - x(336), height:420, fill:C.b12 }, svg);
-    [0, 20, 40].forEach(v => { el('line', { x1:120, x2:1470, y1:y(v), y2:y(v), stroke:C.g30, 'stroke-width':1.5 }, svg); text(svg, 106, y(v) + 9, v, { fill:C.grey, 'text-anchor':'end', 'font-size':26 }); });
-    this.known = stroke(svg, [[0, 0]], { 'stroke-width':3 }); this.gaps = stroke(svg, [[0, 0]], { stroke:C.tint, 'stroke-width':4, 'stroke-dasharray':'3 8' }); this.real = stroke(svg, [[0, 0]], { 'stroke-width':3 });
-    this.fl = stroke(svg, [[0, 0]], { ...look('FEDformer') }); this.fc = stroke(svg, [[0, 0]], { stroke:C.tint, 'stroke-width':6 }); this.tr = stroke(svg, [[0, 0]], { stroke:C.tint, 'stroke-width':4 }); this.re = stroke(svg, [[0, 0]], { stroke:C.b60, 'stroke-width':3 });
-    text(svg, 120, 690, 'Input: 14 days of temperature, °C', { fill:C.grey }); text(svg, x(336), 690, 'Next 4 days (white: real)', { fill:C.grey });
-    text(svg, x(336) + 24, 775, 'Trend', { fill:C.tint }); text(svg, x(336) + 24, 855, 'Remainder', { fill:C.b60 });
-    text(svg, 1530, 268, 'Average miss', { fill:C.grey }); this.err = text(svg, 1530, 362, '', { 'font-size':92, class:'svg-text svg-num', fill:C.tint }); text(svg, 1530, 412, 'DLinear, computed now', { fill:C.tint, 'font-size':26 });
-    this.ferr = text(svg, 1530, 510, '', { 'font-size':60, class:'svg-text svg-num' }); this.fcap = text(svg, 1530, 556, 'FEDformer, saved, no gaps', { 'font-size':26 });
-    this.when = text(svg, 1530, 640, '', { fill:C.ink }); text(svg, 120, 1040, 'Keys: P play, G gaps, O outages, F FEDformer', { fill:C.grey, 'font-size':24 });
-    this.masks = {}; this.el = { play:$('lv-play'), date:$('lv-date'), rate:$('lv-rate'), out:$('lv-rate-o'), kind:$('lv-kind'), fed:$('lv-fed') }; const e = this.el; e.date.max = this.max;
-    const done = b => b.blur(); // give the arrow keys back to the slides
-    e.play.onclick = () => { this.play(!this.on); done(e.play); }; e.date.oninput = () => { this.play(false); this.set({ at:+e.date.value, fed:null }); }; e.date.onchange = () => done(e.date);
-    e.rate.oninput = () => this.set({ rate:+e.rate.value }); e.rate.onchange = () => done(e.rate); e.kind.onclick = () => { this.set({ outage:!this.outage, rate:this.rate || 30 }); done(e.kind); };
-    e.fed.onclick = () => { const F = m.fedformer; if (!F.length) return; this.play(false); this.n = ((this.n ?? -1) + 1) % F.length; this.set({ at:F[this.n].at, fed:F[this.n] }); done(e.fed); };
-    document.addEventListener('keydown', k => { if (current !== 'live' || k.ctrlKey || k.metaKey || k.altKey) return; const f = { p:() => e.play.click(), g:() => this.set({ rate:(this.rate + 10) % 40 }), o:() => e.kind.click(), f:() => e.fed.click() }[k.key.toLowerCase()]; if (f) { k.preventDefault(); k.stopImmediatePropagation(); f(); } }, true);
-    let c = 0; gsap.ticker.add(() => { if (this.on && ++c % 3 === 0) { this.set({ at:this.at + 1 > this.max ? 0 : this.at + 1, fed:null }); } });
+    const m = this.m = Live.load(window.LIVE), at = 1919, L = 336, H = 96, real = this.real = m.temperature.slice(at, at + L + H), miss = f => f.reduce((s, v, i) => s + Math.abs(v - real[L + i]), 0) / H;
+    this.f0 = Live.run(m, at, new Array(L).fill(false)).forecast;
+    Object.assign(this, { L, H }); TEXT.live.caps = TEXT.live.caps.map(c => c.replace('{A}', miss(this.f0).toFixed(1)).replace('{B}', S('DLinear', 96).temp_mae_c_mean.toFixed(1)));
+    this.g = desertCanvas(sec); this.s = { h:-24, f:0 }; let c = 0; gsap.ticker.add(t => { if (current === 'live' && ++c % 2 === 0) this.draw(t); });
   },
-  play(on) { this.on = on; this.el.play.textContent = on ? 'Pause' : 'Play'; this.el.play.setAttribute('aria-pressed', on); },
-  set(o) { Object.assign(this, o); this.draw(); },
-  draw() {
-    const { m, x, y, at, el:e } = this, key = this.rate + '|' + this.outage, all = this.masks[key] ??= Live.mask(m.temperature.length, this.rate / 100, this.outage, 7), lost = all.slice(at, at + 336), r = Live.run(m, at, lost), t = m.temperature.slice(at, at + 432);
-    let k = '', g = '', pen = false; for (let i = 0; i < 336; i++) { const p = x(i).toFixed(1) + ' ' + y(r.input[i]).toFixed(1); if (lost[i]) { if (!lost[i - 1] && i) g += 'M' + x(i - 1).toFixed(1) + ' ' + y(r.input[i - 1]).toFixed(1); g += (g && i && (lost[i - 1] || i) ? 'L' : 'M') + p; pen = false; } else { if (lost[i - 1] && g) g += 'L' + p; k += (pen ? 'L' : 'M') + p; pen = true; } }
-    const S2 = (n, a, i0, f) => n.setAttribute('d', path(a.map((v, i) => [x(i0 + i), f(v)])));
-    this.known.setAttribute('d', k || 'M0 0'); this.gaps.setAttribute('d', g || 'M0 0'); S2(this.real, t.slice(335), 335, y); S2(this.fc, r.forecast, 336, y); S2(this.tr, r.trend, 0, scale(5, 45, 810, 720)); S2(this.re, r.rest, 0, scale(-15, 15, 890, 805));
-    const miss = f => f.reduce((s, v, i) => s + Math.abs(v - t[336 + i]), 0) / 96; this.err.firstChild.textContent = miss(r.forecast).toFixed(1) + ' °C';
-    if (this.fed) { S2(this.fl, this.fed.forecast, 336, y); this.ferr.firstChild.textContent = miss(this.fed.forecast).toFixed(1) + ' °C'; } [this.fl, this.ferr, this.fcap].forEach(n => n.setAttribute('opacity', this.fed ? 1 : 0));
-    const d = new Date(Date.parse(m.first_hour_utc.replace(' ', 'T') + 'Z') + (at + 336 + 5) * 36e5); this.when.firstChild.textContent = 'from ' + d.toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric', timeZone:'UTC' });
-    e.date.value = at; e.rate.value = this.rate; e.out.textContent = this.rate + '%'; e.kind.setAttribute('aria-pressed', this.outage);
+  value(a, h) { const i = Math.max(0, Math.min(a.length - 1.001, h)), k = Math.floor(i); return a[k] + (a[k + 1] - a[k]) * (i - k); },
+  draw(t = 0) {
+    const { g, s, real, f0:F, L, H } = this, now = this.value(real, L + s.h);
+    Desert.draw(g, { hour:(s.h + 48) % 24, temp:now, t:t + s.h * .35, camels:420 + (s.h + 24) * 9.5 }); scrim(g);
+    const font = (px, f = 'Instrument Sans Variable', w = 500) => { g.font = `${w} ${px}px "${f}"`; }, put = (x, y, str, col, align = 'left') => { g.textAlign = align; g.fillStyle = col; g.fillText(str, x, y); }, card = (x, y, w, h) => { g.fillStyle = 'rgba(12,12,14,.74)'; g.beginPath(); g.roundRect(x, y, w, h, 10); g.fill(); };
+    /* thermometer: the tube is the real temperature, the blue pointer is the forecast */
+    const ty = v => 610 - (v - 20) / 25 * 290, on = s.h > 0 && s.f > 0, fnow = this.value(F, Math.max(0, s.h)); card(120, 262, 430, 408);
+    g.fillStyle = C.g30; g.beginPath(); g.roundRect(178, 300, 26, 330, 13); g.fill(); g.fillStyle = C.paper; g.beginPath(); g.arc(191, 630, 25, 0, 7); g.fill(); g.fillRect(182, ty(now), 18, 630 - ty(now)); font(24); [20, 30, 40].forEach(v => { g.fillStyle = C.grey; g.fillRect(208, ty(v) - 1, 12, 2); put(166, ty(v) + 8, v, C.grey, 'right'); });
+    if (on) { g.fillStyle = 'rgba(147,174,242,.45)'; g.fillRect(208, Math.min(ty(now), ty(fnow)), 12, Math.abs(ty(now) - ty(fnow))); g.fillStyle = C.tint; g.beginPath(); g.moveTo(206, ty(fnow)); g.lineTo(232, ty(fnow) - 13); g.lineTo(232, ty(fnow) + 13); g.fill(); }
+    font(26); put(272, 316, 'Real now', C.b30); font(88, 'Hedvig Letters Serif', 400); put(268, 400, Math.round(now) + ' °C', C.paper);
+    if (on) { font(26); put(272, 462, 'Forecast', C.tint); font(60, 'Hedvig Letters Serif', 400); put(270, 522, Math.round(fnow) + ' °C', C.tint); const n = Math.max(1, Math.min(H, Math.floor(s.h) + 1)); let e = 0; for (let i = 0; i < n; i++) e += Math.abs(F[i] - real[L + i]); font(26); put(272, 584, 'Average miss so far', C.b30); font(44, 'Hedvig Letters Serif', 400); put(270, 640, (e / n).toFixed(1) + ' °C', C.paper); }
+    /* chart: 3 known days, then the 4 forecast days */
+    const P = 72, x = h => 190 + (h + P) / (P + H) * 1560, y = v => 990 - (v - 18) / 30 * 250; card(120, 716, 1680, 324); font(24); [20, 30, 40].forEach(v => { g.fillStyle = 'rgba(247,247,243,.13)'; g.fillRect(190, y(v), 1560, 1.5); put(176, y(v) + 8, v + '°', C.grey, 'right'); });
+    g.fillStyle = 'rgba(11,42,111,.55)'; g.fillRect(x(0), 726, x(H) - x(0), 268); for (let d = 0; d < 7; d++) put(x(-P + d * 24 + 12), 1026, d < 3 ? ['3 days ago', '2 days ago', 'yesterday'][d] : 'day ' + (d - 2), d < 3 ? C.grey : C.b30, 'center');
+    const line = (pts, col, w, dash = []) => { if (pts.length < 2) return; g.strokeStyle = col; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.setLineDash(dash); g.beginPath(); pts.forEach(([a, b], i) => i ? g.lineTo(a, b) : g.moveTo(a, b)); g.stroke(); g.setLineDash([]); };
+    const known = []; for (let i = -P; i <= Math.min(0, s.h); i++) known.push([x(i), y(real[L + i])]); if (s.h < 0) known.push([x(s.h), y(now)]); line(known, C.paper, 4);
+    const upto = Math.max(0, s.h), rp = []; for (let i = 0; i <= Math.min(H - 1, Math.floor(upto)); i++) rp.push([x(i), y(real[L + i])]); if (upto > 0 && upto < H - 1) rp.push([x(upto), y(now)]);
+    const nf = Math.floor(s.f * (H - 1)), fp = F.slice(0, nf + 1).map((v, i) => [x(i), y(v)]); if (rp.length > 1 && s.f === 1) { g.fillStyle = 'rgba(147,174,242,.38)'; g.beginPath(); rp.forEach(([a, b], i) => i ? g.lineTo(a, b) : g.moveTo(a, b)); for (let i = rp.length - 1; i >= 0; i--) { const h = (rp[i][0] - 190) / 1560 * (P + H) - P; g.lineTo(rp[i][0], y(this.value(F, h))); } g.fill(); }
+    if (s.f > 0) line(fp, C.tint, 7); if (s.h > 0) line(rp, C.paper, 4); const hx = x(Math.min(H - 1, s.h)); g.fillStyle = C.paper; g.beginPath(); g.arc(hx, y(now), 10, 0, 7); g.fill();
   },
   go(step, dur, entering) {
-    if (entering) { this.play(false); this.n = -1; this.set({ at:1919, rate:0, outage:false, fed:null }); }
-    Line.to({ pts:i => [this.x(i), this.y(this.m.temperature[1919 + i])], w:3, o:0 }, dur * 1.2);
-  },
-  leave() { this.play(false); }
+    const to = [{ h:0, f:0 }, { h:0, f:1 }, { h:95, f:1 }, { h:95, f:1 }][step], s = this.s, hold = TEXT.live.hold[step]; gsap.killTweensOf(s);
+    if (entering) Line.to({ pts:i => [120 + i / (N - 1) * 1680, 900], o:0 }, dur * .5); if (!dur) { Object.assign(s, to); this.draw(); return; }
+    if (entering) Object.assign(s, { h:-24, f:0 }); gsap.to(s, { ...to, duration:[hold, 1.5, hold, .1][step], ease:step === 1 ? 'power2.inOut' : 'none' });
+  }
 };
 
 /* === BACKUP TABLES === */
@@ -398,11 +397,13 @@ function backups() {
 
 /* === START === */
 backups();
-document.querySelectorAll('.slides > section').forEach((s, i) => { if (s.id === 'title') return; const p = document.createElement('div'); p.className = 'pageno'; p.textContent = i + 1; s.append(p); });
+document.querySelectorAll('.slides > section').forEach((s, i) => { if (['title', 'live', 'thanks'].includes(s.id)) return; const p = document.createElement('div'); p.className = 'pageno'; p.textContent = i + 1; s.append(p); });
 buildAll();
 Line.init(document.querySelector('.slides'));
-Reveal.initialize({ width:1920, height:1080, margin:0, minScale:.1, maxScale:4, center:false, controls:false, progress:false, slideNumber:false, hash:true, transition:still ? 'none' : 'fade', backgroundTransition:still ? 'none' : 'fade', transitionSpeed:'default', plugins:[RevealNotes] }).then(() => { document.fonts.ready.then(() => { sync(true); document.body.dataset.ready = 1; }); });
-Reveal.on('slidechanged', sync); Reveal.on('fragmentshown', sync); Reveal.on('fragmenthidden', sync);
+Reveal.initialize({ width:1920, height:1080, margin:0, minScale:.1, maxScale:4, center:false, controls:false, progress:false, slideNumber:false, hash:true, keyboard:{ 39:next, 40:next, 34:next, 32:next, 13:next, 78:next, 38:() => Reveal.prev(), 33:() => Reveal.prev() }, transition:still ? 'none' : 'fade', backgroundTransition:still ? 'none' : 'fade', transitionSpeed:'default', plugins:[RevealNotes] }).then(() => { document.fonts.ready.then(() => { sync(true); document.body.dataset.ready = 1; }); });
+Reveal.on('slidechanged', () => sync()); document.querySelector('.reveal').addEventListener('click', e => { if (!e.target.closest('a')) next(); });
+/* R plays the current slide again */
+Reveal.addKeyBinding({ keyCode:82, key:'R', description:'Play this slide again' }, replay);
 /* T shows a talk timer, Shift+T restarts it. S opens the speaker view with notes. */
 let t0 = null; const box = document.getElementById('timer');
 Reveal.addKeyBinding({ keyCode:84, key:'T', description:'Show or hide the timer' }, () => { if (t0 === null) t0 = Date.now(); box.style.display = box.style.display === 'block' ? 'none' : 'block'; });

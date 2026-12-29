@@ -3,51 +3,55 @@
  "slides": [
   {
    "id": "title",
-   "title": "Title",
-   "seconds": 25,
-   "key": "Do simple forecasters still win in the desert?",
-   "point": "the white line",
+   "title": "The paper and my name",
+   "seconds": 45,
+   "key": "A question: are Transformers effective for forecasting?",
+   "point": "the underlined word \"Effective\"",
    "say": [
-    "Assalam-o-alaikum. My name is Salman. My question today is simple. Do simple forecasters still win in the desert? A forecaster is a computer model that guesses future values. This white line is real temperature from the Cholistan desert. It will travel with us through the whole talk."
+    "Assalam-o-alaikum. My name is Muhammad Salman Iqbal, and I study Robotics and AI at NUST.",
+    "This is the paper I worked on. Its title is a question: Are Transformers Effective for Time Series Forecasting? It was written by Zeng and three co-authors, and it was published in 2023 at AAAI, a top conference in artificial intelligence.",
+    "Look at the underlined word: effective. That is the word they doubt. I repeated their work, and then I tested it here, in the Cholistan desert."
    ],
-   "transition": "Let me start with the paper behind this work."
-  },
-  {
-   "id": "paper",
-   "title": "The paper",
-   "seconds": 40,
-   "key": "The paper asks: are Transformers effective for forecasting?",
-   "point": "the word \"Effective\"",
-   "say": [
-    "This is the paper. Its title is a question: Are Transformers Effective for Time Series Forecasting? It was written by Zeng and three co-authors. It was published in 2023 at AAAI, a top conference in artificial intelligence. Look at the underlined word: effective. That is the word they doubt.",
-    "I did two things. First I repeated their result. Then I tested it in the desert."
-   ],
-   "transition": "To understand the title, we need two ideas. The first is time series forecasting."
+   "transition": "To understand the title, we first need one idea: forecasting."
   },
   {
    "id": "window",
    "title": "What is time series forecasting?",
-   "seconds": 50,
-   "key": "Use the past to draw the future, then measure the mistake.",
-   "point": "the shaded box, then the dashed box",
+   "seconds": 60,
+   "key": "Use the past to predict the future, then measure the error.",
+   "point": "the shaded box, then the dashed box, then the gap",
    "say": [
-    "A time series is a list of values in time order. Your electricity bill for every month is a time series. Temperature for every hour is another one.",
-    "Forecasting means this. We look at the known past, the shaded box. Then we draw the future, the dashed box. Blue is a real forecast. White is what really happened.",
-    "Then we slide the box forward and try again.",
-    "We do this thousands of times and take the average mistake. The score is called mean squared error, or MSE. Big mistakes cost more. A lower number is better."
+    "A time series is a list of values in time order. Your monthly electricity bill is a time series. Here it is air temperature, one value for every hour.",
+    "A forecaster is simply a computer model that predicts the next values. It studies the known past, the shaded box. Then it draws the future, the dashed box. Blue is the forecast. White is what really happened.",
+    "The gap between them is the error. A good forecaster has a small gap. We slide the box forward, repeat this thousands of times, and take the average.",
+    "The score is called mean squared error, or MSE. Squared means that big mistakes cost much more. Lower is better."
    ],
-   "transition": "The second idea is the Transformer. And here I must be careful."
+   "transition": "The second word in the title is Transformer. And here I must be careful.",
+   "words": [
+    [
+     "Time series",
+     "values in time order"
+    ],
+    [
+     "Forecaster",
+     "a computer model that predicts the next values"
+    ],
+    [
+     "MSE",
+     "the average of the squared errors; lower is better"
+    ]
+   ]
   },
   {
    "id": "joke",
    "title": "\"Transformer\"? Not this one",
-   "seconds": 40,
-   "key": "Not the bijli wala transformer. Ours lives in a computer.",
+   "seconds": 30,
+   "key": "Not the bijli wala transformer. Mine lives in a computer.",
    "point": "the transformer on the poles",
    "say": [
-    "In Pakistan, when I say \"transformer\", everyone thinks of this one. It hangs on two poles in the street. We all know its sound. And when it fails, the whole street knows.",
-    "[Wait two seconds in the dark.] Yes. Load-shedding. Even in my presentation.",
-    "The light is back. My Transformer is different. It lives inside a computer. It does not change voltage. It changes data. And nobody has to call the lineman."
+    "In Pakistan, when I say transformer, everybody thinks of this one. [The slide goes dark after 7 seconds. Wait.]",
+    "Load-shedding! Even in my presentation. [The light comes back.]",
+    "My Transformer is different. It lives inside a computer. It works on data, not on voltage. And if it fails, nobody has to call the lineman."
    ],
    "transition": "So what does this other Transformer do?"
   },
@@ -56,48 +60,65 @@
    "title": "What is a Transformer?",
    "seconds": 50,
    "key": "Attention: every hour looks at every other hour.",
-   "point": "the blue point called \"now\"",
+   "point": "the blue dot called \"now\"",
    "say": [
-    "Here are four days of temperature. The dots are some of the hours.",
-    "The Transformer uses an idea called attention. The newest hour asks: which past hours are important for me? A thick line means more attention. It is like a student in class who listens more to some people than to others.",
-    "Now every hour asks the same question, again and again, in many layers. This is powerful, but it needs a very big model. The picture shows the idea. A real Transformer learns these links by itself."
+    "A Transformer is a type of AI model. Its main idea is called attention. Here are four days of temperature, and each dot is one hour.",
+    "The newest hour looks back and asks: which past hours are important for me? A thicker line means more attention. It is like a student who listens more to some people in class than to others.",
+    "Then every hour does the same, layer after layer. This is powerful, but it makes the model very big. The picture shows the idea only. A real Transformer learns these links by itself."
    ],
-   "transition": "If it is so heavy, why does everybody use it?"
+   "transition": "If it is so heavy, why does everybody use it?",
+   "words": [
+    [
+     "Attention",
+     "the model decides which past hours matter more"
+    ],
+    [
+     "Layer",
+     "one step of calculation inside the model"
+    ]
+   ]
   },
   {
    "id": "popular",
    "title": "Why are Transformers popular?",
-   "seconds": 40,
+   "seconds": 45,
    "key": "They won at language, so people tried them on time.",
    "point": "each year, from left to right",
    "say": [
-    "The Transformer came in 2017, in a paper called Attention Is All You Need. It was made for translating languages. Today the same idea is inside ChatGPT. The T in GPT means Transformer.",
-    "So researchers thought: if it works for words, it should work for time. They made Informer, Autoformer and FEDformer. FEDformer is the one that I test.",
-    "Then in 2023 our paper asked the uncomfortable question. Are they really effective?"
+    "The Transformer was born in 2017, in a paper called Attention Is All You Need. It was made for translating languages. Today the same idea is inside ChatGPT. The T in GPT means Transformer.",
+    "So researchers thought: a sentence is words in order, and a time series is numbers in order. Maybe it works there too. They built Informer, Autoformer and FEDformer. FEDformer is the one that I test.",
+    "Then, in 2023, our paper asked an uncomfortable question. Are they really better than something simple?"
    ],
-   "transition": "That gives me my problem statement. It has two parts."
+   "transition": "This gives me my problem statement. It has two parts."
   },
   {
    "id": "problem",
    "title": "Problem statement",
    "seconds": 35,
-   "key": "Do we need a model this big, and what if the sensor fails?",
-   "point": "the big square, then the tiny one",
+   "key": "The model is huge, and sensors fail.",
+   "point": "the big square, then the tiny one, then the weather station",
    "say": [
-    "Part one is size. A weight is a number that the model learns. FEDformer has {{params.FEDformer.m}} million weights. The simple model, DLinear, has about sixty-five thousand. The squares are drawn to scale. The big one is about {{params.ratio}} times larger. Do we need it?",
-    "Part two is real life. In a desert, heat, dust and power cuts can stop a sensor. Then the signal has holes. Which model survives better?"
+    "Problem one is size. A weight is a number that the model must learn. FEDformer has {{params.FEDformer.m}} million weights. The simple model, called DLinear, has about sixty-five thousand. The squares are drawn to scale. The big one is about {{params.ratio}} times larger. Is it worth it?",
+    "Problem two is real life. In a desert, heat, dust and power cuts can stop a sensor. Then the signal has holes. Which model survives better?"
    ],
-   "transition": "First, what did the paper find?"
+   "transition": "First, what did the paper find?",
+   "words": [
+    [
+     "Weight",
+     "a number inside the model that is learned from data"
+    ]
+   ]
   },
   {
    "id": "claim",
    "title": "What the paper says",
    "seconds": 45,
    "key": "In the paper, the simple model wins in most cases.",
-   "point": "the blue dots, always on the left here",
+   "point": "the blue dots moving to the left",
    "say": [
-    "The paper's answer is: the simple model usually wins. These are the paper's own numbers on a dataset called ETTh1. Blue is DLinear. The empty circle is FEDformer. Left is better. The two are almost equal at 4 days, and the gap grows at longer times. It does not win everywhere, but it wins in most cases.",
-    "And now a small surprise. What is ETTh1? It is data from a real electricity transformer! So here, an AI Transformer is forecasting a bijli wala transformer."
+    "These are the errors printed in the paper, for forecasts of 4, 8, 14 and 30 days. The white circles are FEDformer. The blue dots are DLinear. Left means less error. At 4 days they are almost equal. At 30 days the gap is clear.",
+    "DLinear does not win everywhere in the paper, but it wins in most cases.",
+    "And a small surprise. This dataset is called ETTh1. It was recorded on a real electricity transformer! So here an AI Transformer is forecasting a bijli wala transformer."
    ],
    "transition": "How can such a small model win? Let us open it."
   },
@@ -106,14 +127,28 @@
    "title": "How DLinear works",
    "seconds": 55,
    "key": "Split, forecast each part, add back.",
-   "point": "trend first, then remainder, then the plus sign",
+   "point": "the top line, the bottom line, then the plus sign",
    "say": [
-    "We start with fourteen days of real temperature.",
-    "DLinear splits it into two parts. The trend is the slow change. It is a moving average over 25 hours, about one day. The remainder is what is left, mostly the daily up and down.",
-    "Each part goes into one linear layer. That is only a weighted sum: every future hour is a mix of the past hours. It is like a recipe, so much from yesterday, so much from last week.",
-    "Then we add the two forecasts back together. Blue is the forecast. White is the real weather. That is the whole model."
+    "We start with 14 days of real temperature. DLinear has three steps.",
+    "Split. The trend is the slow change. It is the average over 25 hours, about one day. The remainder is what is left, mostly the daily up and down.",
+    "Forecast. Each part goes into one linear layer. That means a weighted sum: every future hour is a mix of the past hours. It is like a recipe: a little from yesterday, a little from last week.",
+    "Add. We put the two parts back together. Blue is the forecast and white is the real weather. That is the whole model."
    ],
-   "transition": "Now you know the paper. So what is my own part?"
+   "transition": "Now you know the paper. So what is my own part?",
+   "words": [
+    [
+     "Trend",
+     "the slow change, a 25-hour average"
+    ],
+    [
+     "Remainder",
+     "the data minus the trend"
+    ],
+    [
+     "Linear layer",
+     "a weighted sum of the inputs"
+    ]
+   ]
   },
   {
    "id": "contribution",
@@ -122,82 +157,125 @@
    "key": "Repeat it, move it, break it, be fair.",
    "point": "each pillar as it comes up",
    "say": [
-    "The paper stops on this side. I want to reach the desert, so I build a bridge. It needs four pillars.",
-    "One, repeat it. I trained the model again, three times, and checked the paper's result.",
-    "Two, move it. I used four years of weather from Cholistan, which the paper did not test.",
-    "Three, break it. I removed up to 30 percent of the input, like a failing sensor.",
-    "Four, be fair. DLinear normally sees 14 days of past and FEDformer only 4. So I also tested both with the same 4 days."
+    "The paper stops on the left side. I wanted to reach Cholistan, so I built a bridge with four pillars.",
+    "Repeat it: I trained the model again, three times, and checked the paper's result. Move it: I used four years of desert weather, which the paper did not test.",
+    "Break it: I removed up to 30 percent of the input, like a failing sensor. Be fair: normally DLinear sees 14 days of past and FEDformer only 4. So I also gave both the same 4 days.",
+    "With four pillars standing, even the camels can cross."
    ],
    "transition": "Let us check the first pillar."
   },
   {
    "id": "repro",
-   "title": "Reproducing the paper",
+   "title": "Repeating the paper",
    "seconds": 45,
-   "key": "The result holds, but the training recipe matters.",
-   "point": "the empty circles, then the blue dots",
+   "key": "The result is real, but the training recipe matters.",
+   "point": "the white circles, then the blue dots",
    "say": [
-    "The empty circles are the paper's errors.",
-    "First I ran the authors' script as it is today. My errors were up to {{abs:etth1.diff.336}} percent higher. My limit was 5 percent, so I had to find the reason.",
-    "I found it in the history of their code. The script had been changed, and the new one learns in steps that are 50 times larger. That makes training unstable. With the original recipe, I am within {{abs:etth1.original.diff.720}} percent at every distance. So the paper's result is real."
+    "The white circles are the errors in the paper.",
+    "First I ran the authors' script as it is online today. My error was up to {{abs:etth1.diff.336}} percent higher. My own limit was 5 percent, so I had to find the reason.",
+    "I found it in the history of their code. The script had been changed later, and the new one learns in steps that are 50 times larger. With the original recipe I am within {{abs:etth1.original.diff.720}} percent of the paper at every distance. So the paper's result is real."
    ],
-   "transition": "The second pillar is new data."
+   "transition": "The second pillar is new data.",
+   "words": [
+    [
+     "Recipe",
+     "the training settings, such as the size of each learning step"
+    ]
+   ]
   },
   {
    "id": "data",
    "title": "How the data was collected",
    "seconds": 65,
    "key": "Four years of hourly weather, split in time order.",
-   "point": "Cholistan on the map, then the bright summer afternoons",
+   "point": "Cholistan on the map, then the bright summer, then the last block",
    "say": [
-    "I took the weather of Cholistan, near Derawar Fort, from a free service called Open-Meteo. It gives five values for every hour: temperature, humidity, wind, pressure and sunlight. This is not a sensor in the sand. It is reanalysis: a weather model corrected with real observations. I checked it, and no hour is missing.",
-    "This is one full year. Left to right are the days. Bottom to top are the hours. Bright means hot. You can see the summer afternoons. The range is from {{tmin0}} to {{tmax0}} degrees.",
-    "I split the four years in time order. The first 70 percent is for learning, 10 percent for tuning, and the last 20 percent for the exam. The model never sees the exam paper before the exam."
+    "I took the weather near Derawar Fort from a free service called Open-Meteo. It gives five values for every hour: temperature, humidity, wind, air pressure and sunlight. This is not a sensor in the sand. It is reanalysis: a weather model corrected with real observations. I checked the file, and no hour is missing.",
+    "This is one full year. From left to right are the days. From bottom to top are the hours. Bright means hot. In four years the temperature goes from {{tmin0}} to {{tmax0}} degrees.",
+    "I split the data in time order. The first 70 percent is for learning, 10 percent is for tuning, and the last 20 percent is the exam. The model never sees the exam paper before the exam."
    ],
-   "transition": "With the data ready, we can train."
+   "transition": "With the data ready, we can train.",
+   "words": [
+    [
+     "Reanalysis",
+     "a weather model corrected with real observations"
+    ],
+    [
+     "Validation data",
+     "the 10% used to choose the best version"
+    ],
+    [
+     "Test data",
+     "the last 20%, used only for the final score"
+    ]
+   ]
   },
   {
    "id": "training",
    "title": "How the models were trained",
    "seconds": 55,
-   "key": "Guess, compare, correct. Keep the best version.",
-   "point": "the circle, then the falling lines",
+   "key": "Guess, compare, correct, repeat. Keep the best version.",
+   "point": "the turning circle, then the falling lines",
    "say": [
     "Training is like practising for an exam. The model makes a guess. It compares the guess with the real answer. Then it corrects its weights a little. One full round through the data is called an epoch.",
-    "This is DLinear. The error falls quickly and then stays flat. I trained it on my laptop. The circle marks the version I keep, the one with the lowest error on the tuning data.",
-    "This is FEDformer. It needed a graphics card, which I used on Google Colab. I used the authors' own settings for both and tuned nothing. Each model was trained three times, to be sure it was not luck."
+    "The blue lines are DLinear. The error falls quickly and then stays flat. I trained it on my laptop. The circle marks the version I keep, the one with the lowest error on the tuning data.",
+    "The white line is FEDformer. It needs a graphics card, so I used Google Colab. For both models I used the authors' own settings and tuned nothing. Each one is trained three times, to be sure that the result is not luck."
    ],
-   "transition": "And now, the results."
+   "transition": "And now, the results.",
+   "words": [
+    [
+     "Epoch",
+     "one full round through the training data"
+    ]
+   ]
+  },
+  {
+   "id": "holes",
+   "title": "When the sensor breaks",
+   "seconds": 55,
+   "key": "Scattered gaps are harmless. Day-long outages hurt.",
+   "point": "the big percentage, then the two groups of lines",
+   "say": [
+    "Now I break the sensor. I remove 10, 20, then 30 percent of the readings, one random hour at a time. Straight lines fill the gaps.",
+    "Look at the error on the right. With 30 percent missing, the error of DLinear rises by only {{abs:rise.random.DLinear.96.30}} percent. Why? Because the hours before and after a small gap tell us almost everything.",
+    "Now I remove the same share, but in blocks of 24 hours, like a real power cut. A straight line cannot replace a full day and night. The error of DLinear rises by {{abs:rise.outage.DLinear.96.30}} percent.",
+    "So the question is not only how much data is missing. It is how it is missing."
+   ],
+   "transition": "",
+   "words": [
+    [
+     "Outage",
+     "all readings lost for 24 hours or more"
+    ]
+   ]
   },
   {
    "id": "live",
-   "title": "Live model",
-   "seconds": 70,
-   "key": "This is not a video. DLinear is running now.",
-   "point": "the big number, \"Average miss\"",
+   "title": "The model, live",
+   "seconds": 55,
+   "key": "This is not a video. DLinear runs inside the slide.",
+   "point": "the thermometer, then the gap between blue and white",
    "say": [
-    "This is not a video. The model is running inside this slide, now, without internet. On the left are 14 days of past temperature. In the blue box is the forecast for the next 4 days. The big number is the average miss in degrees. [Press P.] Now time is moving, and the model makes a new forecast at every step. [Press P to stop. Press G three times.] Now 30 percent of the readings are missing. The forecast is still good. [Press O.] Now the same amount is missing in day-long outages. Look, the forecast gets worse. This is my result, in front of your eyes."
+    "This is not a video. The model is running inside this slide now, without internet. It reads the past 14 days, and it draws the next 4 days in one go: the blue line.",
+    "[Let the days pass.] Now the sun rises over Cholistan, and the real weather arrives in white. The thermometer goes up in the afternoon and down at night. The blue pointer is the forecast.",
+    "In this example the average miss is about {{example.miss}} degrees. Over the whole test period it is about {{test.miss}} degrees. So this example is a little better than the average. I show you both numbers to be fair."
    ],
    "transition": "That is my story.",
-   "extra": 20,
    "demo": [
-    "Press P to play and P again to stop.",
-    "Press G three times for 30% missing (10, 20, 30).",
-    "Press O for 24-hour outages.",
-    "Optional: press F to compare with a saved FEDformer forecast.",
-    "Press the right arrow for the last slide.",
-    "If a key does nothing, click the button with the mouse. If the demo stops, say: \"The same result is on the slide before\", and press the right arrow.",
-    "If you know a date the audience will like, move the Date slider. The number depends on the date, so do not promise a value."
+    "Press Next once. The scene plays by itself for about 20 seconds.",
+    "Start talking immediately. The first two sentences fit the first part of the scene.",
+    "To show it again, press R.",
+    "If something looks wrong, press R once. If it still looks wrong, say \"the result is on the slides before\" and press Next."
    ]
   },
   {
    "id": "thanks",
    "title": "Thank you",
    "seconds": 15,
-   "key": "Simple models are strong. Always test them first.",
+   "key": "Before a giant model, try a simple one first.",
    "point": "the repository link",
    "say": [
-    "So before you buy a very big model, try a simple one first. All my code, data and results are at this link. Thank you for listening. I am happy to take your questions."
+    "So before you train a giant model, try a simple one first. All my code, data and results are at this link. Thank you for listening. I am happy to take your questions."
    ],
    "transition": ""
   }

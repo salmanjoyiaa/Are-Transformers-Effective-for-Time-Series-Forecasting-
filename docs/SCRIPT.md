@@ -1,265 +1,288 @@
 # Speaker script
 
-11 min 20 s, 1349 spoken words, about 125 words per minute.
+11 min 45 s, 1454 spoken words, about 125 words per minute.
 
-**[CLICK]** means press the right arrow key. Words in [square brackets] are actions, not speech. In the slides, S opens these notes on your screen and T shows a timer.
+Press **Next** (right arrow, space or clicker) once per slide. Each slide plays its whole animation alone. If you press Next too early, the animation finishes first, and the next press moves on. Words in [square brackets] are actions, not speech. Keys: R plays the slide again, S opens these notes on your screen, T shows a timer.
 
 Made by `scripts/make_documents.py`; edit `deck/src/script.json` instead.
 
-## 1. Title
+## 1. The paper and my name
 
-*25 seconds, from 0:00 to 0:25*
+*45 seconds, from 0:00 to 0:45*
 
-**Remember:** Do simple forecasters still win in the desert?
+**Remember:** A question: are Transformers effective for forecasting?
 
-**Point at:** the white line
+**Point at:** the underlined word "Effective"
 
-Assalam-o-alaikum. My name is Salman. My question today is simple. Do simple forecasters still win in the desert? A forecaster is a computer model that guesses future values. This white line is real temperature from the Cholistan desert. It will travel with us through the whole talk.
+Assalam-o-alaikum. My name is Muhammad Salman Iqbal, and I study Robotics and AI at NUST.
 
-**Next:** Let me start with the paper behind this work.
+This is the paper I worked on. Its title is a question: Are Transformers Effective for Time Series Forecasting? It was written by Zeng and three co-authors, and it was published in 2023 at AAAI, a top conference in artificial intelligence.
 
-## 2. The paper
+Look at the underlined word: effective. That is the word they doubt. I repeated their work, and then I tested it here, in the Cholistan desert.
 
-*40 seconds, from 0:25 to 1:05*
+**Next:** To understand the title, we first need one idea: forecasting.
 
-**Remember:** The paper asks: are Transformers effective for forecasting?
+## 2. What is time series forecasting?
 
-**Point at:** the word "Effective"
+*60 seconds, from 0:45 to 1:45*
 
-This is the paper. Its title is a question: Are Transformers Effective for Time Series Forecasting? It was written by Zeng and three co-authors. It was published in 2023 at AAAI, a top conference in artificial intelligence. Look at the underlined word: effective. That is the word they doubt.
+**Remember:** Use the past to predict the future, then measure the error.
 
-**[CLICK]** I did two things. First I repeated their result. Then I tested it in the desert.
+**Point at:** the shaded box, then the dashed box, then the gap
 
-**Next:** To understand the title, we need two ideas. The first is time series forecasting.
+A time series is a list of values in time order. Your monthly electricity bill is a time series. Here it is air temperature, one value for every hour.
 
-## 3. What is time series forecasting?
+A forecaster is simply a computer model that predicts the next values. It studies the known past, the shaded box. Then it draws the future, the dashed box. Blue is the forecast. White is what really happened.
 
-*50 seconds, from 1:05 to 1:55*
+The gap between them is the error. A good forecaster has a small gap. We slide the box forward, repeat this thousands of times, and take the average.
 
-**Remember:** Use the past to draw the future, then measure the mistake.
+The score is called mean squared error, or MSE. Squared means that big mistakes cost much more. Lower is better.
 
-**Point at:** the shaded box, then the dashed box
+**Words to know:** Time series = values in time order; Forecaster = a computer model that predicts the next values; MSE = the average of the squared errors; lower is better.
 
-A time series is a list of values in time order. Your electricity bill for every month is a time series. Temperature for every hour is another one.
+**Next:** The second word in the title is Transformer. And here I must be careful.
 
-**[CLICK]** Forecasting means this. We look at the known past, the shaded box. Then we draw the future, the dashed box. Blue is a real forecast. White is what really happened.
+## 3. "Transformer"? Not this one
 
-**[CLICK]** Then we slide the box forward and try again.
+*30 seconds, from 1:45 to 2:15*
 
-**[CLICK]** We do this thousands of times and take the average mistake. The score is called mean squared error, or MSE. Big mistakes cost more. A lower number is better.
-
-**Next:** The second idea is the Transformer. And here I must be careful.
-
-## 4. "Transformer"? Not this one
-
-*40 seconds, from 1:55 to 2:35*
-
-**Remember:** Not the bijli wala transformer. Ours lives in a computer.
+**Remember:** Not the bijli wala transformer. Mine lives in a computer.
 
 **Point at:** the transformer on the poles
 
-In Pakistan, when I say "transformer", everyone thinks of this one. It hangs on two poles in the street. We all know its sound. And when it fails, the whole street knows.
+In Pakistan, when I say transformer, everybody thinks of this one. [The slide goes dark after 7 seconds. Wait.]
 
-**[CLICK]** [Wait two seconds in the dark.] Yes. Load-shedding. Even in my presentation.
+Load-shedding! Even in my presentation. [The light comes back.]
 
-**[CLICK]** The light is back. My Transformer is different. It lives inside a computer. It does not change voltage. It changes data. And nobody has to call the lineman.
+My Transformer is different. It lives inside a computer. It works on data, not on voltage. And if it fails, nobody has to call the lineman.
 
 **Next:** So what does this other Transformer do?
 
-## 5. What is a Transformer?
+## 4. What is a Transformer?
 
-*50 seconds, from 2:35 to 3:25*
+*50 seconds, from 2:15 to 3:05*
 
 **Remember:** Attention: every hour looks at every other hour.
 
-**Point at:** the blue point called "now"
+**Point at:** the blue dot called "now"
 
-Here are four days of temperature. The dots are some of the hours.
+A Transformer is a type of AI model. Its main idea is called attention. Here are four days of temperature, and each dot is one hour.
 
-**[CLICK]** The Transformer uses an idea called attention. The newest hour asks: which past hours are important for me? A thick line means more attention. It is like a student in class who listens more to some people than to others.
+The newest hour looks back and asks: which past hours are important for me? A thicker line means more attention. It is like a student who listens more to some people in class than to others.
 
-**[CLICK]** Now every hour asks the same question, again and again, in many layers. This is powerful, but it needs a very big model. The picture shows the idea. A real Transformer learns these links by itself.
+Then every hour does the same, layer after layer. This is powerful, but it makes the model very big. The picture shows the idea only. A real Transformer learns these links by itself.
+
+**Words to know:** Attention = the model decides which past hours matter more; Layer = one step of calculation inside the model.
 
 **Next:** If it is so heavy, why does everybody use it?
 
-## 6. Why are Transformers popular?
+## 5. Why are Transformers popular?
 
-*40 seconds, from 3:25 to 4:05*
+*45 seconds, from 3:05 to 3:50*
 
 **Remember:** They won at language, so people tried them on time.
 
 **Point at:** each year, from left to right
 
-The Transformer came in 2017, in a paper called Attention Is All You Need. It was made for translating languages. Today the same idea is inside ChatGPT. The T in GPT means Transformer.
+The Transformer was born in 2017, in a paper called Attention Is All You Need. It was made for translating languages. Today the same idea is inside ChatGPT. The T in GPT means Transformer.
 
-**[CLICK]** So researchers thought: if it works for words, it should work for time. They made Informer, Autoformer and FEDformer. FEDformer is the one that I test.
+So researchers thought: a sentence is words in order, and a time series is numbers in order. Maybe it works there too. They built Informer, Autoformer and FEDformer. FEDformer is the one that I test.
 
-**[CLICK]** Then in 2023 our paper asked the uncomfortable question. Are they really effective?
+Then, in 2023, our paper asked an uncomfortable question. Are they really better than something simple?
 
-**Next:** That gives me my problem statement. It has two parts.
+**Next:** This gives me my problem statement. It has two parts.
 
-## 7. Problem statement
+## 6. Problem statement
 
-*35 seconds, from 4:05 to 4:40*
+*35 seconds, from 3:50 to 4:25*
 
-**Remember:** Do we need a model this big, and what if the sensor fails?
+**Remember:** The model is huge, and sensors fail.
 
-**Point at:** the big square, then the tiny one
+**Point at:** the big square, then the tiny one, then the weather station
 
-Part one is size. A weight is a number that the model learns. FEDformer has 16.3 million weights. The simple model, DLinear, has about sixty-five thousand. The squares are drawn to scale. The big one is about 252 times larger. Do we need it?
+Problem one is size. A weight is a number that the model must learn. FEDformer has 16.3 million weights. The simple model, called DLinear, has about sixty-five thousand. The squares are drawn to scale. The big one is about 252 times larger. Is it worth it?
 
-**[CLICK]** Part two is real life. In a desert, heat, dust and power cuts can stop a sensor. Then the signal has holes. Which model survives better?
+Problem two is real life. In a desert, heat, dust and power cuts can stop a sensor. Then the signal has holes. Which model survives better?
+
+**Words to know:** Weight = a number inside the model that is learned from data.
 
 **Next:** First, what did the paper find?
 
-## 8. What the paper says
+## 7. What the paper says
 
-*45 seconds, from 4:40 to 5:25*
+*45 seconds, from 4:25 to 5:10*
 
 **Remember:** In the paper, the simple model wins in most cases.
 
-**Point at:** the blue dots, always on the left here
+**Point at:** the blue dots moving to the left
 
-The paper's answer is: the simple model usually wins. These are the paper's own numbers on a dataset called ETTh1. Blue is DLinear. The empty circle is FEDformer. Left is better. The two are almost equal at 4 days, and the gap grows at longer times. It does not win everywhere, but it wins in most cases.
+These are the errors printed in the paper, for forecasts of 4, 8, 14 and 30 days. The white circles are FEDformer. The blue dots are DLinear. Left means less error. At 4 days they are almost equal. At 30 days the gap is clear.
 
-**[CLICK]** And now a small surprise. What is ETTh1? It is data from a real electricity transformer! So here, an AI Transformer is forecasting a bijli wala transformer.
+DLinear does not win everywhere in the paper, but it wins in most cases.
+
+And a small surprise. This dataset is called ETTh1. It was recorded on a real electricity transformer! So here an AI Transformer is forecasting a bijli wala transformer.
 
 **Next:** How can such a small model win? Let us open it.
 
-## 9. How DLinear works
+## 8. How DLinear works
 
-*55 seconds, from 5:25 to 6:20*
+*55 seconds, from 5:10 to 6:05*
 
 **Remember:** Split, forecast each part, add back.
 
-**Point at:** trend first, then remainder, then the plus sign
+**Point at:** the top line, the bottom line, then the plus sign
 
-We start with fourteen days of real temperature.
+We start with 14 days of real temperature. DLinear has three steps.
 
-**[CLICK]** DLinear splits it into two parts. The trend is the slow change. It is a moving average over 25 hours, about one day. The remainder is what is left, mostly the daily up and down.
+Split. The trend is the slow change. It is the average over 25 hours, about one day. The remainder is what is left, mostly the daily up and down.
 
-**[CLICK]** Each part goes into one linear layer. That is only a weighted sum: every future hour is a mix of the past hours. It is like a recipe, so much from yesterday, so much from last week.
+Forecast. Each part goes into one linear layer. That means a weighted sum: every future hour is a mix of the past hours. It is like a recipe: a little from yesterday, a little from last week.
 
-**[CLICK]** Then we add the two forecasts back together. Blue is the forecast. White is the real weather. That is the whole model.
+Add. We put the two parts back together. Blue is the forecast and white is the real weather. That is the whole model.
+
+**Words to know:** Trend = the slow change, a 25-hour average; Remainder = the data minus the trend; Linear layer = a weighted sum of the inputs.
 
 **Next:** Now you know the paper. So what is my own part?
 
-## 10. My contribution
+## 9. My contribution
 
-*50 seconds, from 6:20 to 7:10*
+*50 seconds, from 6:05 to 6:55*
 
 **Remember:** Repeat it, move it, break it, be fair.
 
 **Point at:** each pillar as it comes up
 
-The paper stops on this side. I want to reach the desert, so I build a bridge. It needs four pillars.
+The paper stops on the left side. I wanted to reach Cholistan, so I built a bridge with four pillars.
 
-**[CLICK]** One, repeat it. I trained the model again, three times, and checked the paper's result.
+Repeat it: I trained the model again, three times, and checked the paper's result. Move it: I used four years of desert weather, which the paper did not test.
 
-**[CLICK]** Two, move it. I used four years of weather from Cholistan, which the paper did not test.
+Break it: I removed up to 30 percent of the input, like a failing sensor. Be fair: normally DLinear sees 14 days of past and FEDformer only 4. So I also gave both the same 4 days.
 
-**[CLICK]** Three, break it. I removed up to 30 percent of the input, like a failing sensor.
-
-**[CLICK]** Four, be fair. DLinear normally sees 14 days of past and FEDformer only 4. So I also tested both with the same 4 days.
+With four pillars standing, even the camels can cross.
 
 **Next:** Let us check the first pillar.
 
-## 11. Reproducing the paper
+## 10. Repeating the paper
 
-*45 seconds, from 7:10 to 7:55*
+*45 seconds, from 6:55 to 7:40*
 
-**Remember:** The result holds, but the training recipe matters.
+**Remember:** The result is real, but the training recipe matters.
 
-**Point at:** the empty circles, then the blue dots
+**Point at:** the white circles, then the blue dots
 
-The empty circles are the paper's errors.
+The white circles are the errors in the paper.
 
-**[CLICK]** First I ran the authors' script as it is today. My errors were up to 7.3 percent higher. My limit was 5 percent, so I had to find the reason.
+First I ran the authors' script as it is online today. My error was up to 7.3 percent higher. My own limit was 5 percent, so I had to find the reason.
 
-**[CLICK]** I found it in the history of their code. The script had been changed, and the new one learns in steps that are 50 times larger. That makes training unstable. With the original recipe, I am within 2.0 percent at every distance. So the paper's result is real.
+I found it in the history of their code. The script had been changed later, and the new one learns in steps that are 50 times larger. With the original recipe I am within 2.0 percent of the paper at every distance. So the paper's result is real.
+
+**Words to know:** Recipe = the training settings, such as the size of each learning step.
 
 **Next:** The second pillar is new data.
 
-## 12. How the data was collected
+## 11. How the data was collected
 
-*65 seconds, from 7:55 to 9:00*
+*65 seconds, from 7:40 to 8:45*
 
 **Remember:** Four years of hourly weather, split in time order.
 
-**Point at:** Cholistan on the map, then the bright summer afternoons
+**Point at:** Cholistan on the map, then the bright summer, then the last block
 
-I took the weather of Cholistan, near Derawar Fort, from a free service called Open-Meteo. It gives five values for every hour: temperature, humidity, wind, pressure and sunlight. This is not a sensor in the sand. It is reanalysis: a weather model corrected with real observations. I checked it, and no hour is missing.
+I took the weather near Derawar Fort from a free service called Open-Meteo. It gives five values for every hour: temperature, humidity, wind, air pressure and sunlight. This is not a sensor in the sand. It is reanalysis: a weather model corrected with real observations. I checked the file, and no hour is missing.
 
-**[CLICK]** This is one full year. Left to right are the days. Bottom to top are the hours. Bright means hot. You can see the summer afternoons. The range is from 3 to 47 degrees.
+This is one full year. From left to right are the days. From bottom to top are the hours. Bright means hot. In four years the temperature goes from 3 to 47 degrees.
 
-**[CLICK]** I split the four years in time order. The first 70 percent is for learning, 10 percent for tuning, and the last 20 percent for the exam. The model never sees the exam paper before the exam.
+I split the data in time order. The first 70 percent is for learning, 10 percent is for tuning, and the last 20 percent is the exam. The model never sees the exam paper before the exam.
+
+**Words to know:** Reanalysis = a weather model corrected with real observations; Validation data = the 10% used to choose the best version; Test data = the last 20%, used only for the final score.
 
 **Next:** With the data ready, we can train.
 
-## 13. How the models were trained
+## 12. How the models were trained
 
-*55 seconds, from 9:00 to 9:55*
+*55 seconds, from 8:45 to 9:40*
 
-**Remember:** Guess, compare, correct. Keep the best version.
+**Remember:** Guess, compare, correct, repeat. Keep the best version.
 
-**Point at:** the circle, then the falling lines
+**Point at:** the turning circle, then the falling lines
 
 Training is like practising for an exam. The model makes a guess. It compares the guess with the real answer. Then it corrects its weights a little. One full round through the data is called an epoch.
 
-**[CLICK]** This is DLinear. The error falls quickly and then stays flat. I trained it on my laptop. The circle marks the version I keep, the one with the lowest error on the tuning data.
+The blue lines are DLinear. The error falls quickly and then stays flat. I trained it on my laptop. The circle marks the version I keep, the one with the lowest error on the tuning data.
 
-**[CLICK]** This is FEDformer. It needed a graphics card, which I used on Google Colab. I used the authors' own settings for both and tuned nothing. Each model was trained three times, to be sure it was not luck.
+The white line is FEDformer. It needs a graphics card, so I used Google Colab. For both models I used the authors' own settings and tuned nothing. Each one is trained three times, to be sure that the result is not luck.
+
+**Words to know:** Epoch = one full round through the training data.
 
 **Next:** And now, the results.
 
-## 14. Live model
+## 14. When the sensor breaks
 
-*70 seconds, from 9:55 to 11:05*
+*55 seconds, from 9:40 to 10:35*
 
-**Remember:** This is not a video. DLinear is running now.
+**Remember:** Scattered gaps are harmless. Day-long outages hurt.
 
-**Point at:** the big number, "Average miss"
+**Point at:** the big percentage, then the two groups of lines
 
-This is not a video. The model is running inside this slide, now, without internet. On the left are 14 days of past temperature. In the blue box is the forecast for the next 4 days. The big number is the average miss in degrees. [Press P.] Now time is moving, and the model makes a new forecast at every step. [Press P to stop. Press G three times.] Now 30 percent of the readings are missing. The forecast is still good. [Press O.] Now the same amount is missing in day-long outages. Look, the forecast gets worse. This is my result, in front of your eyes.
+Now I break the sensor. I remove 10, 20, then 30 percent of the readings, one random hour at a time. Straight lines fill the gaps.
+
+Look at the error on the right. With 30 percent missing, the error of DLinear rises by only 0.8 percent. Why? Because the hours before and after a small gap tell us almost everything.
+
+Now I remove the same share, but in blocks of 24 hours, like a real power cut. A straight line cannot replace a full day and night. The error of DLinear rises by 25.5 percent.
+
+So the question is not only how much data is missing. It is how it is missing.
+
+**Words to know:** Outage = all readings lost for 24 hours or more.
+
+## 16. The model, live
+
+*55 seconds, from 10:35 to 11:30*
+
+**Remember:** This is not a video. DLinear runs inside the slide.
+
+**Point at:** the thermometer, then the gap between blue and white
+
+This is not a video. The model is running inside this slide now, without internet. It reads the past 14 days, and it draws the next 4 days in one go: the blue line.
+
+[Let the days pass.] Now the sun rises over Cholistan, and the real weather arrives in white. The thermometer goes up in the afternoon and down at night. The blue pointer is the forecast.
+
+In this example the average miss is about 1.6 degrees. Over the whole test period it is about 2.1 degrees. So this example is a little better than the average. I show you both numbers to be fair.
 
 **Demo steps**
 
-1. Press P to play and P again to stop.
-2. Press G three times for 30% missing (10, 20, 30).
-3. Press O for 24-hour outages.
-4. Optional: press F to compare with a saved FEDformer forecast.
-5. Press the right arrow for the last slide.
-6. If a key does nothing, click the button with the mouse. If the demo stops, say: "The same result is on the slide before", and press the right arrow.
-7. If you know a date the audience will like, move the Date slider. The number depends on the date, so do not promise a value.
+1. Press Next once. The scene plays by itself for about 20 seconds.
+2. Start talking immediately. The first two sentences fit the first part of the scene.
+3. To show it again, press R.
+4. If something looks wrong, press R once. If it still looks wrong, say "the result is on the slides before" and press Next.
 
 **Next:** That is my story.
 
-## 15. Thank you
+## 17. Thank you
 
-*15 seconds, from 11:05 to 11:20*
+*15 seconds, from 11:30 to 11:45*
 
-**Remember:** Simple models are strong. Always test them first.
+**Remember:** Before a giant model, try a simple one first.
 
 **Point at:** the repository link
 
-So before you buy a very big model, try a simple one first. All my code, data and results are at this link. Thank you for listening. I am happy to take your questions.
+So before you train a giant model, try a simple one first. All my code, data and results are at this link. Thank you for listening. I am happy to take your questions.
 
 ## Memory sheet
 
 | Slide | Key idea |
 |---|---|
-| 1. Title | Do simple forecasters still win in the desert? |
-| 2. The paper | The paper asks: are Transformers effective for forecasting? |
-| 3. What is time series forecasting? | Use the past to draw the future, then measure the mistake. |
-| 4. "Transformer"? Not this one | Not the bijli wala transformer. Ours lives in a computer. |
-| 5. What is a Transformer? | Attention: every hour looks at every other hour. |
-| 6. Why are Transformers popular? | They won at language, so people tried them on time. |
-| 7. Problem statement | Do we need a model this big, and what if the sensor fails? |
-| 8. What the paper says | In the paper, the simple model wins in most cases. |
-| 9. How DLinear works | Split, forecast each part, add back. |
-| 10. My contribution | Repeat it, move it, break it, be fair. |
-| 11. Reproducing the paper | The result holds, but the training recipe matters. |
-| 12. How the data was collected | Four years of hourly weather, split in time order. |
-| 13. How the models were trained | Guess, compare, correct. Keep the best version. |
-| 14. Live model | This is not a video. DLinear is running now. |
-| 15. Thank you | Simple models are strong. Always test them first. |
+| 1. The paper and my name | A question: are Transformers effective for forecasting? |
+| 2. What is time series forecasting? | Use the past to predict the future, then measure the error. |
+| 3. "Transformer"? Not this one | Not the bijli wala transformer. Mine lives in a computer. |
+| 4. What is a Transformer? | Attention: every hour looks at every other hour. |
+| 5. Why are Transformers popular? | They won at language, so people tried them on time. |
+| 6. Problem statement | The model is huge, and sensors fail. |
+| 7. What the paper says | In the paper, the simple model wins in most cases. |
+| 8. How DLinear works | Split, forecast each part, add back. |
+| 9. My contribution | Repeat it, move it, break it, be fair. |
+| 10. Repeating the paper | The result is real, but the training recipe matters. |
+| 11. How the data was collected | Four years of hourly weather, split in time order. |
+| 12. How the models were trained | Guess, compare, correct, repeat. Keep the best version. |
+| 14. When the sensor breaks | Scattered gaps are harmless. Day-long outages hurt. |
+| 16. The model, live | This is not a video. DLinear runs inside the slide. |
+| 17. Thank you | Before a giant model, try a simple one first. |

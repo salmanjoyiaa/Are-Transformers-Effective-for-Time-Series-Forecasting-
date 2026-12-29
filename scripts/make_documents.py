@@ -56,9 +56,9 @@ def build(path, title, story, margin=18):
     print(path.name, d.page, "pages")
 
 
-def thumb(slide_id, clicks):
-    """The finished slide (last click), made smaller."""
-    src = SHOTS / f"{slide_id}_{clicks}.png"
+def thumb(slide_id, step):
+    """The finished slide, made smaller."""
+    src = SHOTS / f"{slide_id}_{step}.png"
     small = SHOTS / "small" / f"{slide_id}.jpg"
     small.parent.mkdir(exist_ok=True)
     PILImage.open(src).convert("RGB").resize((960, 540), PILImage.LANCZOS).save(small, quality=88)
@@ -76,12 +76,15 @@ def script(numbers, st):
     total = sum(s["seconds"] for s in main)
     count = sum(spoken(s) for s in main)
     head = f"{total // 60} min {total % 60:02d} s, {count} spoken words, about {data['wpm']} words per minute."
-    how = "<b>[CLICK]</b> means press the right arrow key. Words in [square brackets] are actions, not speech. In the slides, S opens these notes on your screen and T shows a timer."
+    how = ("Press <b>Next</b> (right arrow, space or clicker) once per slide. Each slide plays its whole animation alone. If you press Next too early, the animation finishes first, and the next press moves on. "
+           "Words in [square brackets] are actions, not speech. Keys: R plays the slide again, S opens these notes on your screen, T shows a timer.")
     md = ["# Speaker script", "", head, "", re.sub("</?b>", "**", how), "", "Made by `scripts/make_documents.py`; edit `deck/src/script.json` instead.", ""]
     story = [Paragraph("Speaker script", st["h1"]), Paragraph(head + " " + how, st["p"]),
-             Paragraph("<b>How to memorise it:</b> first learn only the key idea of each slide (last page). Then practise the words slide by slide. You do not need to say every word exactly.", st["p"])]
+             Paragraph("<b>How to memorise it:</b> first learn only the key idea of each slide (last page of this file). Then practise the words slide by slide. You do not need to say every word exactly.", st["p"])]
     clock, sheet = 0, []
-    for i, s in enumerate(main, 1):
+    order = re.findall(r'<section id="(\w+)"', (ROOT / "deck" / "src" / "slides.html").read_text(encoding="utf-8"))
+    for s in main:
+        i = order.index(s["id"]) + 1
         say = [escape(fill(b, numbers)) for b in s["say"]]
         nxt, key = escape(fill(s["transition"], numbers)), escape(fill(s["key"], numbers))
         end = clock + s["seconds"]
@@ -90,17 +93,20 @@ def script(numbers, st):
         sheet.append((i, s["title"], key))
         md += [f"## {i}. {s['title']}", "", f"*{when}*", "", f"**Remember:** {key}", "", f"**Point at:** {s['point']}", ""]
         for k, b in enumerate(say):
-            md += [("**[CLICK]** " if k else "") + b.replace("&amp;", "&"), ""]
-        body = [Paragraph(("<font name='Bold' color='#0B2A6F'>[CLICK]</font> " if k else "") + re.sub(r"(\[[^\]]+\])", r"<font color='#5A5E68'>\1</font>", b), st["p"]) for k, b in enumerate(say)]
+            md += [b.replace("&amp;", "&"), ""]
+        body = [Paragraph(re.sub(r"(\[[^\]]+\])", r"<font color='#5A5E68'>\1</font>", b), st["p"]) for k, b in enumerate(say)]
+        if s.get("words"):
+            md += ["**Words to know:** " + "; ".join(f"{a} = {b}" for a, b in s["words"]) + ".", ""]
+            body.append(Paragraph("<b>Words to know:</b> " + "; ".join(f"<b>{escape(a)}</b>: {escape(b)}" for a, b in s["words"]) + ".", st["small"]))
         if s.get("demo"):
             md += ["**Demo steps**", ""] + [f"{k}. {x}" for k, x in enumerate(s["demo"], 1)] + [""]
             body += [Paragraph("<b>Demo steps</b>", st["p"])] + [Paragraph(f"{k}. {escape(x)}", st["a"]) for k, x in enumerate(s["demo"], 1)]
         if nxt:
             md += [f"**Next:** {nxt}", ""]
             body.append(Paragraph(f"<b>Next:</b> {nxt}", st["p"]))
-        clicks = len(say) - 1
+        last = max(int(f.stem.split("_")[1]) for f in SHOTS.glob(s["id"] + "_*.png"))
         side = [Paragraph(f"<b>Remember:</b> {key}", st["p"]), Paragraph(f"<b>Point at:</b> {escape(s['point'])}", st["p"])]
-        top = Table([[thumb(s["id"], clicks), side]], colWidths=[93 * mm, 81 * mm])
+        top = Table([[thumb(s["id"], last), side]], colWidths=[93 * mm, 81 * mm])
         top.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0)]))
         story.append(KeepTogether([Paragraph(f"{i}. {s['title']}", st["h2"]), Paragraph(when, st["small"]), Spacer(1, 4), top, Spacer(1, 4), *body, Spacer(1, 8)]))
     md += ["## Memory sheet", "", "| Slide | Key idea |", "|---|---|"] + [f"| {i}. {t} | {k} |" for i, t, k in sheet]

@@ -26,8 +26,8 @@ def js(p):
 def notes(item):
     """Speaker notes for one slide, taken from the same file as docs/SCRIPT.md."""
     parts = []
-    for i, block in enumerate(item["say"]):
-        parts.append(("<p><b>[CLICK]</b> " if i else "<p>") + html.escape(block) + "</p>")
+    for block in item["say"]:
+        parts.append("<p>" + html.escape(block) + "</p>")
     return f'<aside class="notes"><p><b>{item["seconds"]} s</b></p>{"".join(parts)}<p><i>Next: {html.escape(item["transition"])}</i></p></aside>'
 
 
@@ -44,7 +44,7 @@ def main():
                      (LIB / "reveal.css").read_text(encoding="utf-8"), (SRC / "deck.css").read_text(encoding="utf-8")])
     out = page.replace("/*CSS*/", css)
     libs = "".join(js(LIB / f) for f in ("reveal.js", "notes.js", "gsap.min.js", "echarts.min.js"))
-    code = libs + f"<script>window.DATA={json.dumps(data, separators=(',', ':'))};</script>" + f"<script>window.LIVE={live};</script>" + js(SRC / "live.js") + js(SRC / "engine.js") + "<script>" + fill((SRC / "scenes.js").read_text(encoding="utf-8"), numbers) + "</script>"
+    code = libs + f"<script>window.DATA={json.dumps(data, separators=(',', ':'))};</script>" + f"<script>window.LIVE={live};</script>" + js(SRC / "live.js") + js(SRC / "desert.js") + js(SRC / "engine.js") + "<script>" + fill((SRC / "scenes.js").read_text(encoding="utf-8"), numbers) + "</script>"
     out = out.replace("<!--JS-->", code)
     if re.search(r'(?:src|href)="https?://', out.split("<!--deck-end-->")[0]):
         print("warning: external reference in slides", file=sys.stderr)

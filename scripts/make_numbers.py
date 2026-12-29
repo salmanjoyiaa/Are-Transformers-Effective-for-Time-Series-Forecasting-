@@ -66,7 +66,11 @@ def collect():
     n["rows"], n["tmin"], n["tmax"] = f"{d['rows']:,}", f"{d['min']['temperature_2m']:.1f}", f"{d['max']['temperature_2m']:.1f}"
     n["tmin0"], n["tmax0"] = f"{d['min']['temperature_2m']:.0f}", f"{d['max']['temperature_2m']:.0f}"
     n["grid.lat"], n["grid.lon"] = f"{d['grid_latitude']:.2f}", f"{d['grid_longitude']:.2f}"
-    p = json.loads((RES / "deck_data.json").read_text())["parameters"]
+    deck = json.loads((RES / "deck_data.json").read_text())
+    p = deck["parameters"]
+    miss = [abs(a - b) for a, b in zip(deck["dlinear"], deck["future"])]
+    n["example.miss"] = f"{sum(miss) / len(miss):.1f}"  # the test case shown in the live scene
+    n["test.miss"] = f"{float(n['temp.DLinear.96']):.1f}"
     n["params.DLinear"], n["params.FEDformer"] = f"{p['DLinear']:,}", f"{p['FEDformer']:,}"
     n["params.FEDformer.m"], n["params.ratio"] = f"{p['FEDformer'] / 1e6:.1f}", f"{p['FEDformer'] / p['DLinear']:.0f}"
     f = RES / "cholistan" / "precision_check.json"

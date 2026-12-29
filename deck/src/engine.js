@@ -52,17 +52,31 @@ const T = (n, to, dur, delay = 0, ease = 'power2.out') => gsap.to(n, { ...to, du
 const open = (n, on, dur, delay = 0) => T(n._r, { attr:{ width:on ? n._w : 0 } }, on ? dur : dur && .3, delay, 'power1.inOut');
 const fade = (n, on, dur, delay = 0) => T(n, { opacity:+on === 1 || on === true ? 1 : +on }, dur && Math.min(dur, .6), on ? delay : 0);
 
-/* --- scenes: each has build(svg) and go(step, dur). go() always sets the full picture for that step --- */
-const Scenes = {};
-let current = null;
+/* --- scenes: each has build(svg) and go(step, dur). go() always sets the full picture for that step ---
+   A slide plays all its steps by itself. Next during the animation finishes it quickly; Next again moves on. */
+const Scenes = {}, query = new URLSearchParams(location.search);
+let current = null, playing = false, at = -1, timer = null;
+/* our own animation clock, so that Next can speed everything up without ever going back in time */
+let speed = 1, clock = 0; gsap.config({ autoSleep:0 }); gsap.ticker.remove(gsap.updateRoot); gsap.ticker.add((t, ms) => { clock += Math.min(ms, 120) / 1000 * speed; gsap.updateRoot(clock); });
+const words = s => s.replace(/<[^>]+>/g, '').split(/\s+/).length;
+const holds = id => { const t = TEXT[id]; return t.hold || t.caps.map(c => Math.max(2.6, 1.3 + .3 * words(c))); }; // time to read each caption
+function headline(sec, s, dur) { const h = sec.querySelector('h2'); if (!h || h.dataset.now === s) { if (h && dur) rise(h, dur); return; } h.dataset.now = s; h.innerHTML = s.split(' ').map(w => `<span class="w"><span>${w}</span></span>`).join(' '); if (dur) rise(h, dur); }
+const rise = (h, dur) => gsap.fromTo(h.querySelectorAll('.w > span'), { yPercent:115 }, { yPercent:0, duration:.75 * dur, stagger:.035, ease:'power3.out', overwrite:true });
+function caption(sec, s, dur) { const c = sec.querySelector('.cap'); if (!c) return; gsap.killTweensOf(c); if (!dur) { c.innerHTML = s; gsap.set(c, { opacity:1, y:0 }); return; } gsap.to(c, { opacity:0, y:-10, duration:.22, onComplete() { c.innerHTML = s; gsap.fromTo(c, { opacity:0, y:14 }, { opacity:1, y:0, duration:.5, ease:'power2.out' }); } }); }
+function show(id, step, dur, entering) { const sec = document.getElementById(id), t = TEXT[id]; if (t) { if (entering || t.heads) headline(sec, t.heads ? t.heads[step] : t.h, entering || t.heads[step] !== t.heads[step - 1] ? dur : 0); caption(sec, t.caps[step], dur); } Scenes[id].go(step, dur, entering); }
+function done() { playing = false; speed = 1; document.body.dataset.done = current; }
 function sync(first) {
-  const s = Reveal.getCurrentSlide(), id = s.id, step = s.querySelectorAll('.fragment.visible').length, scene = Scenes[id];
-  const entering = current !== id; if (entering && Scenes[current]?.leave) Scenes[current].leave();
-  const dur = still || first === true && step ? 0 : 1; current = id;
-  if (!scene) { Line.to({ pts:i => [i / (N - 1) * 1920, 1100], o:0 }, dur * .6); return; }
-  scene.go(step, dur, entering);
+  const s = Reveal.getCurrentSlide(), id = s.id, scene = Scenes[id], i = Reveal.getIndices().h, back = i < at; at = i;
+  if (Scenes[current]?.leave) Scenes[current].leave(); if (timer) timer.kill(); speed = 1; current = id; document.body.dataset.done = '';
+  if (!scene) { Line.to({ pts:i => [i / (N - 1) * 1920, 1100], o:0 }, still ? 0 : .6); done(); return; }
+  const n = TEXT[id].caps.length, hold = holds(id);
+  if (still || back) { show(id, query.has('step') ? Math.min(n - 1, +query.get('step')) : n - 1, 0, true); done(); return; }
+  const move = Line.to; Line.to = () => {}; scene.go(0, 0, false); Line.to = move; // start clean: nothing from a later step may flash
+  playing = true; const run = k => { show(id, k, 1, k === 0); timer = gsap.delayedCall(hold[k], () => k + 1 < n ? run(k + 1) : done()); }; run(0);
 }
-function buildAll() { for (const id in Scenes) { const sec = document.getElementById(id), svg = el('svg', { class:'stage', viewBox:'0 0 1920 1080', 'aria-hidden':'true' }); sec.insertBefore(svg, sec.firstChild); Scenes[id].build(svg, sec); } }
+function next() { if (playing && speed === 1) speed = 14; else Reveal.next(); }
+function replay() { at = -1; sync(); }
+function buildAll() { for (const id in Scenes) { const sec = document.getElementById(id), svg = el('svg', { class:'stage', viewBox:'0 0 1920 1080', 'aria-hidden':'true' }); sec.insertBefore(svg, sec.firstChild); if (TEXT[id] && !sec.querySelector('.cap')) { const c = document.createElement('div'); c.className = 'cap'; sec.append(c); } Scenes[id].build(svg, sec); } }
 
 /* --- line chart with names written at the line ends --- */
 const LOOK = { 'DLinear':{ stroke:'tint', 'stroke-width':6 }, 'FEDformer':{ stroke:'ink', 'stroke-width':4.5, 'stroke-dasharray':'16 11', 'stroke-linecap':'butt' },

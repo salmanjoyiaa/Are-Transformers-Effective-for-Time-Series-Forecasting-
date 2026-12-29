@@ -2,124 +2,53 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Do simple forecasters still win in the desert?</title>
+<title>Are Transformers Effective for Time Series Forecasting? A test in the Cholistan desert</title>
 <style>/*CSS*/</style>
 </head>
 <body>
 <div class="reveal"><div class="slides">
 
-<section id="title" data-background-color="#0B2A6F">
-  <h1>Do simple forecasters still win in the desert?</h1>
-  <div class="abs lead" style="left:124px;top:410px;width:900px">Muhammad Salman Iqbal<br>MS Robotics &amp; AI, NUST</div>
+<section id="title" data-background-color="#0C0C0E">
+  <h1><span class="w"><span>Are</span></span> <span class="w"><span>Transformers</span></span> <span class="w"><span id="eff">Effective</span></span><br><span class="w"><span>for</span></span> <span class="w"><span>Time</span></span> <span class="w"><span>Series</span></span> <span class="w"><span>Forecasting?</span></span></h1>
+  <div class="abs authors">Zeng, Chen, Zhang and Xu. AAAI Conference on Artificial Intelligence, 2023</div>
+  <div class="abs me"><small>Repeated and tested in the Cholistan desert by</small><b>Muhammad Salman Iqbal</b><small>MS Robotics &amp; AI, NUST</small></div>
   <!-- notes:title -->
 </section>
 
-<section id="paper" data-background-color="#0C0C0E">
-  <h1 style="font-size:138px;width:1640px;top:150px">Are Transformers Effective for Time Series Forecasting?</h1>
-  <div class="abs lead" style="left:126px;top:640px;width:1200px">Ailing Zeng, Muxi Chen, Lei Zhang, Qiang Xu<br><span style="color:var(--grey)">AAAI Conference on Artificial Intelligence, 2023</span></div>
-  <i class="fragment step"></i>
-  <!-- notes:paper -->
-</section>
+<section id="window" data-background-color="#0C0C0E"><h2></h2><!-- notes:window --></section>
 
-<section id="window" data-background-color="#0C0C0E">
-  <h2 id="window-h">Forecasting: use the past to draw the future</h2>
-  <i class="fragment step"></i><i class="fragment step"></i><i class="fragment step"></i>
-  <!-- notes:window -->
-</section>
+<section id="joke" data-background-color="#0C0C0E"><h2></h2><!-- notes:joke --></section>
 
-<section id="joke" data-background-color="#0C0C0E">
-  <h2 id="joke-h">“Transformer”? Not this one</h2>
-  <i class="fragment step"></i><i class="fragment step"></i>
-  <!-- notes:joke -->
-</section>
+<section id="attention" data-background-color="#0C0C0E"><h2></h2><!-- notes:attention --></section>
 
-<section id="attention" data-background-color="#0C0C0E">
-  <h2 id="attention-h">A Transformer lets every hour look at every other hour</h2>
-  <i class="fragment step"></i><i class="fragment step"></i>
-  <!-- notes:attention -->
-</section>
+<section id="popular" data-background-color="#0C0C0E"><h2></h2><!-- notes:popular --></section>
 
-<section id="popular" data-background-color="#0C0C0E">
-  <h2 id="popular-h">Transformers won at language, so people tried them on time</h2>
-  <i class="fragment step"></i><i class="fragment step"></i>
-  <!-- notes:popular -->
-</section>
+<section id="problem" data-background-color="#0C0C0E"><h2></h2><!-- notes:problem --></section>
 
-<section id="problem" data-background-color="#0C0C0E">
-  <h2 id="problem-h">Do we need a model this big, and can it survive a broken sensor?</h2>
-  <i class="fragment step"></i>
-  <!-- notes:problem -->
-</section>
+<section id="claim" data-background-color="#0C0C0E"><h2></h2><!-- notes:claim --></section>
 
-<section id="claim" data-background-color="#0C0C0E">
-  <h2 id="claim-h">The paper’s claim: the simple model usually wins</h2>
-  <i class="fragment step"></i>
-  <!-- notes:claim -->
-</section>
+<section id="dlinear" data-background-color="#0C0C0E"><h2></h2><!-- notes:dlinear --></section>
 
-<section id="dlinear" data-background-color="#0C0C0E">
-  <h2 id="dlinear-h">DLinear splits the line, forecasts each part, then adds them back</h2>
-  <i class="fragment step"></i><i class="fragment step"></i><i class="fragment step"></i>
-  <!-- notes:dlinear -->
-</section>
+<section id="contribution" data-background-color="#0B2A6F"><h2></h2><!-- notes:contribution --></section>
 
-<section id="contribution" data-background-color="#0B2A6F">
-  <h2 id="contribution-h">The paper stops here. My work crosses to the desert</h2>
-  <i class="fragment step"></i><i class="fragment step"></i><i class="fragment step"></i><i class="fragment step"></i>
-  <!-- notes:contribution -->
-</section>
+<section id="repro" data-background-color="#0C0C0E"><h2></h2><!-- notes:repro --></section>
 
-<section id="repro" data-background-color="#0C0C0E">
-  <h2 id="repro-h">The paper’s result holds when I use the authors’ original recipe</h2>
-  <i class="fragment step"></i><i class="fragment step"></i>
-  <!-- notes:repro -->
-</section>
+<section id="data" data-background-color="#0C0C0E"><h2></h2><!-- notes:data --></section>
 
-<section id="data" data-background-color="#0C0C0E">
-  <h2 id="data-h"></h2>
-  <i class="fragment step"></i><i class="fragment step"></i>
-  <!-- notes:data -->
-</section>
+<section id="training" data-background-color="#0C0C0E"><h2></h2><!-- notes:training --></section>
 
-<section id="training" data-background-color="#0C0C0E">
-  <h2 id="training-h">Training: guess, compare, correct, and repeat</h2>
-  <i class="fragment step"></i><i class="fragment step"></i>
-  <!-- notes:training -->
-</section>
+<section id="clean" data-background-color="#0C0C0E"><h2></h2><!-- notes:clean --></section>
 
-<section id="clean" data-background-color="#0C0C0E">
-  <h2 id="clean-h"></h2>
-  <i class="fragment step"></i><i class="fragment step"></i>
-  <!-- notes:clean -->
-</section>
+<section id="holes" data-background-color="#0C0C0E"><h2></h2><!-- notes:holes --></section>
 
-<section id="holes" data-background-color="#0C0C0E">
-  <h2 id="holes-h"></h2>
-  <i class="fragment step"></i><i class="fragment step"></i><i class="fragment step"></i><i class="fragment step"></i>
-  <!-- notes:holes -->
-</section>
+<section id="answer" data-background-color="#0B2A6F"><h2></h2><!-- notes:answer --></section>
 
-<section id="answer" data-background-color="#0B2A6F">
-  <h2 id="answer-h"></h2>
-  <i class="fragment step"></i>
-  <!-- notes:answer -->
-</section>
+<section id="live" data-background-color="#0C0C0E"><h2></h2><!-- notes:live --></section>
 
-<section id="live" data-background-color="#0C0C0E">
-  <h2 id="live-h">Now watch the model work, live</h2>
-  <div class="panel">
-    <button id="lv-play" aria-pressed="false">Play</button>
-    <label>Date <input id="lv-date" type="range" min="0" step="1" style="width:360px"></label>
-    <label>Missing <input id="lv-rate" type="range" min="0" max="30" step="5" value="0" style="width:180px"><output id="lv-rate-o">0%</output></label>
-    <button id="lv-kind" aria-pressed="false">24-hour outages</button>
-    <button id="lv-fed">Saved FEDformer</button>
-  </div>
-  <!-- notes:live -->
-</section>
-
-<section id="thanks" data-background-color="#0B2A6F">
-  <h1>Thank you. What would you like to ask?</h1>
-  <div class="abs lead" style="left:124px;top:410px;width:1500px">Code, data and results<br>github.com/salmanjoyiaa/Are-Transformers-Effective-for-Time-Series-Forecasting-</div>
+<section id="thanks" data-background-color="#0C0C0E">
+  <h1><span class="w"><span>Thank</span></span> <span class="w"><span>you.</span></span></h1>
+  <div class="abs authors" style="top:262px;font-size:44px">Before you train a giant model, try a simple one first.</div>
+  <div class="abs me"><small>Code, data and every result</small><b style="font-size:34px;font-family:var(--body)">github.com/salmanjoyiaa/Are-Transformers-Effective-for-Time-Series-Forecasting-</b><small>Muhammad Salman Iqbal, NUST</small></div>
   <!-- notes:thanks -->
 </section>
 
