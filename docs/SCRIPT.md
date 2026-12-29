@@ -1,6 +1,6 @@
 # Speaker script
 
-8 min 00 s, 1002 spoken words, about 125 words per minute.
+8 min 00 s, 1004 spoken words, about 125 words per minute.
 
 Press **Next** (right arrow, space or clicker) once per slide. Each slide plays its whole animation alone. If you press Next too early, the animation finishes first, and the next press moves on. Words in [square brackets] are actions, not speech. Keys: R plays the slide again, S opens these notes on your screen, T shows a timer.
 
@@ -16,7 +16,7 @@ Made by `scripts/make_documents.py`; edit `deck/src/script.json` instead.
 
 Assalam-o-alaikum. My name is Muhammad Salman Iqbal, from Robotics and AI at NUST.
 
-My paper asks a question: Are Transformers Effective for Time Series Forecasting? It was published in 2023 at AAAI, a top AI conference. I repeated it, and then I tested it in the Cholistan desert.
+The paper I studied asks a question: Are Transformers Effective for Time Series Forecasting? It was published in 2023 at AAAI, a top AI conference. I repeated it, and then I tested it in the Cholistan desert.
 
 **Next:** First, what is forecasting?
 
