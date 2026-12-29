@@ -1,4 +1,6 @@
 """The sentences about who wins must stay true if results change."""
+import json
+
 import pandas as pd
 
 from desert.data import HORIZONS, ROOT
@@ -40,3 +42,15 @@ def test_random_gaps_cost_less_than_one_percent_and_outages_much_more():
     for m in TRAINED:
         for h in HORIZONS:
             assert abs(S.rise_pct_mean["random", m, h, .3]) < 1 < 10 < S.rise_pct_mean["outage", m, h, .3]
+
+
+def test_sentences_on_the_new_slides():
+    data = json.loads((ROOT / "results" / "deck_data.json").read_text(encoding="utf-8"))
+    longer = [d for d in data["differences"] if d["other"] == "DLinear-L96"]
+    assert len(longer) == 4 and all(d["ci_high"] < 0 for d in longer)  # "14 days of input beat 4 days"
+    t, wind = data["future"], data["signals"]["wind_speed_10m"][336:]
+    fall = max(range(1, 96), key=lambda i: t[i - 1] - t[i])
+    assert fall in (18, 19, 20) and 3.5 <= t[fall - 1] - t[fall] < 4.5  # "the first evening ... about 4 degrees colder in one hour"
+    assert max(wind[fall - 1:fall + 2]) > 30  # "a strong wind comes"
+    p = data["parameters"]
+    assert round(p["FEDformer"] / p["DLinear"]) == 252

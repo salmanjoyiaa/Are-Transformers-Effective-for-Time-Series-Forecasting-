@@ -1,50 +1,22 @@
-/* === CHOLISTAN SCENE: sky, sun, dunes, Derawar Fort and camels, painted in code. Light follows the hour; heat follows the temperature data === */
+/* === CHOLISTAN SCENE. The land (dunes, fort like Derawar) is rendered by scripts/render_desert.py for eleven positions of the sun;
+   this file adds everything that moves: sky, sun, moon, clouds, camels with their shadows, hot air and blowing sand === */
 const Desert = (() => {
-  const W = 1920, HZ = 560, LW = 960, LH = 300, TOP = 380; // horizon, land map size, top of the land image
+  const W = 1920, HZ = 540, TOP = 380, RISE = 5.1, SET = 19.2, SUNS = [.02, .09, .2, .36, .5, .64, .8, .91, .98]; // local time in June; SUNS as in render_desert.py
   const hash = (x, y) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
   const noise = (x, y) => { const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b, s = u * u * (3 - 2 * u), t = v * v * (3 - 2 * v); return (hash(a, b) * (1 - s) + hash(a + 1, b) * s) * (1 - t) + (hash(a, b + 1) * (1 - s) + hash(a + 1, b + 1) * s) * t; };
-  const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), css = (c, a = 1) => `rgba(${c.map(v => Math.round(Math.max(0, Math.min(255, v)))).join()},${a})`;
-  /* the four lights: direction (x = east to west), sunlight colour, light from the sky */
-  const LIGHTS = { dawn:{ d:[-.88, .34, -.33], sun:[1.25, .74, .45], sky:[.30, .30, .46] }, noon:{ d:[-.12, .93, -.34], sun:[1.12, 1.0, .80], sky:[.26, .29, .34] }, dusk:{ d:[.88, .34, -.33], sun:[1.28, .66, .36], sky:[.31, .26, .42] }, night:{ d:[.45, .75, -.48], sun:[.30, .39, .62], sky:[.075, .105, .21] } };
-  let land = null, stars = null;
-
-  function height(X, Z) { const a = noise(X * .55 + 9, Z * .5 + 4), r = 1 - Math.abs(2 * noise(X * .32 + 2.7 + a * .5, Z * .42 + 8) - 1); return r * r * 1.25 + a * .35; }
-  function paintLand(L) {
-    const c = document.createElement('canvas'); c.width = W; c.height = 1080 - TOP; const g = c.getContext('2d'), n = Math.hypot(...L.d), d = L.d.map(v => v / n), sand = [226, 178, 122];
-    const tone = (shade, k = 1) => [0, 1, 2].map(i => sand[i] * k * (L.sky[i] + shade * L.sun[i]));
-    // far dunes: each crest has a lit side and a shadow side
-    [[528, 46, 260, 3, .80], [545, 58, 400, 17, .90], [566, 60, 620, 41, 1]].forEach(([base, amp, wide, seed, k]) => {
-      const ridge = x => base - TOP - amp * Math.pow(1 - Math.abs(2 * noise(x / wide + seed, seed) - 1), 1.6) - 8 * noise(x / 70 + seed, 2);
-      for (let x = 0; x < W; x += 2) { const y = ridge(x), s = (ridge(x + 12) - ridge(x - 12)) / 24, sh = Math.max(0, (d[1] * .8 + d[0] * s * 2.6) / Math.hypot(1, s * 2)); const q = g.createLinearGradient(0, y, 0, HZ + 40 - TOP); q.addColorStop(0, css(tone(sh, k))); q.addColorStop(1, css(tone(d[1] * .55, k * .96))); g.fillStyle = q; g.fillRect(x, y, 2.6, HZ + 60 - TOP - y); } });
-    fort(g, 1180, HZ + 8 - TOP, L, d);
-    // near sand: a height map seen in perspective, with wind ripples
-    const m = document.createElement('canvas'); m.width = LW; m.height = LH; const q = m.getContext('2d'), im = q.createImageData(LW, LH), H = land.H;
-    for (let y = 0; y < LH; y++) { const v = y / LH, Z = 1 / (v * 1.15 + .055), far = Math.min(1, v * 5); for (let x = 0; x < LW; x++) { const i = y * LW + x, sx = H.sx[i], sz = H.sz[i], l = Math.hypot(sx, 1, sz), sh = Math.max(0, (-sx * d[0] + d[1] - sz * d[2]) / l), t = tone(sh * 1.02, .93 + .07 * H.g[i]), o = i * 4; im.data[o] = t[0]; im.data[o + 1] = t[1]; im.data[o + 2] = t[2]; im.data[o + 3] = 255 * Math.min(1, v * 14); } }
-    q.putImageData(im, 0, 0); g.imageSmoothingQuality = 'high'; g.drawImage(m, 0, HZ - TOP, W, 1080 - HZ);
-    // dry bushes
-    for (let b = 0; b < 26; b++) { const v = .05 + .5 * hash(b, 5) ** 1.6, x = hash(b, 9) * W, y = HZ - TOP + v * (1080 - HZ), s = 6 + 34 * v; g.strokeStyle = css([0, 1, 2].map(i => [92, 88, 58][i] * (L.sky[i] * 1.1 + .5 * L.sun[i]))); g.lineWidth = 1 + 1.6 * v; for (let k = 0; k < 13; k++) { const a = -Math.PI * (.08 + .84 * k / 12), r = s * (.6 + .5 * hash(k, b)); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * r * .4, y + Math.sin(a) * r * .8, x + Math.cos(a) * r, y + Math.sin(a) * r * .8); g.stroke(); } }
-    return c;
-  }
-  /* Derawar Fort: a long brick wall with round bastions, ten on a side */
-  function fort(g, x0, y0, L, d) {
-    const brick = [186, 116, 76], w = 640, n = 10, h = 104, tone = (s, k = 1) => css([0, 1, 2].map(i => brick[i] * k * (L.sky[i] * 1.15 + s * L.sun[i]))), step = w / (n - 1);
-    g.fillStyle = tone(Math.max(0, d[1] * .25 - d[2] * .55), .86); g.fillRect(x0, y0 - h * .86, w, h * .86 + 6);
-    for (let i = 0; i < w / 9; i++) g.fillRect(x0 + i * 9, y0 - h * .86 - 6, 5, 7);
-    for (let i = 0; i < n; i++) { const x = x0 + i * step, r = 23, q = g.createLinearGradient(x - r, 0, x + r, 0); for (let k = 0; k <= 8; k++) { const a = -1 + k / 4, nx = a, nz = -Math.sqrt(1 - a * a); q.addColorStop(k / 8, tone(Math.max(0, nx * d[0] * .95 + nz * d[2] * .9 + d[1] * .16))); }
-      g.fillStyle = q; g.beginPath(); g.moveTo(x - r * 1.16, y0 + 6); g.lineTo(x - r * .92, y0 - h); g.lineTo(x + r * .92, y0 - h); g.lineTo(x + r * 1.16, y0 + 6); g.fill();
-      for (let k = 0; k < 6; k++) g.fillRect(x - r * .92 + k * 7.4, y0 - h - 6, 4.6, 7);
-      g.fillStyle = 'rgba(20,8,4,.22)'; [.12, .2, .5].forEach(b => g.fillRect(x - r * .98, y0 - h * (1 - b), r * 1.96, 2)); for (let k = 0; k < 5; k++) { g.beginPath(); const zx = x - 16 + k * 8, zy = y0 - h * .72; g.moveTo(zx, zy - 6); g.lineTo(zx + 3.4, zy); g.lineTo(zx, zy + 6); g.lineTo(zx - 3.4, zy); g.fill(); } }
-  }
+  const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), css = (c, a = 1) => `rgba(${c.map(v => Math.round(Math.max(0, Math.min(255, v)))).join()},${a})`, clamp = v => Math.max(0, Math.min(1, v));
+  const land = {}, ready = Promise.all(Object.entries(window.LAND).map(([k, src]) => { const im = land[k] = new Image(); im.src = src; return im.decode(); }));
+  let stars = null, puffs = null, sandy = null, grains = null;
   function prepare() {
-    if (land) return; const N = LW * LH, H = { sx:new Float32Array(N), sz:new Float32Array(N), g:new Float32Array(N) }; land = { H };
-    for (let y = 0; y < LH; y++) { const v = y / LH, Z = 1 / (v * 1.15 + .055), rip = Math.max(0, Math.min(1, (v - .12) * 2.2)); for (let x = 0; x < LW; x++) { const X = (x / LW - .5) * Z * 2.3 + 3, i = y * LW + x, e = .03, h = height(X, Z), w = noise(X * 2.2, Z * 3.1) * 5, ph = (Z * 46 + X * 13) + w * 2.2, a = Math.cos(ph) * .20 * rip;
-      H.sx[i] = (height(X + e, Z) - h) / e * .62 + a * .35; H.sz[i] = (height(X, Z + e) - h) / e * .62 + a; H.g[i] = hash(x, y); } }
-    for (const k in LIGHTS) land[k] = paintLand(LIGHTS[k]);
-    stars = Array.from({ length:240 }, (_, i) => [hash(i, 1) * W, hash(i, 2) * 500, .5 + 1.5 * hash(i, 3) ** 3, hash(i, 4)]);
+    if (stars) return; stars = Array.from({ length:320 }, (_, i) => [hash(i, 1) * W, hash(i, 2) ** 1.3 * 540, .5 + 1.7 * hash(i, 3) ** 4, hash(i, 4)]);
+    /* soft clouds: a few hundred faint discs each, stretched flat, lit from above */
+    puffs = Array.from({ length:7 }, (_, k) => { const c = document.createElement('canvas'); c.width = 900; c.height = 260; const g = c.getContext('2d'); for (let i = 0; i < 420; i++) { const u = hash(i, k * 9 + 1) + hash(i, k * 9 + 2) - 1, v = hash(i, k * 9 + 3) + hash(i, k * 9 + 4) - 1, n = noise(u * 5 + k * 13, v * 3 + 5), r = 14 + 62 * n * (1 - Math.abs(u)); const x = 450 + u * 380, y = 140 + v * 74 * (1 - u * u) - 26 * n, q = g.createRadialGradient(x, y, 0, x, y, r), lit = 205 + 50 * clamp(.6 - v); q.addColorStop(0, `rgba(${lit},${lit},${lit},.13)`); q.addColorStop(1, `rgba(${lit},${lit},${lit},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); } return c; });
+    sandy = puffs.slice(0, 5).map(im => { const c = document.createElement('canvas'); c.width = 900; c.height = 260; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgb(196,146,98)'; g.fillRect(0, 0, 900, 260); return c; });
+    grains = Array.from({ length:520 }, (_, i) => [hash(i, 11), hash(i, 12), hash(i, 13), hash(i, 14)]);
   }
-  const RISE = 5.1, SET = 19.2; // local time in June
   /* which two land pictures to blend at this hour */
-  function light(h) { const K = [[0, 'night'], [4.3, 'night'], [5.9, 'dawn'], [7.2, 'dawn'], [11.5, 'noon'], [14.5, 'noon'], [17.6, 'dusk'], [18.8, 'dusk'], [20.2, 'night'], [24, 'night']]; for (let i = 1; i < K.length; i++) if (h <= K[i][0]) return [K[i - 1][1], K[i][1], (h - K[i - 1][0]) / (K[i][0] - K[i - 1][0])]; return ['night', 'night', 0]; }
+  const KEYS = [[0, 'night'], [4.0, 'night'], [4.9, 'twilight'], ...SUNS.map((f, i) => [RISE + f * (SET - RISE), 'd' + i]), [19.5, 'twilight'], [20.5, 'night'], [24, 'night']];
+  function light(h) { for (let i = 1; i < KEYS.length; i++) if (h <= KEYS[i][0]) return [KEYS[i - 1][1], KEYS[i][1], (h - KEYS[i - 1][0]) / (KEYS[i][0] - KEYS[i - 1][0])]; return ['night', 'night', 0]; }
   const SKY = [[0, [4, 7, 18], [14, 24, 54]], [4.2, [6, 10, 26], [30, 38, 74]], [5.3, [32, 46, 92], [224, 130, 84]], [6.8, [74, 122, 178], [244, 204, 150]], [12, [58, 118, 178], [214, 212, 190]], [16.5, [70, 120, 172], [238, 206, 152]], [18.6, [58, 64, 116], [240, 134, 70]], [19.8, [18, 24, 58], [128, 66, 80]], [21, [5, 9, 22], [18, 28, 60]], [24, [4, 7, 18], [14, 24, 54]]];
   function camel(g, x, y, s, t, col) { // walking to the right
     g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = g.strokeStyle = col; g.lineCap = g.lineJoin = 'round';
@@ -55,19 +27,33 @@ const Desert = (() => {
     g.bezierCurveTo(66 + n, -76, 60, -46, 42, -44); g.bezierCurveTo(26, -40, -4, -38, -22, -44); g.bezierCurveTo(-32, -46, -36, -50, -36, -58); g.fill();
     g.lineWidth = 2.5; g.beginPath(); g.moveTo(-36, -60); g.quadraticCurveTo(-43, -50, -40, -38); g.stroke(); g.beginPath(); g.moveTo(60 + n, -106); g.lineTo(57 + n, -112); g.stroke(); g.restore();
   }
-  /* draw one moment. hour: local time 0..24, temp in °C, t: seconds for small movements */
-  function draw(g, { hour, temp, t = 0, camels = null, dim = 0 }) {
-    prepare(); const h = (hour % 24 + 24) % 24, day = Math.sin(Math.PI * (h - RISE) / (SET - RISE)), up = h > RISE - .4 && h < SET + .4, heat = Math.max(0, Math.min(1, (temp - 26) / 18));
-    let i = 1; while (SKY[i][0] < h) i++; const k = (h - SKY[i - 1][0]) / (SKY[i][0] - SKY[i - 1][0]); let top = mix(SKY[i - 1][1], SKY[i][1], k), low = mix(SKY[i - 1][2], SKY[i][2], k); if (day > 0) low = mix(low, [250, 206, 126], heat * .55 * day);
-    const s = g.createLinearGradient(0, 0, 0, HZ + 20); s.addColorStop(0, css(top)); s.addColorStop(.62, css(mix(top, low, .55))); s.addColorStop(1, css(low)); g.globalAlpha = 1; g.fillStyle = s; g.fillRect(0, 0, W, HZ + 40);
-    const night = Math.max(0, Math.min(1, h < 12 ? (5 - h) / 1.1 : (h - 19.4) / 1.1)); if (night) { stars.forEach(([x, y, r, p]) => { g.globalAlpha = night * (.35 + .65 * Math.abs(Math.sin(t * .7 + p * 9))); g.fillStyle = '#F7F7F3'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
-      const m = ((h + 24 - 19) % 24) / 10.5, mx = 1050 + 650 * m, my = 420 - 110 * Math.sin(Math.PI * Math.min(1, m)); g.globalAlpha = night; const q = g.createRadialGradient(mx, my, 20, mx, my, 210); q.addColorStop(0, 'rgba(190,205,245,.30)'); q.addColorStop(1, 'rgba(190,205,245,0)'); g.fillStyle = q; g.fillRect(mx - 210, my - 210, 420, 420); g.fillStyle = '#F2F1E8'; g.beginPath(); g.arc(mx, my, 34, 0, 7); g.fill(); g.fillStyle = 'rgba(120,130,160,.25)'; [[-10, -8, 8], [9, 6, 10], [-4, 14, 5]].forEach(c => { g.beginPath(); g.arc(mx + c[0], my + c[1], c[2], 0, 7); g.fill(); }); g.globalAlpha = 1; }
-    if (up) { const f = (h - RISE) / (SET - RISE), x = 160 + 1600 * f, y = HZ + 12 - 262 * Math.max(-.1, day), warm = 1 - Math.min(1, Math.max(0, day) * 1.7), c = mix([255, 246, 214], [255, 160, 84], warm), R = 330 + 220 * heat; const q = g.createRadialGradient(x, y, 10, x, y, R); q.addColorStop(0, css(c, .95)); q.addColorStop(.14, css(c, .45)); q.addColorStop(1, css(c, 0)); g.fillStyle = q; g.fillRect(x - R, y - R, 2 * R, 2 * R); g.fillStyle = css(mix(c, [255, 255, 255], .45)); g.beginPath(); g.arc(x, y, 40, 0, 7); g.fill(); }
+  /* where the sun stands at hour h (it may be below the horizon) */
+  const sunAt = h => { const f = (h - RISE) / (SET - RISE); return [170 + 1580 * f, HZ + 26 - 292 * Math.sin(Math.PI * f)]; };
+  /* draw one moment. hour: local time 0..24, temp in °C, wind in km/h, cloud 0..1, t: seconds for small movements */
+  function draw(g, { hour, temp, wind = 8, cloud = .12, t = 0, camels = null, dim = 0 }) {
+    prepare(); const h = (hour % 24 + 24) % 24, day = Math.sin(Math.PI * (h - RISE) / (SET - RISE)) * (h > 1 && h < 23 ? 1 : 0) - (h <= 1 || h >= 23 ? 1 : 0), heat = clamp((temp - 26) / 18), dust = clamp((wind - 16) / 20);
+    let i = 1; while (SKY[i][0] < h) i++; const k = (h - SKY[i - 1][0]) / (SKY[i][0] - SKY[i - 1][0]); let top = mix(SKY[i - 1][1], SKY[i][1], k), low = mix(SKY[i - 1][2], SKY[i][2], k); if (day > 0) low = mix(low, [250, 206, 126], heat * .4 * day);
+    const lum = clamp(day * 2.2 + .25), haze = mix([26, 24, 34], [214, 164, 108], lum); low = mix(low, haze, dust * .75); top = mix(top, haze, dust * .38); if (day > 0) { const grey = mix([90, 96, 110], [176, 182, 190], lum); low = mix(low, grey, cloud * .35); top = mix(top, grey, cloud * .4); }
+    const s = g.createLinearGradient(0, 0, 0, HZ + 40); s.addColorStop(0, css(top)); s.addColorStop(.6, css(mix(top, low, .5))); s.addColorStop(1, css(low)); g.globalAlpha = 1; g.fillStyle = s; g.fillRect(0, 0, W, HZ + 60);
+    const night = clamp(h < 12 ? (5 - h) / 1.1 : (h - 19.4) / 1.1);
+    if (night) { stars.forEach(([x, y, r, p]) => { g.globalAlpha = night * (1 - .8 * dust) * (.35 + .65 * Math.abs(Math.sin(t * .7 + p * 9))); g.fillStyle = p > .8 ? '#CFDcff' : '#F7F7F3'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
+      const m = ((h + 24 - 19) % 24) / 10.5, mx = 900 + 800 * m, my = 400 - 130 * Math.sin(Math.PI * Math.min(1, m)); g.globalAlpha = night * (1 - .6 * dust); for (const [R, a] of [[300, .20], [110, .30]]) { const q = g.createRadialGradient(mx, my, 20, mx, my, R); q.addColorStop(0, `rgba(190,205,245,${a})`); q.addColorStop(1, 'rgba(190,205,245,0)'); g.fillStyle = q; g.fillRect(mx - R, my - R, 2 * R, 2 * R); } const q = g.createRadialGradient(mx + 9, my - 9, 4, mx, my, 34); q.addColorStop(0, '#FBFAF2'); q.addColorStop(1, '#D3D3CC'); g.fillStyle = q; g.beginPath(); g.arc(mx, my, 32, 0, 7); g.fill(); g.fillStyle = 'rgba(120,130,160,.22)'; [[-10, -8, 8], [9, 6, 10], [-4, 14, 5], [13, -12, 4]].forEach(c => { g.beginPath(); g.arc(mx + c[0], my + c[1], c[2], 0, 7); g.fill(); }); g.globalAlpha = 1; }
+    if (h > RISE - .9 && h < SET + .9) { const [x, y] = sunAt(h), warm = 1 - clamp(day * 1.9), c = mix([255, 246, 214], [255, 150, 74], warm), R = 420 + 260 * heat, a = clamp((day + .22) * 4) * (1 - .55 * cloud) * (1 - .5 * dust); g.globalCompositeOperation = 'screen'; const q = g.createRadialGradient(x, y, 6, x, y, R); q.addColorStop(0, css(c, .95 * a)); q.addColorStop(.1, css(c, .5 * a)); q.addColorStop(.4, css(c, .14 * a)); q.addColorStop(1, css(c, 0)); g.fillStyle = q; g.fillRect(x - R, y - R, 2 * R, 2 * R);
+      if (warm > 0) { const b = g.createLinearGradient(0, HZ - 190, 0, HZ + 20); b.addColorStop(0, css([255, 130, 60], 0)); b.addColorStop(1, css([255, 130, 60], .34 * warm * a)); g.fillStyle = b; g.fillRect(0, HZ - 190, W, 230); } g.globalCompositeOperation = 'source-over'; g.fillStyle = css(mix(c, [255, 255, 255], .6), clamp(a * 1.3 + .35 * clamp((day + .2) * 5))); g.beginPath(); g.arc(x, y, 34, 0, 7); g.fill(); }
+    /* clouds: more of them when the measured sunlight is weaker than on a clear day */
+    { const c = puffs, tint = 1 - clamp(day * 1.9); c.forEach((im, n) => { const a = clamp(cloud * 2.6 - n * .24 + .12); if (a <= 0) return; const sp = 5 + 3 * hash(n, 8), x = ((hash(n, 6) * 2700 + t * sp) % 2900) - 900, y = 210 + 230 * hash(n, 7), w = 700 + 500 * hash(n, 9); g.globalAlpha = a * (day > 0 ? .3 + .55 * lum : .10); g.drawImage(im, x, y, w, w * .2); }); g.globalAlpha = 1; if (tint > 0 && day > -.15) { g.globalCompositeOperation = 'soft-light'; g.fillStyle = css([255, 120, 60], .35 * tint * clamp((day + .15) * 5)); g.fillRect(0, 160, W, HZ - 100); g.globalCompositeOperation = 'source-over'; } }
     const [a, b, m] = light(h); g.drawImage(land[a], 0, TOP); if (m > 0 && b !== a) { g.globalAlpha = m; g.drawImage(land[b], 0, TOP); g.globalAlpha = 1; }
-    if (heat > .25 && day > .2) { const amp = (heat - .25) * 5; for (let y = 0; y < 60; y += 3) g.drawImage(g.canvas, 0, (HZ - 46 + y), W, 3, Math.sin(t * 7 + y * .33) * amp * (y / 60), HZ - 46 + y, W, 3); // hot air above the sand
-      const q = g.createLinearGradient(0, HZ - 60, 0, HZ + 70); q.addColorStop(0, 'rgba(255,222,160,0)'); q.addColorStop(.5, `rgba(255,222,160,${.20 * heat})`); q.addColorStop(1, 'rgba(255,222,160,0)'); g.fillStyle = q; g.fillRect(0, HZ - 60, W, 130); }
-    if (camels !== null) { const dark = css(mix([10, 11, 20], [66, 42, 30], Math.max(0, day))); for (let c = 0; c < 4; c++) { const x = camels - c * 128, y = 640 + 5 * Math.sin(x / 170) + c % 2 * 3; if (x > -80 && x < W + 80) { g.globalAlpha = .22 * Math.max(.2, day); g.fillStyle = '#1A0E08'; g.beginPath(); g.ellipse(x, y + 2, 52, 5, 0, 0, 7); g.fill(); g.globalAlpha = 1; camel(g, x, y, .82, t * 4.2 + c * 1.7, dark); } } }
+    if (cloud > .1 && day > 0) { g.fillStyle = `rgba(40,42,56,${.38 * cloud * lum})`; g.fillRect(0, HZ, W, 1080 - HZ); } // sunlight is weaker under cloud
+    if (camels !== null) { const dark = css(mix([12, 13, 24], [58, 36, 26], clamp(day * 1.6))), [sx, sy] = sunAt(h), up = clamp(day * 4) * (1 - cloud * .7); for (let c = 3; c >= 0; c--) { const x = camels - c * 132, y = 664 + 2 * Math.sin(x / 130) + c % 2 * 2; if (x < -90 || x > W + 90) continue; const ph = t * 4.2 + c * 1.7;
+      if (up > 0) { const skew = Math.max(-3.4, Math.min(3.4, (x - sx) / Math.max(60, HZ + 60 - sy) * 1.1)); g.save(); g.globalAlpha = .34 * up; g.transform(1, 0, -skew * .55, -.26, x, y + 1); camel(g, 0, 0, .78, ph, '#1C0E08'); g.restore(); } else { g.globalAlpha = .3; g.fillStyle = '#07080F'; g.beginPath(); g.ellipse(x, y + 1, 46, 4, 0, 0, 7); g.fill(); g.globalAlpha = 1; } // the shadow falls away from the sun and is long when the sun is low
+      camel(g, x, y, .78, ph, dark); cloth(g, x, y, .78, c, clamp(day * 1.6)); } }
+    if (heat > .25 && day > .2) { const amp = (heat - .25) * 4.5; for (let y = 0; y < 46; y += 2) g.drawImage(g.canvas, 0, HZ - 30 + y, W, 2, Math.sin(t * 6 + y * .42) * amp * Math.sin(Math.PI * y / 46), HZ - 30 + y, W, 2); }
+    /* blowing sand: speed and amount follow the measured wind */
+    const n = Math.round(grains.length * clamp((wind - 5) / 26)); if (n) { const c = mix([92, 88, 104], [252, 222, 172], lum); g.lineCap = 'round'; for (let j = 0; j < n; j++) { const [p, q, r, z] = grains[j], y = HZ + 14 + q * q * 540, d = (y - HZ) / 540, x = ((p * 2300 + t * (130 + 900 * d + 500 * r) * (.4 + wind / 22)) % 2300) - 190, len = (10 + 70 * d) * (.4 + wind / 26); g.strokeStyle = css(c, (.05 + .24 * z) * (.45 + .55 * dust)); g.lineWidth = .8 + 1.9 * d * z; g.beginPath(); g.moveTo(x, y + 3 * Math.sin(t * 2 + j)); g.lineTo(x + len, y - 1.5 + 3 * Math.sin(t * 2 + j + .3)); g.stroke(); } }
+    if (dust > 0) { for (let j = 0; j < 5; j++) { const x = ((hash(j, 31) * 2600 + t * (190 + 60 * j)) % 3000) - 1000; g.globalAlpha = dust * (.14 + .5 * lum); g.drawImage(sandy[j], x, HZ - 130 + j * 26, 1500, 230); } g.globalAlpha = 1; const q = g.createLinearGradient(0, HZ - 220, 0, HZ + 260); q.addColorStop(0, css(haze, 0)); q.addColorStop(.5, css(haze, .62 * dust)); q.addColorStop(1, css(haze, .15 * dust)); g.fillStyle = q; g.fillRect(0, HZ - 220, W, 480); }
     if (dim) { g.fillStyle = `rgba(12,12,14,${dim})`; g.fillRect(0, 0, W, 1080); }
   }
-  return { draw, prepare, camel };
+  /* the woven saddle cloth and rope that Cholistan camels carry */
+  function cloth(g, x, y, s, c, k) { g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha = .28 + .72 * k; const col = [[150, 38, 34], [32, 62, 128], [176, 108, 30], [120, 32, 60]][c]; g.fillStyle = css(mix([20, 20, 34], col, .25 + .75 * k)); g.beginPath(); g.moveTo(-17, -79); g.bezierCurveTo(-8, -103, 6, -104, 14, -81); g.lineTo(15, -56); g.lineTo(-18, -56); g.fill(); g.strokeStyle = css(mix([50, 50, 70], [236, 200, 120], k)); g.lineWidth = 1.8; [-72, -64].forEach(q => { g.beginPath(); g.moveTo(-17, q); g.lineTo(14.5, q); g.stroke(); }); for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo(-16 + i * 5, -56); g.lineTo(-16 + i * 5, -51); g.stroke(); } g.restore(); }
+  return { draw, prepare, camel, ready, sunAt };
 })();

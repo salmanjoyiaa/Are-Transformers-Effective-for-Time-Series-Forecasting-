@@ -150,3 +150,12 @@ I report both recipes. The reproduction succeeds with the original recipe; the c
 **D34. How I word the result.** DLinear has the lowest MSE everywhere, but against FEDformer the 95% interval excludes zero only at 336 hours. With equal input there is no clear winner. FEDformer is best on temperature. Saying only "the simple model wins" would hide this, so the paper, slides and script give all three facts.
 
 **D35. What the intervals leave out.** The bootstrap resamples test weeks. It does not include the spread between training seeds, which for FEDformer rests on two or three runs.
+
+## Slides, fourth version
+
+- **The desert is now a 3D render.** `scripts/render_desert.py` renders dunes and a fort inspired by Derawar for eleven light conditions (nine sun positions, twilight and moonlight). It is my own small ray-marching program, so no picture comes from the internet. The slide blends these pictures by the hour of the data and adds the moving sky, camels and sand. This replaces the flat drawing described above.
+- **The live weather follows the data.** The temperature, the wind speed (blowing sand) and the sunlight (clouds) come from the same hours as the chart. Cloud is an estimate: how much weaker the sunlight is than at the same hour on the brightest of the 18 days shown. The moon and the stars are decoration.
+- **The wind gust is real data.** The slide finds the sharpest one-hour fall in the four days by itself and names the strongest wind within one hour of it. I say that they happen together, not that the wind caused the fall. DLinear forecasts each variable alone, so it does not use the wind.
+- **The curves in the live scene** connect each forecast hour to the 14 past hours with the largest weight times value in the remainder layer. The trend layer is not shown.
+- **No "copy yesterday" bar in the live scene.** In this one example DLinear beats it clearly, but over the whole test period copying yesterday is slightly better for temperature 4 days ahead. The panel therefore compares this example with the whole test period. The computing time is measured on the computer that shows the slide.
+- **"Lead over FEDformer"** on the results slide is blue only where the 95% range of the difference excludes zero.

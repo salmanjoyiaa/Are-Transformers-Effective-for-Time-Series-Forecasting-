@@ -73,6 +73,7 @@ python scripts/make_results.py
 python scripts/make_deck_data.py        # needs the trained DLinear models from step 2
 python scripts/make_numbers.py
 python scripts/build_paper.py           # needs tectonic
+python scripts/render_desert.py         # optional: renders the desert again, needs a graphics chip
 python scripts/build_deck.py
 python scripts/shoot_deck.py
 python scripts/make_deck_pdf.py

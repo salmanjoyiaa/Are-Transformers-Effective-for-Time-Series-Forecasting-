@@ -36,6 +36,7 @@ def main():
     data = json.loads((ROOT / "results" / "deck_data.json").read_text())
     data["map"] = json.loads((SRC / "map.json").read_text())
     live = (ROOT / "results" / "live_model.json").read_text().strip()
+    land = {f.stem: "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode() for f in sorted((SRC / "land").glob("*.webp"))}
     script = {s["id"]: s for s in json.loads(fill((SRC / "script.json").read_text(encoding="utf-8"), numbers))["slides"]} if (SRC / "script.json").exists() else {}
     page = (SRC / "slides.html").read_text(encoding="utf-8")
     page = re.sub(r"<!-- notes:(\w+) -->", lambda m: notes(script[m[1]]) if m[1] in script else "", page)
@@ -44,7 +45,7 @@ def main():
                      (LIB / "reveal.css").read_text(encoding="utf-8"), (SRC / "deck.css").read_text(encoding="utf-8")])
     out = page.replace("/*CSS*/", css)
     libs = "".join(js(LIB / f) for f in ("reveal.js", "notes.js", "gsap.min.js", "echarts.min.js"))
-    code = libs + f"<script>window.DATA={json.dumps(data, separators=(',', ':'))};</script>" + f"<script>window.LIVE={live};</script>" + js(SRC / "live.js") + js(SRC / "desert.js") + js(SRC / "engine.js") + "<script>" + fill((SRC / "scenes.js").read_text(encoding="utf-8"), numbers) + "</script>"
+    code = libs + f"<script>window.DATA={json.dumps(data, separators=(',', ':'))};</script>" + f"<script>window.LIVE={live};window.LAND={json.dumps(land)};</script>" + js(SRC / "live.js") + js(SRC / "desert.js") + js(SRC / "engine.js") + "<script>" + fill((SRC / "scenes.js").read_text(encoding="utf-8"), numbers) + "</script>"
     out = out.replace("<!--JS-->", code)
     if re.search(r'(?:src|href)="https?://', out.split("<!--deck-end-->")[0]):
         print("warning: external reference in slides", file=sys.stderr)

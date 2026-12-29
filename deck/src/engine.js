@@ -43,7 +43,7 @@ const tempBox = (x0, x1, yTop, yBot, i0 = 0, i1 = N - 1) => { const [lo, hi] = r
 const NS = 'http://www.w3.org/2000/svg';
 function el(tag, at = {}, parent) { const e = document.createElementNS(NS, tag); for (const k in at) if (at[k] !== undefined) e.setAttribute(k, at[k]); if (parent) parent.append(e); return e; }
 const group = (p, at) => el('g', at, p);
-function text(p, x, y, s, at = {}) { const { 'font-size':size, halo, ...rest } = at, t = el('text', { x, y, class:'svg-text', fill:C.ink, ...rest }, p); if (size) t.style.fontSize = size + 'px'; if (halo) t.style.cssText += ';paint-order:stroke;stroke:' + C.bg + ';stroke-width:14px;stroke-linejoin:round'; String(s).split('\n').forEach((l, i) => { const q = el('tspan', { x, dy:i ? '1.25em' : 0 }, t); q.textContent = l; }); return t; }
+function text(p, x, y, s, at = {}) { const { 'font-size':size, halo, ...rest } = at, t = el('text', { x, y, class:'svg-text', fill:C.ink, ...rest }, p); if (size) t.style.fontSize = size + 'px'; if (halo) t.style.cssText += ';paint-order:stroke;stroke:' + C.bg + ';stroke-width:9px;stroke-linejoin:round'; String(s).split('\n').forEach((l, i) => { const q = el('tspan', { x, dy:i ? '1.25em' : 0 }, t); q.textContent = l; }); return t; }
 const path = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
 function stroke(p, pts, at = {}) { return el('path', { d:path(pts), fill:'none', stroke:C.ink, 'stroke-width':3, 'stroke-linejoin':'round', 'stroke-linecap':'round', ...at }, p); }
 /* draw a path on or off through a clip box, so dashed lines keep their dashes */
@@ -56,6 +56,18 @@ const fade = (n, on, dur, delay = 0) => T(n, { opacity:+on === 1 || on === true 
 /* --- scenes: each has build(svg) and go(step, dur). go() always sets the full picture for that step ---
    A slide plays all its steps by itself. Next during the animation finishes it quickly; Next again moves on. */
 const Scenes = {}, query = new URLSearchParams(location.search);
+/* the ground under every slide: sand ripples that drift slowly and slide along when the talk moves on */
+const Ground = {
+  init(host) { this.cv = Object.assign(document.createElement('canvas'), { id:'ground', width:1920, height:1080 }); host.prepend(this.cv); this.g = this.cv.getContext('2d'); this.s = { x:0, o:1 }; let c = 0; gsap.ticker.add(() => { if (this.s.o > .01 && ++c % 3 === 0) this.draw(still ? 0 : clock); }); },
+  n(x, y) { return Math.sin(x * 1.3 + y * 2.1) * .5 + Math.sin(x * .47 - y * 1.3 + 2) * .7 + Math.sin(x * 2.9 + y * .6) * .16; },
+  draw(t) { const { g, s } = this; g.clearRect(0, 0, 1920, 1080); const q = g.createRadialGradient(1500, 1240, 60, 1500, 1240, 1250); q.addColorStop(0, `rgba(20,58,150,${.42 * s.o})`); q.addColorStop(1, 'rgba(11,42,111,0)'); g.fillStyle = q; g.fillRect(0, 0, 1920, 1080);
+    for (let i = 0; i < 26; i++) { const d = i / 25, y0 = 590 + 520 * d ** 1.35, a = 20 + 62 * d; g.strokeStyle = `rgba(100,131,207,${(.05 + .15 * d) * s.o})`; g.lineWidth = 1 + 1.2 * d; g.beginPath(); for (let x = 0; x <= 1920; x += 24) g.lineTo(x, y0 - a * this.n((x / 1920 * (3.4 - 1.7 * d)) + s.x * (.5 + .5 * d) + t * .012, i * .085)); g.stroke(); } },
+  at(id, i, dur) { const own = ['title', 'live', 'thanks'].includes(id); gsap.to(this.s, { x:i * .55, o:own ? 0 : 1, duration:dur * 1.8, ease:'power2.inOut', overwrite:true, onComplete:() => this.draw(clock) }); } };
+/* where we are in the story */
+const STORY = [['The idea', ['window', 'twins', 'popular', 'attention']], ['The paper', ['problem', 'claim', 'dlinear', 'weights']], ['My test', ['contribution', 'repro', 'data', 'training']], ['The results', ['clean', 'holes', 'answer']], ['Live', ['live']]];
+const Rail = {
+  init(host) { this.e = document.createElement('div'); this.e.id = 'rail'; this.e.innerHTML = STORY.map(([n]) => `<div><i><b></b></i><span>${n}</span></div>`).join(''); host.append(this.e); },
+  at(id) { const c = STORY.findIndex(s => s[1].includes(id)); this.e.style.opacity = c < 0 ? 0 : 1; if (c < 0) return; [...this.e.children].forEach((d, i) => { d.className = i === c ? 'on' : ''; d.querySelector('b').style.width = i < c ? '100%' : i > c ? '0' : 100 * (STORY[c][1].indexOf(id) + 1) / STORY[c][1].length + '%'; }); } };
 let current = null, playing = false, at = -1, timer = null;
 /* our own animation clock, so that Next can speed everything up without ever going back in time */
 let speed = 1, clock = 0; gsap.config({ autoSleep:0 }); gsap.ticker.remove(gsap.updateRoot); gsap.ticker.add((t, ms) => { clock += Math.min(ms, 120) / 1000 * speed; gsap.updateRoot(clock); });
@@ -68,7 +80,7 @@ function show(id, step, dur, entering) { const sec = document.getElementById(id)
 function done() { playing = false; speed = 1; document.body.dataset.done = current; }
 function sync(first) {
   const s = Reveal.getCurrentSlide(), id = s.id, scene = Scenes[id], i = Reveal.getIndices().h, back = i < at; at = i;
-  if (Scenes[current]?.leave) Scenes[current].leave(); if (timer) timer.kill(); speed = 1; current = id; document.body.dataset.done = '';
+  if (Scenes[current]?.leave) Scenes[current].leave(); if (timer) timer.kill(); speed = 1; current = id; document.body.dataset.done = ''; Rail.at(id); Ground.at(id, i, still || first ? 0 : 1);
   if (!scene) { Line.to({ pts:i => [i / (N - 1) * 1920, 1100], o:0 }, still ? 0 : .6); done(); return; }
   const n = TEXT[id].caps.length, hold = holds(id);
   if (still || back) { show(id, query.has('step') ? Math.min(n - 1, +query.get('step')) : n - 1, 0, true); done(); return; }

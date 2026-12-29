@@ -103,11 +103,11 @@
   {
    "id": "problem",
    "title": "Problem statement",
-   "seconds": 25,
+   "seconds": 35,
    "key": "The model is huge, and sensors fail.",
-   "point": "the big square, then the tiny one, then the weather station",
+   "point": "the small tiles that fill the big square, then the weather station",
    "say": [
-    "Problem one is size. A weight is a number that the model learns. FEDformer has {{params.FEDformer.m}} million. The simple model, DLinear, has about sixty-five thousand. Is the big one worth it?",
+    "Problem one is size. A weight is a number that the model learns. FEDformer has {{params.FEDformer.m}} million. The simple model, DLinear, has about sixty-five thousand. Each small tile here is one DLinear, and about {{params.ratio}} of them fit inside. Is the big one worth it?",
     "Problem two: in a desert, sensors fail, and the data has holes. Which model survives?"
    ],
    "transition": "What did the paper find?",
@@ -304,12 +304,12 @@
   {
    "id": "live",
    "title": "The model, live",
-   "seconds": 35,
+   "seconds": 45,
    "key": "This is not a video. DLinear runs inside the slide.",
-   "point": "the thermometer, then the gap between blue and white",
+   "point": "the curves, then the wind gust on day 1, then the gap between blue and white",
    "say": [
-    "This is not a video. The model is running inside this slide, without internet. It reads 14 days and draws the next 4 days in blue.",
-    "[Let the days pass.] Now the real weather arrives in white. The thermometer goes up in the day and down at night.",
+    "This is not a video. The model is running inside this slide, without internet. First it reads 14 days. Then it writes the next 4 days in blue. The curves show which past hours matter most.",
+    "[Let the days pass.] Now the real weather arrives in white. Watch the first evening. A strong wind comes, and it is about 4 degrees colder in one hour. The model could not see that coming.",
     "Here the average miss is about {{example.miss}} degrees. Over the whole test period it is about {{test.miss}}."
    ],
    "transition": "",

@@ -1,6 +1,6 @@
 # Speaker script
 
-9 min 10 s, 1148 spoken words, about 125 words per minute.
+9 min 30 s, 1186 spoken words, about 125 words per minute.
 
 Press **Next** (right arrow, space or clicker) once per slide. Each slide plays its whole animation alone. If you press Next too early, the animation finishes first, and the next press moves on. Words in [square brackets] are actions, not speech. Keys: R plays the slide again, S opens these notes on your screen, T shows a timer.
 
@@ -86,13 +86,13 @@ Then every hour does the same. The map on the right shows all the links. It is p
 
 ## 6. Problem statement
 
-*25 seconds, from 2:40 to 3:05*
+*35 seconds, from 2:40 to 3:15*
 
 **Remember:** The model is huge, and sensors fail.
 
-**Point at:** the big square, then the tiny one, then the weather station
+**Point at:** the small tiles that fill the big square, then the weather station
 
-Problem one is size. A weight is a number that the model learns. FEDformer has 16.3 million. The simple model, DLinear, has about sixty-five thousand. Is the big one worth it?
+Problem one is size. A weight is a number that the model learns. FEDformer has 16.3 million. The simple model, DLinear, has about sixty-five thousand. Each small tile here is one DLinear, and about 252 of them fit inside. Is the big one worth it?
 
 Problem two: in a desert, sensors fail, and the data has holes. Which model survives?
 
@@ -102,7 +102,7 @@ Problem two: in a desert, sensors fail, and the data has holes. Which model surv
 
 ## 7. What the paper says
 
-*30 seconds, from 3:05 to 3:35*
+*30 seconds, from 3:15 to 3:45*
 
 **Remember:** In the paper, the simple model wins in most cases.
 
@@ -116,7 +116,7 @@ The authors say that attention can lose the order of time. And a nice detail: th
 
 ## 8. How DLinear works
 
-*35 seconds, from 3:35 to 4:10*
+*35 seconds, from 3:45 to 4:20*
 
 **Remember:** Split, forecast each part, add back.
 
@@ -134,7 +134,7 @@ Add: put the two parts together. Blue is the forecast, and white is the real wea
 
 ## 9. What the model learned
 
-*30 seconds, from 4:10 to 4:40*
+*30 seconds, from 4:20 to 4:50*
 
 **Remember:** It found the 24-hour day by itself.
 
@@ -150,7 +150,7 @@ Below is the average, with peaks at 24, 48, 72 and 96 hours. Nobody told the mod
 
 ## 10. My contribution
 
-*30 seconds, from 4:40 to 5:10*
+*30 seconds, from 4:50 to 5:20*
 
 **Remember:** Repeat it, move it, break it, be fair.
 
@@ -164,7 +164,7 @@ Repeat it: check the paper's result. Move it: use four years of desert weather. 
 
 ## 11. Repeating the paper
 
-*30 seconds, from 5:10 to 5:40*
+*30 seconds, from 5:20 to 5:50*
 
 **Remember:** The result is real, but the training recipe matters.
 
@@ -180,7 +180,7 @@ I found the reason in their code history: the learning steps are now 50 times la
 
 ## 12. How the data was collected
 
-*35 seconds, from 5:40 to 6:15*
+*35 seconds, from 5:50 to 6:25*
 
 **Remember:** Four years of hourly weather, split in time order.
 
@@ -198,7 +198,7 @@ I split it in time order: 70 percent to learn, 10 to tune, and 20 for the exam. 
 
 ## 13. How the models were trained
 
-*30 seconds, from 6:15 to 6:45*
+*30 seconds, from 6:25 to 6:55*
 
 **Remember:** Guess, compare, correct, repeat. Keep the best version.
 
@@ -214,7 +214,7 @@ DLinear learns quickly on my laptop. FEDformer needs a graphics card, so I used 
 
 ## 14. Results on clean data
 
-*30 seconds, from 6:45 to 7:15*
+*30 seconds, from 6:55 to 7:25*
 
 **Remember:** DLinear has the lowest error, but the gap is small.
 
@@ -232,7 +232,7 @@ And to be honest: for temperature alone, FEDformer is a little better.
 
 ## 15. When the sensor breaks
 
-*35 seconds, from 7:15 to 7:50*
+*35 seconds, from 7:25 to 8:00*
 
 **Remember:** Scattered gaps are harmless. Day-long outages hurt.
 
@@ -248,7 +248,7 @@ Now I remove the same share in 24-hour outages. DLinear's error rises by 25.5 pe
 
 ## 16. The answer
 
-*35 seconds, from 7:50 to 8:25*
+*35 seconds, from 8:00 to 8:35*
 
 **Remember:** The simple model keeps up. With the same past, it is a tie.
 
@@ -264,15 +264,15 @@ My limits: one place, reanalysis data, simulated failures, and only one Transfor
 
 ## 17. The model, live
 
-*35 seconds, from 8:25 to 9:00*
+*45 seconds, from 8:35 to 9:20*
 
 **Remember:** This is not a video. DLinear runs inside the slide.
 
-**Point at:** the thermometer, then the gap between blue and white
+**Point at:** the curves, then the wind gust on day 1, then the gap between blue and white
 
-This is not a video. The model is running inside this slide, without internet. It reads 14 days and draws the next 4 days in blue.
+This is not a video. The model is running inside this slide, without internet. First it reads 14 days. Then it writes the next 4 days in blue. The curves show which past hours matter most.
 
-[Let the days pass.] Now the real weather arrives in white. The thermometer goes up in the day and down at night.
+[Let the days pass.] Now the real weather arrives in white. Watch the first evening. A strong wind comes, and it is about 4 degrees colder in one hour. The model could not see that coming.
 
 Here the average miss is about 1.6 degrees. Over the whole test period it is about 2.1.
 
@@ -285,7 +285,7 @@ Here the average miss is about 1.6 degrees. Over the whole test period it is abo
 
 ## 18. Thank you
 
-*10 seconds, from 9:00 to 9:10*
+*10 seconds, from 9:20 to 9:30*
 
 **Remember:** Before a giant model, try a simple one first.
 
