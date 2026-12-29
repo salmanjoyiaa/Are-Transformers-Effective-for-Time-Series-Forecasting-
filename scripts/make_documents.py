@@ -72,7 +72,8 @@ def spoken(s):
 
 def script(numbers, st):
     data = json.loads((ROOT / "deck" / "src" / "script.json").read_text(encoding="utf-8"))
-    main = data["slides"]
+    main = [s for s in data["slides"] if not s.get("backup")]
+    extra = [s for s in data["slides"] if s.get("backup")]
     total = sum(s["seconds"] for s in main)
     count = sum(spoken(s) for s in main)
     head = f"{total // 60} min {total % 60:02d} s, {count} spoken words, about {data['wpm']} words per minute."
@@ -81,21 +82,22 @@ def script(numbers, st):
     md = ["# Speaker script", "", head, "", re.sub("</?b>", "**", how), "", "Made by `scripts/make_documents.py`; edit `deck/src/script.json` instead.", ""]
     story = [Paragraph("Speaker script", st["h1"]), Paragraph(head + " " + how, st["p"]),
              Paragraph("<b>How to memorise it:</b> first learn only the key idea of each slide (last page of this file). Then practise the words slide by slide. You do not need to say every word exactly.", st["p"])]
-    short = [s for s in main if s["id"] in ("inside", "fed", "order", "weights")]
-    saved = sum(s["seconds"] for s in short)
-    tip = f"If time is short: on {', '.join(s['title'] for s in short)} read only the slide headline aloud and press Next twice. This saves about {round(saved / 60)} minutes."
-    md += [f"**{tip.split(':')[0]}:**{tip.split(':', 1)[1]}", ""]
-    story.append(Paragraph(f"<b>{tip.split(':')[0]}:</b>{escape(tip.split(':', 1)[1])}", st["p"]))
     clock, sheet = 0, []
     order = re.findall(r'<section id="(\w+)"', (ROOT / "deck" / "src" / "slides.html").read_text(encoding="utf-8"))
-    for s in main:
+    for s in main + extra:
+        if extra and s is extra[0]:
+            md += ["# Backup slides", "", "Open one only if somebody asks.", ""]
+            story += [PageBreak(), Paragraph("Backup slides: open one only if somebody asks", st["h1"])]
         i = order.index(s["id"]) + 1
         say = [escape(fill(b, numbers)) for b in s["say"]]
         nxt, key = escape(fill(s["transition"], numbers)), escape(fill(s["key"], numbers))
         end = clock + s["seconds"]
         when = f"{s['seconds']} seconds, from {clock // 60}:{clock % 60:02d} to {end // 60}:{end % 60:02d}"
-        clock = end
-        sheet.append((i, s["title"], key))
+        if s.get("backup"):
+            when = f"about {s['seconds']} seconds"
+        else:
+            clock = end
+            sheet.append((i, s["title"], key))
         md += [f"## {i}. {s['title']}", "", f"*{when}*", "", f"**Remember:** {key}", "", f"**Point at:** {s['point']}", ""]
         for k, b in enumerate(say):
             md += [b.replace("&amp;", "&"), ""]

@@ -139,3 +139,4 @@ I report both recipes. The reproduction succeeds with the original recipe; the c
 - **"64 waves at most".** FEDformer asks for 64 modes, but a 96-hour input has fewer than that, so the code keeps all it can.
 - **Illustrations are named as illustrations.** The attention lines use a simple similarity rule, not weights from a trained Transformer. The weight map and the wave sums use my real model and data.
 - **The load-shedding joke is gone.** The slide now compares the electrical transformer with the AI Transformer.
+- **10-minute slot.** The slides "Inside a Transformer", "FEDformer" and "Does order matter?" are now backup slides after "Thank you". The script is planned at 125 words per minute, and a test checks that the main part stays within 10 minutes.

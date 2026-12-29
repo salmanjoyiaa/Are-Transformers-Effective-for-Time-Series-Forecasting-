@@ -14,7 +14,7 @@ from playwright.async_api import async_playwright
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "deck" / "shots" / "motion"
 URL = (ROOT / "deck" / "presentation.html").as_uri()
-SLIDES = "title window twins popular inside attention fed order problem claim dlinear weights contribution repro data training clean holes answer live thanks".split()
+SLIDES = "title window twins popular attention problem claim dlinear weights contribution repro data training clean holes answer live thanks inside fed order".split()
 DONE = "document.body.dataset.done === '{}'"
 
 
@@ -61,7 +61,7 @@ async def walk(ctx, errors):
             await g.keyboard.press("ArrowRight")
     await g.keyboard.press("ArrowLeft")
     await g.wait_for_timeout(400)
-    if not await g.evaluate(DONE.format("live")):
+    if not await g.evaluate(DONE.format(SLIDES[-2])):
         errors.append("Previous did not show a finished slide")
     await g.close()
 

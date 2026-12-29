@@ -76,3 +76,8 @@ def test_text_claims_about_ranges():
     assert abs(float(NUMBERS["etth1.diff.96"])) <= .5
     assert max(abs(float(NUMBERS[f"etth1.original.diff.{h}"])) for h in (96, 192, 336, 720)) == float(NUMBERS["etth1.original.diff.720"])
     assert max(float(NUMBERS[f"etth1.diff.{h}"]) for h in (96, 192, 336, 720)) == float(NUMBERS["etth1.diff.336"])
+
+
+def test_talk_fits_the_ten_minute_slot():
+    talk = json.loads((ROOT / "deck" / "src" / "script.json").read_text(encoding="utf-8"))
+    assert sum(s["seconds"] for s in talk["slides"] if not s.get("backup")) <= talk["limit"]
