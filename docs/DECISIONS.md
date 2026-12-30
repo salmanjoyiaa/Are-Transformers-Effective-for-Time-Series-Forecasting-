@@ -159,3 +159,12 @@ I report both recipes. The reproduction succeeds with the original recipe; the c
 - **The curves in the live scene** connect each forecast hour to the 14 past hours with the largest weight times value in the remainder layer. The trend layer is not shown.
 - **No "copy yesterday" bar in the live scene.** In this one example DLinear beats it clearly, but over the whole test period copying yesterday is slightly better for temperature 4 days ahead. The panel therefore compares this example with the whole test period. The computing time is measured on the computer that shows the slide.
 - **"Lead over FEDformer"** on the results slide is blue only where the 95% range of the difference excludes zero.
+
+## Slides, fifth version
+
+- **One press opens the whole slide.** Before, the captions and pictures came one after another. Now all text stands within about two seconds and only the pictures keep moving. The speaker can explain in any order and does not have to follow the slide. Only the live scene still plays a 20-second story.
+- **Only laptop results in the talk.** FEDformer was trained on a graphics card (Google Colab), so its Cholistan results are not in the slides or the script. They stay in the paper, because leaving them out there would hide results. `scripts/build_deck.py` removes them from the data of the slides, and a test checks this. The FEDformer errors on the slide "The paper's answer" are printed in the paper by Zeng et al.; I did not run them.
+- **The story changed with it.** The talk no longer says who wins against a Transformer in Cholistan. It says what the laptop runs show: DLinear has about 30% less MSE than copying yesterday, 14 days of input beat 4 days, and day-long outages hurt. The answer slide says that no desert result for a Transformer is shown. The Q&A has a short, honest section in case somebody asks about FEDformer in the paper.
+- **The weak point is on the slide.** For temperature alone, copying yesterday is just as good as DLinear. The gain comes mostly from wind and humidity.
+- **"Five minutes or less"** is the training time in the logs of the 24 Cholistan runs, all on the laptop's processor.
+- **The data slide became two slides:** where the data comes from, and one year with the split.

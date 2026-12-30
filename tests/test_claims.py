@@ -54,3 +54,23 @@ def test_sentences_on_the_new_slides():
     assert max(wind[fall - 1:fall + 2]) > 30  # "a strong wind comes"
     p = data["parameters"]
     assert round(p["FEDformer"] / p["DLinear"]) == 252
+
+
+def test_laptop_only_talk():
+    """Sentences of the talk that compare DLinear (14 days) with the 4-day version and the simple guesses."""
+    for h in HORIZONS:
+        assert .30 <= 1 - S.mse_mean["random", "DLinear", h, 0] / S.mse_mean["random", "Seasonal-naive", h, 0] < .33  # "about 30% less error"
+        assert all(clear(o, h) and D.ci_high[o, h] < 0 for o in ("DLinear-L96", "Seasonal-naive", "Repeat-last"))
+        for p, r in (("random", 0), ("random", .3), ("outage", .3)):
+            assert S.mse_mean[p, "DLinear-L96", h, r] > S.mse_mean[p, "DLinear", h, r]  # "more error everywhere"
+        a, b = (S.temp_mae_c_mean["random", m, h, 0] for m in ("DLinear", "Seasonal-naive"))
+        assert abs(a / b - 1) < .05  # "for temperature alone, copying yesterday is just as good"
+        assert S.rise_pct_mean["outage", "DLinear-L96", h, .3] > S.rise_pct_mean["outage", "DLinear", h, .3]
+    v = pd.read_csv(CHO / "all_scores.csv").query("rate == 0 and pattern == 'random'").groupby(["pred_len", "model"]).mean(numeric_only=True)
+    gain = {h: (v.loc[h, "Seasonal-naive"] - v.loc[h, "DLinear"]).filter(like="mse_").sort_values(ascending=False) for h in HORIZONS}
+    assert all(list(g.index[:2]) == ["mse_wind_speed_10m", "mse_relative_humidity_2m"] for g in gain.values())  # "mostly on wind and humidity"
+
+
+def test_each_laptop_training_took_five_minutes_or_less():
+    for f in (ROOT / "runs" / "cholistan").glob("DLinear_*/log.txt"):
+        assert sum(float(x.split()[-1]) for x in f.read_text(encoding="utf-8").splitlines() if "cost time" in x) <= 300

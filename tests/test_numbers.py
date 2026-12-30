@@ -12,6 +12,7 @@ import pytest
 from desert.data import ROOT
 
 sys.path.insert(0, str(ROOT / "scripts"))
+from build_deck import laptop_only  # noqa: E402
 from make_numbers import collect, fill  # noqa: E402
 
 NUMBERS = json.loads((ROOT / "results" / "numbers.json").read_text(encoding="utf-8"))
@@ -55,7 +56,7 @@ def test_built_files_hold_the_same_numbers():
     assert "{{" not in re.sub(r"<script>.*?</script>", "", deck, flags=re.S)
     data = json.loads(deck[deck.index("window.DATA=") + 12:deck.index(";</script>", deck.index("window.DATA="))])
     fresh = json.loads((ROOT / "results" / "deck_data.json").read_text(encoding="utf-8"))
-    assert {k: v for k, v in data.items() if k != "map"} == fresh
+    assert {k: v for k, v in data.items() if k != "map"} == laptop_only(fresh)
     macros = (ROOT / "paper" / "numbers.tex").read_text(encoding="utf-8")
     assert macros.count("@namedef") == len(NUMBERS)
 
@@ -81,3 +82,14 @@ def test_text_claims_about_ranges():
 def test_talk_fits_the_ten_minute_slot():
     talk = json.loads((ROOT / "deck" / "src" / "script.json").read_text(encoding="utf-8"))
     assert sum(s["seconds"] for s in talk["slides"] if not s.get("backup")) <= talk["limit"]
+
+
+def test_talk_shows_only_laptop_results():
+    data = laptop_only(json.loads((ROOT / "results" / "deck_data.json").read_text(encoding="utf-8")))
+    assert "fedformer" not in data
+    assert not [r for k in ("summary", "per_variable", "curves") for r in data[k] if r["model"] == "FEDformer"]
+    assert not [r for r in data["differences"] if "FEDformer" in r["other"]]
+    keys = " ".join(re.findall(r"\{\{[^}]+\}\}", "".join((ROOT / f"deck/src/{n}").read_text(encoding="utf-8") for n in ("scenes.js", "script.json", "slides.html"))))
+    assert set(re.findall(r"[\w.:]*FEDformer[\w.]*", keys)) <= {"params.FEDformer.m"}  # its size, not a result
+    logs = list((ROOT / "runs" / "cholistan").glob("DLinear_*/log.txt"))
+    assert all("Use CPU" in f.read_text(encoding="utf-8") for f in logs)

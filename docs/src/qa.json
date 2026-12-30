@@ -1,7 +1,7 @@
 {
  "summary": [
-  "<b>The question:</b> Zeng and others (AAAI 2023) say that a simple linear model, DLinear, beats Transformers in most forecasting tests. Is this true for Cholistan weather, and what happens when sensor readings are missing?",
-  "<b>What I did:</b> I repeated the paper's DLinear test on ETTh1. Then I compared DLinear, FEDformer and two simple baselines on {{rows}} hours of weather (2020 to 2023), and removed up to 30% of the input.",
+  "<b>The question:</b> Zeng and others (AAAI 2023) say that a simple linear model, DLinear, beats Transformers in most forecasting tests. Is a model this simple also useful for Cholistan weather, and what happens when sensor readings are missing?",
+  "<b>What I did:</b> I repeated the paper's DLinear test on ETTh1. Then I tested DLinear and two simple guesses on {{rows}} hours of Cholistan weather (2020 to 2023), with 14 and with 4 days of input, and removed up to 30% of the input. All of this ran on my laptop.",
   "<b>Reproduction:</b> with the authors' original recipe I am within {{abs:etth1.original.diff.720}}% of the paper. With their current script the error is up to {{abs:etth1.diff.336}}% higher."
  ],
  "table": [
@@ -13,25 +13,18 @@
    "720 h"
   ],
   [
-   "MSE: DLinear, 336 h input",
+   "MSE: DLinear, 14 days of input",
    "{{mse.DLinear.96}}",
    "{{mse.DLinear.192}}",
    "{{mse.DLinear.336}}",
    "{{mse.DLinear.720}}"
   ],
   [
-   "MSE: DLinear, 96 h input",
+   "MSE: DLinear, 4 days of input",
    "{{mse.DLinear-L96.96}}",
    "{{mse.DLinear-L96.192}}",
    "{{mse.DLinear-L96.336}}",
    "{{mse.DLinear-L96.720}}"
-  ],
-  [
-   "MSE: FEDformer, 96 h input",
-   "{{mse.FEDformer.96}}",
-   "{{mse.FEDformer.192}}",
-   "{{mse.FEDformer.336}}",
-   "{{mse.FEDformer.720}}"
   ],
   [
    "MSE: same as yesterday",
@@ -41,6 +34,13 @@
    "{{mse.Seasonal-naive.720}}"
   ],
   [
+   "MSE: last value",
+   "{{mse.Repeat-last.96}}",
+   "{{mse.Repeat-last.192}}",
+   "{{mse.Repeat-last.336}}",
+   "{{mse.Repeat-last.720}}"
+  ],
+  [
    "Temperature error °C: DLinear",
    "{{temp.DLinear.96}}",
    "{{temp.DLinear.192}}",
@@ -48,11 +48,11 @@
    "{{temp.DLinear.720}}"
   ],
   [
-   "Temperature error °C: FEDformer",
-   "{{temp.FEDformer.96}}",
-   "{{temp.FEDformer.192}}",
-   "{{temp.FEDformer.336}}",
-   "{{temp.FEDformer.720}}"
+   "Temperature error °C: same as yesterday",
+   "{{temp.Seasonal-naive.96}}",
+   "{{temp.Seasonal-naive.192}}",
+   "{{temp.Seasonal-naive.336}}",
+   "{{temp.Seasonal-naive.720}}"
   ],
   [
    "30% random gaps: DLinear",
@@ -62,13 +62,6 @@
    "{{rise.random.DLinear.720.30}}%"
   ],
   [
-   "30% random gaps: FEDformer",
-   "{{rise.random.FEDformer.96.30}}%",
-   "{{rise.random.FEDformer.192.30}}%",
-   "{{rise.random.FEDformer.336.30}}%",
-   "{{rise.random.FEDformer.720.30}}%"
-  ],
-  [
    "30% outages: DLinear",
    "{{rise.outage.DLinear.96.30}}%",
    "{{rise.outage.DLinear.192.30}}%",
@@ -76,29 +69,33 @@
    "{{rise.outage.DLinear.720.30}}%"
   ],
   [
-   "30% outages: FEDformer",
-   "{{rise.outage.FEDformer.96.30}}%",
-   "{{rise.outage.FEDformer.192.30}}%",
-   "{{rise.outage.FEDformer.336.30}}%",
-   "{{rise.outage.FEDformer.720.30}}%"
+   "30% outages: same as yesterday",
+   "{{rise.outage.Seasonal-naive.96.30}}%",
+   "{{rise.outage.Seasonal-naive.192.30}}%",
+   "{{rise.outage.Seasonal-naive.336.30}}%",
+   "{{rise.outage.Seasonal-naive.720.30}}%"
   ]
  ],
  "after_table": [
-  "<b>Four sentences to remember.</b> (1) DLinear has the lowest MSE everywhere, but the gap is clear only at 336 hours. (2) With the same 4 days of input there is no clear winner. (3) For temperature alone, FEDformer is best. (4) Scattered gaps barely matter; day-long outages do.",
-  "<b>Sizes:</b> DLinear has {{params.DLinear}} weights and FEDformer {{params.FEDformer}}. <b>Limits:</b> one place, reanalysis data, simulated failures, one Transformer, and only two FEDformer runs at 336 and 720 hours."
+  "<b>Four sentences to remember.</b> (1) DLinear has about 30% less MSE than copying yesterday, at every distance. (2) 14 days of input beat 4 days. (3) For temperature alone, copying yesterday is just as good. (4) Scattered gaps barely matter; day-long outages do.",
+  "<b>Sizes:</b> DLinear has {{params.DLinear}} weights. FEDformer, the Transformer in the paper's chart, has {{params.FEDformer}}. <b>Limits:</b> one place, reanalysis data, simulated failures. In the talk, all Transformer errors are the paper's own numbers."
  ],
  "likely": [
   [
    "What is your main result?",
-   "With 14 days of input, DLinear has the lowest MSE at all four distances. The gap to FEDformer is small and statistically clear only at 336 hours. With the same 4 days of input, there is no clear winner."
+   "On clean Cholistan data, DLinear with 14 days of input has {{abs:gap.DLinear.Seasonal-naive.96}}% to {{abs:gap.DLinear.Seasonal-naive.720}}% less MSE than copying yesterday. It also beats the same model with 4 days of input at all four distances. All these differences are statistically clear."
   ],
   [
    "Is DLinear better at everything?",
-   "No. For temperature alone, FEDformer is best at every distance: {{temp.FEDformer.96}} against {{temp.DLinear.96}} degrees at 96 hours. DLinear wins on the average over all five variables."
+   "No. For temperature alone, copying yesterday is just as good: {{temp.Seasonal-naive.96}} against {{temp.DLinear.96}} degrees at 96 hours. DLinear wins on the average over all five variables, mostly through wind and humidity."
+  ],
+  [
+   "Does your test show that Transformers are not effective?",
+   "No. In the talk, that comparison comes from the paper, on its own datasets. My Cholistan test shows that a very small model already works there, and what makes it fail."
   ],
   [
    "What happens when sensors fail?",
-   "With 30% of the readings lost at random, the error of the trained models rises by less than 1%. With the same share lost in day-long outages, it rises by {{abs:rise.outage.DLinear.96.30}}% for DLinear and {{abs:rise.outage.FEDformer.96.30}}% for FEDformer, 96 hours ahead."
+   "With 30% of the readings lost at random, DLinear's error rises by less than 1%. With the same share lost in day-long outages, it rises by {{abs:rise.outage.DLinear.96.30}}%, 96 hours ahead. With only 4 days of input it rises by {{abs:rise.outage.DLinear-L96.96.30}}%, and copying yesterday by {{abs:rise.outage.Seasonal-naive.96.30}}%."
   ],
   [
    "Why do random gaps do so little harm?",
@@ -129,14 +126,6 @@
    "Pressure is near 1000 and wind is near 10, so without scaling pressure would control the score. I subtract the mean and divide by the standard deviation. Both come from the training part only, so no information leaks from the test period."
   ],
   [
-   "Is it fair that DLinear sees 336 hours and FEDformer only 96?",
-   "It follows the paper, but it is not an equal test. That is why I also trained DLinear with 96 hours. I report both comparisons and say clearly which one I use."
-  ],
-  [
-   "Why not give FEDformer 336 hours too?",
-   "The paper reports that most Transformers do not improve, and often get worse, with longer input, so its standard setting is 96. I did not test FEDformer with 336 hours, so I cannot say what would happen on my data. It is a good next experiment."
-  ],
-  [
    "Why did you split the data by time and not at random?",
    "In real life we only know the past. With a random split, the hours next to a test hour would be in the training data, and the score would look too good. That mistake is called leakage."
   ],
@@ -162,11 +151,11 @@
   ],
   [
    "Why several seeds, and how many?",
-   "A seed sets the random start of training, so several runs show whether a result is luck. I used three. FEDformer has only two at 336 and 720 hours, because the free Colab session ended before the last runs finished."
+   "A seed sets the random start of training, so several runs show whether a result is luck. I used three for every DLinear case. The spread between them is very small."
   ],
   [
    "What did you reuse and what did you add?",
-   "I reused the authors' model and training code for DLinear and FEDformer. I added the Cholistan data, the shared scoring program, the missing-value tests, the 96-hour control, the same-as-yesterday baseline and the automatic tests."
+   "I reused the authors' model and training code. I added the Cholistan data, the shared scoring program, the missing-value tests, the 4-day version, the same-as-yesterday guess and the automatic tests."
   ],
   [
    "Your first reproduction was more than 5% off. Why?",
@@ -174,41 +163,29 @@
   ],
   [
    "What is FEDformer?",
-   "It is a Transformer for time series. It first turns the series into waves of different speeds (a Fourier transform) and applies attention to up to 64 of them, chosen at random. It also separates trend from season."
+   "It is a Transformer for time series and the one shown in my chart of the paper's results. It turns the series into waves of different speeds (a Fourier transform) and applies attention to up to 64 of them, chosen at random. It also separates trend from season."
   ],
   [
    "Why did you add the same-as-yesterday baseline?",
    "Weather repeats every day, so copying the last 24 hours is a strong and free forecast. On temperature alone at 96 hours it even beats DLinear slightly ({{temp.Seasonal-naive.96}} against {{temp.DLinear.96}} degrees). Over all five variables, DLinear is far better."
   ],
   [
-   "Why FEDformer and not a newer Transformer?",
-   "It was usually the strongest Transformer in the paper that I reproduced. Newer ones such as PatchTST and iTransformer report better results than DLinear. So my result is about FEDformer, not about all Transformers."
-  ],
-  [
    "What would you do next?",
-   "Use records from a real weather station, give FEDformer a longer input, and test better ways to fill long gaps. I would also finish the two missing FEDformer runs."
+   "Use records from a real weather station, test more places, and test better ways to fill long gaps."
   ]
  ],
  "hard": [
   [
-   "Your title question is \"does the simple model win\". Your own fair test says no. So what is left of the claim?",
-   "The fair test says it is a tie, not a loss. DLinear reaches that tie with about 65 thousand weights instead of 16 million. It can also read 14 days cheaply, and with them it has the lowest MSE. I claim that it keeps up, not that it is always better."
+   "\"Copying yesterday\" is a weak opponent. Is beating it impressive?",
+   "It is a stronger opponent than it sounds, because weather repeats every day. For temperature it is as good as DLinear. The gain comes from the variables that do not repeat so well, mostly wind. A comparison with a professional weather forecast would be the next step."
   ],
   [
-   "Is the tie only a lack of statistical power?",
-   "It could be. The test period is about ten months, and neighbouring test windows overlap, so there is less independent information than the window count suggests. No clear difference does not prove that the models are equal. More years of test data would help."
-  ],
-  [
-   "Two FEDformer cases have only two seeds. Can we trust them?",
-   "Trust them less. At 336 hours the two runs differ more than the DLinear runs do, and that is the only distance where the gap is clear. A third run could change this. I say this openly in the paper."
-  ],
-  [
-   "Did you treat FEDformer unfairly by not tuning it?",
-   "I tuned neither model. Both use the authors' own settings for their Weather dataset. Tuning could help FEDformer, and it could also help DLinear, so I cannot say what the best possible version of each would do."
+   "Is the longer input the only reason why 14 days beat 4?",
+   "The model, the data and the test are the same; only the input length changes. The 14-day model also has more weights, because each past hour needs one. Both come from reading more past."
   ],
   [
    "Reanalysis data come from a model. Are you only testing how well one model copies another?",
-   "Partly, yes. Reanalysis is smoother than a real sensor, which may make forecasting and gap filling look easier. Both models get the same data, so the comparison is fair, but the exact errors may be different at a real station."
+   "Partly, yes. Reanalysis is smoother than a real sensor, which may make forecasting and gap filling look easier. The exact errors may be different at a real station."
   ]
  ],
  "glossary": [
@@ -256,7 +233,7 @@
  "quiz": [
   [
    "How many past hours does DLinear see in the main test?",
-   "336 hours, which is 14 days. The control version sees 96."
+   "336 hours, which is 14 days. The short version sees 96, which is 4 days."
   ],
   [
    "What are the two parts of DLinear's input?",
@@ -287,12 +264,26 @@
    "The authors' current script uses a much larger learning rate, so training is unstable."
   ],
   [
-   "With the same 96 hours of input, who wins on Cholistan?",
-   "No clear winner. All four 95% ranges include zero."
-  ],
-  [
    "What hurts more: 30% random gaps or 30% in day-long outages?",
    "Outages, by far. Random gaps cost less than 1%."
+  ],
+  [
+   "How much less error than copying yesterday does DLinear have?",
+   "About 30%, at every distance."
+  ]
+ ],
+ "paper": [
+  [
+   "Did you also train a Transformer yourself?",
+   "Yes. My written paper also has FEDformer on Cholistan. It needs a graphics card, so I trained it on Google Colab, and I left it out of the talk, which shows only what I ran on my laptop."
+  ],
+  [
+   "And what was the result?",
+   "DLinear with 14 days had a slightly lower average error, but the difference was statistically clear only at 336 hours. With the same 4 days of input there was no clear winner, and for temperature alone FEDformer was the best. The tables are in the paper."
+  ],
+  [
+   "Why is it not complete?",
+   "The Colab session ended early, so FEDformer has two training runs instead of three at 336 and 720 hours. The paper says so."
   ]
  ]
 }

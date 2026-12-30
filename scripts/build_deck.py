@@ -31,11 +31,20 @@ def notes(item):
     return f'<aside class="notes"><p><b>{item["seconds"]} s</b></p>{"".join(parts)}<p><i>Next: {html.escape(item["transition"])}</i></p></aside>'
 
 
+def laptop_only(data):
+    """The talk shows only what I ran on my laptop. FEDformer was trained on a graphics card, so its results stay in the paper."""
+    data = {k: v for k, v in data.items() if k != "fedformer"}
+    for k in ("summary", "per_variable", "curves"):
+        data[k] = [r for r in data[k] if r["model"] != "FEDformer"]
+    data["differences"] = [r for r in data["differences"] if "FEDformer" not in r["other"]]
+    return data
+
+
 def main():
     numbers = json.loads((ROOT / "results" / "numbers.json").read_text(encoding="utf-8"))
-    data = json.loads((ROOT / "results" / "deck_data.json").read_text())
+    data = laptop_only(json.loads((ROOT / "results" / "deck_data.json").read_text()))
     data["map"] = json.loads((SRC / "map.json").read_text())
-    live = (ROOT / "results" / "live_model.json").read_text().strip()
+    live = json.dumps({k: v for k, v in json.loads((ROOT / "results" / "live_model.json").read_text()).items() if k != "fedformer"})
     land = {f.stem: "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode() for f in sorted((SRC / "land").glob("*.webp"))}
     script = {s["id"]: s for s in json.loads(fill((SRC / "script.json").read_text(encoding="utf-8"), numbers))["slides"]} if (SRC / "script.json").exists() else {}
     page = (SRC / "slides.html").read_text(encoding="utf-8")

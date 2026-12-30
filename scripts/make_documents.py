@@ -77,11 +77,11 @@ def script(numbers, st):
     total = sum(s["seconds"] for s in main)
     count = sum(spoken(s) for s in main)
     head = f"{total // 60} min {total % 60:02d} s, {count} spoken words, about {data['wpm']} words per minute."
-    how = ("Press <b>Next</b> (right arrow, space or clicker) once per slide. Each slide plays its whole animation alone. If you press Next too early, the animation finishes first, and the next press moves on. "
+    how = ("Press <b>Next</b> (right arrow, space or clicker) once per slide. The whole slide opens in about two seconds, and its pictures keep moving while you speak, so take your time. "
            "Words in [square brackets] are actions, not speech. Keys: R plays the slide again, S opens these notes on your screen, T shows a timer.")
     md = ["# Speaker script", "", head, "", re.sub("</?b>", "**", how), "", "Made by `scripts/make_documents.py`; edit `deck/src/script.json` instead.", ""]
     story = [Paragraph("Speaker script", st["h1"]), Paragraph(head + " " + how, st["p"]),
-             Paragraph("<b>How to memorise it:</b> first learn only the key idea of each slide (last page of this file). Then practise the words slide by slide. You do not need to say every word exactly.", st["p"])]
+             Paragraph("<b>How to memorise it:</b> (1) Learn the first words and the key idea of each slide, on the last page. (2) Read each slide aloud three times, then say it without looking. (3) Learn the \"Next\" sentence, because it carries you to the next slide. (4) Practise the whole talk twice with the timer (key T). You do not need to say every word exactly.", st["p"])]
     clock, sheet = 0, []
     order = re.findall(r'<section id="(\w+)"', (ROOT / "deck" / "src" / "slides.html").read_text(encoding="utf-8"))
     for s in main + extra:
@@ -97,7 +97,7 @@ def script(numbers, st):
             when = f"about {s['seconds']} seconds"
         else:
             clock = end
-            sheet.append((i, s["title"], key))
+            sheet.append((i, s["title"], re.split(r"(?<=[.:?])\s", re.sub(r"^\[[^\]]*\]\s*", "", say[0]))[0], key))
         md += [f"## {i}. {s['title']}", "", f"*{when}*", "", f"**Remember:** {key}", "", f"**Point at:** {s['point']}", ""]
         for k, b in enumerate(say):
             md += [b.replace("&amp;", "&"), ""]
@@ -116,10 +116,10 @@ def script(numbers, st):
         top = Table([[thumb(s["id"], last), side]], colWidths=[93 * mm, 81 * mm])
         top.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0)]))
         story.append(KeepTogether([Paragraph(f"{i}. {s['title']}", st["h2"]), Paragraph(when, st["small"]), Spacer(1, 4), top, Spacer(1, 4), *body, Spacer(1, 8)]))
-    md += ["## Memory sheet", "", "| Slide | Key idea |", "|---|---|"] + [f"| {i}. {t} | {k} |" for i, t, k in sheet]
-    rows = Table([[Paragraph(f"<b>{i}. {escape(t)}</b>", st["cell"]), Paragraph(k, st["cell"])] for i, t, k in sheet], colWidths=[62 * mm, 112 * mm])
-    rows.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, -1), .4, PALE), ("LEFTPADDING", (0, 0), (-1, -1), 0), ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
-    story += [PageBreak(), Paragraph("Memory sheet: one idea per slide", st["h1"]), rows]
+    md += ["## Memory sheet", "", "| Slide | First words | Key idea |", "|---|---|---|"] + [f"| {i}. {t} | {f} | {k} |" for i, t, f, k in sheet]
+    rows = Table([[Paragraph(f"<b>{i}. {escape(t)}</b>", st["cell"]), Paragraph(f, st["cell"]), Paragraph(k, st["cell"])] for i, t, f, k in sheet], colWidths=[46 * mm, 66 * mm, 62 * mm])
+    rows.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, -1), .4, PALE), ("LEFTPADDING", (0, 0), (-1, -1), 0), ("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]))
+    story += [PageBreak(), Paragraph("Memory sheet: slide, first words, key idea", st["h1"]), rows]
     (DOCS / "SCRIPT.md").write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
     build(DOCS / "SCRIPT.pdf", "Speaker script", story)
     return total, count
@@ -135,8 +135,8 @@ def qa(numbers, st):
                            ("TOPPADDING", (0, 0), (-1, -1), 2.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5)]))
     story += [Spacer(1, 4), t, Spacer(1, 4)] + [P(x) for x in d["after_table"]] + [PageBreak()]
     n = 0
-    for part in ("likely", "hard"):
-        story.append(P({"likely": "Likely questions", "hard": "Hard questions"}[part], "h2"))
+    for part in ("likely", "hard", "paper"):
+        story.append(P({"likely": "Likely questions", "hard": "Hard questions", "paper": "Only if somebody asks about FEDformer in the written paper"}[part], "h2"))
         for q, a in d[part]:
             n += 1
             story.append(KeepTogether([P(f"{n}. {q}", "q"), P(a)]))

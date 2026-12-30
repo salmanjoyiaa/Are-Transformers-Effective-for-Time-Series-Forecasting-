@@ -1,8 +1,8 @@
-"""Screenshot every slide and every click step with the network blocked, and check the text.
+"""Screenshot every finished slide (and four moments of the live scene) with the network blocked, and check the text.
 
 python scripts/shoot_deck.py [--size 1920x1080] [--animated] [--slides title why]
 --animated lets each slide play by itself and takes the last picture when it is done;
-the default jumps to the finished picture of every step.
+the default shows the finished slide at once.
 """
 import argparse
 import asyncio
@@ -41,7 +41,7 @@ async def shoot(browser, size, ids, animated, out):
             if animated:
                 await page.wait_for_function("document.body.dataset.done === Reveal.getCurrentSlide().id", timeout=60000)
             else:
-                n = await page.evaluate("TEXT[Reveal.getCurrentSlide().id]?.caps.length || 1")
+                n = await page.evaluate("Scenes[Reveal.getCurrentSlide().id].moments || 1")
             await page.wait_for_timeout(150)
             await page.screenshot(path=out / f"{i}_{step}.png")
             report[f"{i}_{step}"] = await page.evaluate(CHECK)
@@ -54,7 +54,7 @@ async def main():
     p = argparse.ArgumentParser()
     p.add_argument("--size", default="1920x1080")
     p.add_argument("--animated", action="store_true")
-    p.add_argument("--slides", nargs="+", default="title window twins popular attention problem claim dlinear weights contribution repro data training clean holes answer live thanks inside fed order b1 b2 b3 b4 b5".split())
+    p.add_argument("--slides", nargs="+", default="title window twins popular attention problem claim dlinear weights contribution repro data year training clean holes answer live thanks inside fed order b1 b2 b3 b4 b5".split())
     a = p.parse_args()
     out = ROOT / "deck" / "shots" / (a.size + ("_animated" if a.animated else ""))
     out.mkdir(parents=True, exist_ok=True)
