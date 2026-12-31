@@ -1,0 +1,11 @@
+{
+ "note": "FEDformer, 96 h forecast, seed 2021: mixed precision against full precision",
+ "mixed": {
+  "mse": 0.3005411576213149,
+  "temp_mae_c": 2.083011259613443
+ },
+ "full": {
+  "mse": 0.3003420677213851,
+  "temp_mae_c": 2.0815259149572842
+ }
+}

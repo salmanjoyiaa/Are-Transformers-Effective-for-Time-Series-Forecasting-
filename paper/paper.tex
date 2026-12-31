@@ -1,0 +1,85 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{amsmath,graphicx,booktabs,cite,url,microtype}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../results/figures/}}
+\input{numbers}% every \N{...} below is filled from results/numbers.json
+\newcommand{\degC}{\,\textdegree C}
+\begin{document}
+\title{Do Simple Linear Forecasters Still Win in the Desert?\\ Reproducing DLinear and Testing It on Cholistan Weather Data with Missing Values}
+\author{\IEEEauthorblockN{Muhammad Salman Iqbal}\IEEEauthorblockA{MS Robotics \& AI, National University of Sciences and Technology (NUST), Pakistan}}
+\maketitle
+
+\input{abstract}
+
+\section{Introduction}
+Long-term forecasting asks a model to predict many future steps of a time series from its recent past. Transformers \cite{vaswani2017} became a popular choice for this task \cite{zhou2021,wu2021,zhou2022}. Zeng \emph{et al.} \cite{zeng2023} questioned that choice. They showed that DLinear, a model with two linear layers, has lower error than several Transformers in most of their benchmark cases.
+
+This matters for places such as the Cholistan desert in Pakistan. A small model can run on cheap hardware near a weather station. But field sensors also fail, and the benchmark results assume complete inputs. This paper asks two questions. Does DLinear keep its advantage over FEDformer on hourly Cholistan weather? And how much does each model's error rise when input values are missing?
+
+The contributions are:
+\begin{itemize}
+\item a reproduction of DLinear on ETTh1 with three seeds, and an explanation of the gap between the authors' current script and the published numbers;
+\item a comparison of DLinear, FEDformer and two simple baselines on four years of Cholistan weather, with a control in which both models see the same input length;
+\item a test with 10\%, 20\% and 30\% of the input values missing, both as scattered gaps and as 24-hour outages.
+\end{itemize}
+
+\section{Related Work}
+\textbf{Transformers for forecasting.} Informer \cite{zhou2021} reduced the cost of attention for long inputs. Autoformer \cite{wu2021} added trend decomposition inside the network. FEDformer \cite{zhou2022} applies attention to a random subset of Fourier modes. Zeng \emph{et al.} \cite{zeng2023} argue that attention largely ignores the order of its inputs, which is a poor match for time series. Later Transformers such as PatchTST \cite{nie2023} and iTransformer \cite{liu2023} changed how the series is split into tokens and report better results than DLinear. They are outside the scope of this study, so its conclusions apply to FEDformer and not to all Transformers.
+
+\textbf{Missing values.} GRU-D \cite{che2018} and BRITS \cite{cao2018} build missing values into recurrent networks. Here the models are not changed. Gaps are filled by linear interpolation, a simple method that a small field system could use.
+
+\section{Method}
+\subsection{Models}
+\textbf{DLinear} splits each input series into a trend, which is a moving average over 25 steps, and a remainder. One linear layer maps each part from $L$ past steps to $T$ future steps, and the two forecasts are added:
+\begin{equation}
+\hat{\mathbf{y}} = \mathbf{W}_{t}\,\mathrm{MA}_{25}(\mathbf{x}) + \mathbf{W}_{r}\,\bigl(\mathbf{x}-\mathrm{MA}_{25}(\mathbf{x})\bigr) + \mathbf{b}.
+\end{equation}
+All variables share the same weights. For $L=336$ and $T=96$ the model has \N{params.DLinear} weights. \textbf{FEDformer-f} \cite{zhou2022} has two encoder layers, one decoder layer and up to 64 randomly chosen Fourier modes, and \N{params.FEDformer} trainable weights for the same horizon. \textbf{Repeat-last} repeats the last observed value. \textbf{Seasonal-naive} repeats the last 24 hours.
+
+As in \cite{zeng2023}, DLinear uses $L=336$ hours and FEDformer uses $L=96$ hours. This gives DLinear a longer history. \textbf{DLinear-L96} is therefore a control that sees the same 96 hours as FEDformer.
+
+\subsection{Data}
+\textbf{ETTh1} \cite{zhou2021} has seven hourly variables from an electricity transformer and is split into 12, 4 and 4 months. \textbf{Cholistan} is new here: \N{rows} hourly rows from 2020 to 2023 near Derawar Fort (28.77\textdegree\,N, 71.33\textdegree\,E), from the Open-Meteo historical API \cite{openmeteo}. The variables are air temperature, relative humidity, wind speed, surface pressure and solar radiation. Temperature runs from \N{tmin} to \N{tmax}\degC{} (Fig.~\ref{fig:data}). No hours are missing or duplicated. The source is reanalysis, which combines a weather model with observations \cite{hersbach2020,munoz2021}. It is not a record from a sensor on site.
+
+The series is split in time order into 70\% training, 10\% validation and 20\% test. Each variable is standardised with the mean and standard deviation of the training part only.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{cholistan_overview.pdf}
+\caption{Cholistan temperature. Top: daily mean (line) and daily range (band), with the data split. Bottom: average day in each season.}
+\label{fig:data}
+\end{figure}
+
+\subsection{Training and scoring}
+The models are trained with the authors' code \cite{zeng2023} and Adam, for at most 10 epochs, with early stopping on validation loss. ETTh1 uses the authors' ETTh1 settings. Cholistan uses their Weather settings, without further tuning: learning rate $10^{-4}$, with batch size 16 for DLinear and 32 for FEDformer. FEDformer was trained in mixed precision on a Tesla T4 GPU. A check on one case (seed 2021, $T=96$) gave an MSE of \N{amp.mse} in mixed precision and \N{fp32.mse} in full precision. Each case is trained with seeds 2021, 2022 and 2023, with one exception: the GPU session ended before the seed-2023 FEDformer runs at $T=336$ and $T=720$ had finished, so these two cases have \N{seeds.FEDformer.336} seeds.
+
+One scoring program tests all models on the same target hours, \N{windows.96} test windows at $T=96$. On clean inputs it must agree with the authors' own test loop. Mean squared error (MSE) and mean absolute error (MAE) are computed on standardised values over all variables; scale-dependent measures should not be compared across datasets \cite{hyndman2006}. Temperature MAE is also given in \textdegree C. Test windows overlap, so their errors are not independent. The 95\% intervals for differences between models therefore come from a circular block bootstrap \cite{kunsch1989} with blocks of 168 windows and 2{,}000 resamples. A difference is called clear when its interval excludes zero. The intervals describe variation over test weeks, not over training seeds.
+
+\subsection{Simulated sensor failure}
+Only test inputs are damaged; targets stay clean. In the main test, each reading (one hour of one variable) is lost independently with probability 10\%, 20\% or 30\%. An additional test uses outages of 24 hours or more with the same expected share of lost readings. Masks are drawn once for the whole series, with three mask seeds, so every model gets exactly the same lost readings. Gaps are filled inside the input window by linear interpolation, with the nearest known value at the edges.
+
+\section{Reproduction on ETTh1}
+Table~\ref{tab:etth1} compares my results with Table~2 of \cite{zeng2023}. With the authors' current script the mean MSE is within 0.5\% of the paper at $T=96$, but \Nabs{etth1.diff.192}\% to \Nabs{etth1.diff.336}\% away at longer horizons. Recomputing all scores with separate code gave the same values, so scoring is not the cause.
+
+\begin{table}[t]
+\caption{DLinear on ETTh1: test MSE with the current script and with the original recipe, mean $\pm$ standard deviation over 3 seeds}
+\label{tab:etth1}\centering\setlength{\tabcolsep}{3pt}
+\input{table_etth1}
+\end{table}
+
+The repository history explains the gap. Before 15 August 2022 the script used a learning rate of $10^{-4}$, batch size 8 and initial weights of $1/L$. The current script uses a learning rate 50 times larger. The validation loss then jumps between epochs, and early stopping can keep a poor early epoch. With the original recipe, all four horizons are within \Nabs{etth1.original.diff.720}\% of the paper. The published result is therefore reproducible, but it depends on the training recipe. I cannot confirm which recipe produced the published table.
+
+\input{results_text}
+
+\section{Limitations}
+The study covers one location, four years and a single test period of about ten months. The data are reanalysis, which is smoother than real sensor data, and the failures are simulated. Real sensors can also drift or report wrong values. Only one Transformer is tested, with the authors' default settings, and neither model was tuned for Cholistan. Two or three training seeds give only a rough estimate of the spread. FEDformer was not tested with longer inputs, so the study cannot say whether it would also gain from them. The models were trained on complete data; training them on damaged data might make them more robust. Only one filling method is used.
+
+\input{conclusion}
+
+\section*{Code and Data}
+Code, data, result files and tests are in the project repository.\footnote{\url{https://github.com/salmanjoyiaa/Are-Transformers-Effective-for-Time-Series-Forecasting-}} Model code is reused from LTSF-Linear (Apache 2.0) and FEDformer (MIT). My additions are the data collection, shared scoring, missing-value tests, baselines and analysis. An AI coding assistant (Claude) was used for code, analysis and drafting.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}

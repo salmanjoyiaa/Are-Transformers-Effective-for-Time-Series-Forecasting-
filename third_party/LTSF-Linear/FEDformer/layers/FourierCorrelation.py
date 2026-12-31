@@ -36,6 +36,8 @@ class FourierBlock(nn.Module):
         # get modes on frequency domain
         self.index = get_frequency_modes(seq_len, modes=modes, mode_select_method=mode_select_method)
         print('modes={}, index={}'.format(modes, self.index))
+        # The random modes must be saved with the weights, or a reloaded model uses other modes.
+        self.register_buffer('saved_index', torch.tensor(self.index))
 
         self.scale = (1 / (in_channels * out_channels))
         self.weights1 = nn.Parameter(
@@ -79,6 +81,8 @@ class FourierCrossAttention(nn.Module):
         self.index_q = get_frequency_modes(seq_len_q, modes=modes, mode_select_method=mode_select_method)
         self.index_kv = get_frequency_modes(seq_len_kv, modes=modes, mode_select_method=mode_select_method)
 
+        self.register_buffer('saved_index_q', torch.tensor(self.index_q))
+        self.register_buffer('saved_index_kv', torch.tensor(self.index_kv))
         print('modes_q={}, index_q={}'.format(len(self.index_q), self.index_q))
         print('modes_kv={}, index_kv={}'.format(len(self.index_kv), self.index_kv))
 

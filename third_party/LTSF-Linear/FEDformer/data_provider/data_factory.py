@@ -17,7 +17,7 @@ def data_provider(args, flag):
 
     if flag == 'test':
         shuffle_flag = False
-        drop_last = True
+        drop_last = False  # upstream: True, which skips the last test windows
         batch_size = args.batch_size
         freq = args.freq
     elif flag == 'pred':

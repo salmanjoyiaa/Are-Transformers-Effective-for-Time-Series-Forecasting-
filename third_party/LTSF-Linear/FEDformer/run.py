@@ -5,11 +5,6 @@ from exp.exp_main import Exp_Main
 import random
 import numpy as np
 
-fix_seed = 2021
-random.seed(fix_seed)
-torch.manual_seed(fix_seed)
-np.random.seed(fix_seed)
-
 parser = argparse.ArgumentParser(description='Autoformer & Transformer family for Time Series Forecasting')
 
 # basic config
@@ -17,6 +12,8 @@ parser.add_argument('--is_training', type=int, default=1, help='status')
 parser.add_argument('--task_id', type=str, default='test', help='task id')
 parser.add_argument('--model', type=str, default='Reformer',
                     help='model name, options: [FEDformer, Autoformer, Informer, Transformer]')
+
+parser.add_argument('--seed', type=int, default=2021, help='random seed (upstream fixed this to 2021)')
 
 # supplementary config for FEDformer model
 parser.add_argument('--version', type=str, default='Fourier',
@@ -90,6 +87,10 @@ parser.add_argument('--use_multi_gpu', action='store_true', help='use multiple g
 parser.add_argument('--devices', type=str, default='0,1', help='device ids of multi gpus')
 
 args = parser.parse_args()
+
+random.seed(args.seed)
+torch.manual_seed(args.seed)
+np.random.seed(args.seed)
 
 args.use_gpu = True if torch.cuda.is_available() and args.use_gpu else False
 

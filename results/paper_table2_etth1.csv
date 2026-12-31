@@ -1,0 +1,9 @@
+model,pred_len,mse,mae
+DLinear,96,0.375,0.399
+DLinear,192,0.405,0.416
+DLinear,336,0.439,0.443
+DLinear,720,0.472,0.490
+FEDformer,96,0.376,0.419
+FEDformer,192,0.420,0.448
+FEDformer,336,0.459,0.465
+FEDformer,720,0.506,0.507

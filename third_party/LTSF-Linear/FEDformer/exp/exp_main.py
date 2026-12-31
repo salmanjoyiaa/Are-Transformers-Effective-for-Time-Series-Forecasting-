@@ -9,6 +9,7 @@ import torch
 import torch.nn as nn
 from torch import optim
 
+import json
 import os
 import time
 
@@ -270,8 +271,8 @@ class Exp_Main(Exp_Basic):
                     pd = np.concatenate((input[0, :, -1], pred[0, :, -1]), axis=0)
                     visual(gt, pd, os.path.join(folder_path, str(i) + '.pdf'))
 
-        preds = np.array(preds)
-        trues = np.array(trues)
+        preds = np.concatenate(preds, axis=0)  # upstream: np.array, which needs equal batches
+        trues = np.concatenate(trues, axis=0)
         print('test shape:', preds.shape, trues.shape)
         preds = preds.reshape(-1, preds.shape[-2], preds.shape[-1])
         trues = trues.reshape(-1, trues.shape[-2], trues.shape[-1])
@@ -292,8 +293,10 @@ class Exp_Main(Exp_Basic):
         f.close()
 
         np.save(folder_path + 'metrics.npy', np.array([mae, mse, rmse, mape, mspe]))
-        np.save(folder_path + 'pred.npy', preds)
-        np.save(folder_path + 'true.npy', trues)
+        # np.save(folder_path + 'pred.npy', preds)  # off: large
+        # np.save(folder_path + 'true.npy', trues)
+        with open('metrics.json', 'w') as fj:
+            json.dump({'mse': float(mse), 'mae': float(mae), 'test_windows': int(preds.shape[0])}, fj, indent=2)
 
         return
 

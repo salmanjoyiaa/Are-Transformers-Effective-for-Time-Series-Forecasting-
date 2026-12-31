@@ -1,0 +1,63 @@
+{
+  "source": "https://archive-api.open-meteo.com/v1/archive",
+  "request": {
+    "latitude": 28.77,
+    "longitude": 71.33,
+    "start_date": "2020-01-01",
+    "end_date": "2023-12-31",
+    "hourly": "relative_humidity_2m,wind_speed_10m,surface_pressure,shortwave_radiation,temperature_2m",
+    "timezone": "GMT"
+  },
+  "grid_latitude": 28.787346,
+  "grid_longitude": 71.28,
+  "elevation_m": 105.0,
+  "timezone": "GMT",
+  "units": {
+    "time": "iso8601",
+    "temperature_2m": "°C",
+    "relative_humidity_2m": "%",
+    "wind_speed_10m": "km/h",
+    "surface_pressure": "hPa",
+    "shortwave_radiation": "W/m²"
+  },
+  "rows": 35064,
+  "first": "2020-01-01 00:00:00",
+  "last": "2023-12-31 23:00:00",
+  "duplicate_times": 0,
+  "missing_times": 0,
+  "nan_values": {
+    "relative_humidity_2m": 0,
+    "wind_speed_10m": 0,
+    "surface_pressure": 0,
+    "shortwave_radiation": 0,
+    "temperature_2m": 0
+  },
+  "out_of_range": {
+    "relative_humidity_2m": 0,
+    "wind_speed_10m": 0,
+    "surface_pressure": 0,
+    "shortwave_radiation": 0,
+    "temperature_2m": 0
+  },
+  "min": {
+    "relative_humidity_2m": 2.0,
+    "wind_speed_10m": 0.0,
+    "surface_pressure": 977.3,
+    "shortwave_radiation": 0.0,
+    "temperature_2m": 2.6
+  },
+  "max": {
+    "relative_humidity_2m": 100.0,
+    "wind_speed_10m": 46.7,
+    "surface_pressure": 1013.8,
+    "shortwave_radiation": 953.0,
+    "temperature_2m": 47.3
+  },
+  "mean": {
+    "relative_humidity_2m": 49.5944,
+    "wind_speed_10m": 12.9511,
+    "surface_pressure": 995.6662,
+    "shortwave_radiation": 214.4083,
+    "temperature_2m": 26.749
+  }
+}
