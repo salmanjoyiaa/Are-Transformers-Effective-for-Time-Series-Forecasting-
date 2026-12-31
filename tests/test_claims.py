@@ -71,6 +71,12 @@ def test_laptop_only_talk():
     assert all(list(g.index[:2]) == ["mse_wind_speed_10m", "mse_relative_humidity_2m"] for g in gain.values())  # "mostly on wind and humidity"
 
 
+def test_the_papers_own_numbers():
+    p = pd.read_csv(ROOT / "results" / "paper_table2_etth1.csv").pivot(index="pred_len", columns="model", values="mse")
+    assert (p.DLinear < p.FEDformer).all()  # "the tiny model wins in all four rows"
+    assert round(100 * (1 - p.DLinear[720] / p.FEDformer[720])) == 7  # "about 7 percent lower"
+
+
 def test_each_laptop_training_took_five_minutes_or_less():
     for f in (ROOT / "runs" / "cholistan").glob("DLinear_*/log.txt"):
         assert sum(float(x.split()[-1]) for x in f.read_text(encoding="utf-8").splitlines() if "cost time" in x) <= 300

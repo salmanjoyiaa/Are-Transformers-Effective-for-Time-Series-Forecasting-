@@ -12,7 +12,7 @@ import pytest
 from desert.data import ROOT
 
 sys.path.insert(0, str(ROOT / "scripts"))
-from build_deck import laptop_only  # noqa: E402
+from build_deck import ORDER, laptop_only  # noqa: E402
 from make_numbers import collect, fill  # noqa: E402
 
 NUMBERS = json.loads((ROOT / "results" / "numbers.json").read_text(encoding="utf-8"))
@@ -79,9 +79,11 @@ def test_text_claims_about_ranges():
     assert max(float(NUMBERS[f"etth1.diff.{h}"]) for h in (96, 192, 336, 720)) == float(NUMBERS["etth1.diff.336"])
 
 
-def test_talk_fits_the_ten_minute_slot():
+def test_talk_fits_the_seven_minute_slot():
     talk = json.loads((ROOT / "deck" / "src" / "script.json").read_text(encoding="utf-8"))
-    assert sum(s["seconds"] for s in talk["slides"] if not s.get("backup")) <= talk["limit"]
+    assert talk["limit"] == 420 and sum(s["seconds"] for s in talk["slides"] if not s.get("backup")) <= talk["limit"] - 20
+    main = [s["id"] for s in talk["slides"] if not s.get("backup")]
+    assert main == ORDER[:len(main)]  # the script follows the slides
 
 
 def test_talk_shows_only_laptop_results():

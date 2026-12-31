@@ -5,16 +5,18 @@ after that, Next during the opening finishes it without leaving the slide, the n
 Previous shows a finished slide, and the live scene lasts 15 to 20 s. Saves film strips of the animations in deck/shots/motion.
 """
 import asyncio
+import re
 import sys
 import time
 from pathlib import Path
 
+from build_deck import ORDER
 from playwright.async_api import async_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "deck" / "shots" / "motion"
 URL = (ROOT / "deck" / "presentation.html").as_uri()
-SLIDES = "title window twins popular attention problem claim dlinear weights contribution repro data year training clean holes answer live thanks inside fed order".split()
+SLIDES = [s for s in ORDER if not re.fullmatch(r"b\d", s)]  # the tables do not move
 STEP = 250  # ms between two pictures
 READY = """() => { const s = Reveal.getCurrentSlide(); return [...s.querySelectorAll('h1,h2,.cap,.authors,.me,.keep,text,td,th')].every(e => { if (!e.textContent.trim()) return true;
  for (let n = e; n && n !== s; n = n.parentElement) if (+getComputedStyle(n).opacity < .85 && !n.closest('[data-free]')) return false; return true; }); }"""

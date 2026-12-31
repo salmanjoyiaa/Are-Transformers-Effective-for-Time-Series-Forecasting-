@@ -69,7 +69,7 @@ const Ground = {
     for (let i = 0; i < 26; i++) { const d = i / 25, y0 = 590 + 520 * d ** 1.35, a = 20 + 62 * d; g.strokeStyle = `rgba(100,131,207,${(.05 + .15 * d) * s.o})`; g.lineWidth = 1 + 1.2 * d; g.beginPath(); for (let x = 0; x <= 1920; x += 24) g.lineTo(x, y0 - a * this.n((x / 1920 * (3.4 - 1.7 * d)) + s.x * (.5 + .5 * d) + t * .012, i * .085)); g.stroke(); } },
   at(id, i, dur) { const own = ['title', 'live', 'thanks'].includes(id); gsap.to(this.s, { x:i * .55, o:own ? 0 : 1, duration:dur * 1.8, ease:'power2.inOut', overwrite:true, onComplete:() => this.draw(clock) }); } };
 /* where we are in the story */
-const STORY = [['The idea', ['window', 'twins', 'popular', 'attention']], ['The paper', ['problem', 'claim', 'dlinear', 'weights']], ['My test', ['contribution', 'repro', 'data', 'year', 'training']], ['The results', ['clean', 'holes', 'answer']], ['Live', ['live']]];
+const STORY = [['The paper', ['paper', 'window', 'twins']], ['How it works', ['dlinear', 'claim']], ['My contribution', ['contribution', 'repro', 'data']], ['The results', ['clean', 'holes', 'live']], ['The answer', ['answer']]];
 const Rail = {
   init(host) { this.e = document.createElement('div'); this.e.id = 'rail'; this.e.innerHTML = STORY.map(([n]) => `<div><i><b></b></i><span>${n}</span></div>`).join(''); host.append(this.e); },
   at(id) { const c = STORY.findIndex(s => s[1].includes(id)); this.e.style.opacity = c < 0 ? 0 : 1; if (c < 0) return; [...this.e.children].forEach((d, i) => { d.className = i === c ? 'on' : ''; d.querySelector('b').style.width = i < c ? '100%' : i > c ? '0' : 100 * (STORY[c][1].indexOf(id) + 1) / STORY[c][1].length + '%'; }); } };

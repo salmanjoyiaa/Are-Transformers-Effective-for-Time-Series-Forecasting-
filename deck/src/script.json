@@ -1,35 +1,53 @@
 {
  "wpm": 125,
+ "limit": 420,
  "slides": [
   {
    "id": "title",
    "title": "The paper and my name",
-   "seconds": 25,
-   "key": "A question: are Transformers effective for forecasting?",
+   "seconds": 15,
+   "key": "A short story: a giant model, a tiny model and a desert.",
    "point": "the underlined word \"Effective\"",
    "say": [
-    "Assalam-o-alaikum. My name is Muhammad Salman Iqbal, from Robotics and AI at NUST.",
-    "The paper I studied asks a question: Are Transformers Effective for Time Series Forecasting? It was published in 2023 at AAAI, a top AI conference. I repeated it, and then I tested its simple model on weather from the Cholistan desert."
+    "Assalam-o-alaikum. I am Muhammad Salman Iqbal, from Robotics and AI at NUST.",
+    "I will tell you a short story about a giant model, a tiny model, and a desert."
    ],
-   "transition": "First, what is forecasting?"
+   "transition": "The story begins with this paper."
+  },
+  {
+   "id": "paper",
+   "title": "The paper in one picture",
+   "seconds": 25,
+   "key": "One past, two models, one exam.",
+   "point": "the past on the left, the two boxes, then the exam on the right",
+   "say": [
+    "In 2023, big Transformer models were very popular for forecasting. Four researchers asked a simple question: do we really need them?",
+    "They gave a tiny model, DLinear, the same exam. The giant, FEDformer, has about {{params.FEDformer.m}} million weights. The tiny one has about sixty-five thousand."
+   ],
+   "transition": "But what is this exam?",
+   "words": [
+    [
+     "Weight",
+     "a number inside the model that is learned from data"
+    ],
+    [
+     "FEDformer",
+     "a Transformer from 2022, the best one before this paper"
+    ]
+   ]
   },
   {
    "id": "window",
-   "title": "What is time series forecasting?",
-   "seconds": 40,
-   "key": "Use the past to predict the future, then measure the error.",
-   "point": "the shaded box, then the dashed box, then the gap",
+   "title": "What is forecasting?",
+   "seconds": 25,
+   "key": "Use the past to predict the future. Lower error is better.",
+   "point": "the dark box, the dashed box, then the gap",
    "say": [
-    "A time series is a list of values in time order, like your monthly electricity bill. Here it is temperature, one value every hour.",
-    "A forecaster is a computer model that predicts the next values. It studies the known past, the shaded box, and draws the future in blue. White is what really happened.",
-    "The gap is the error. We repeat this thousands of times. The average score is called mean squared error, or MSE. Lower is better."
+    "It is forecasting. The model reads the past, the dark box, and draws the next four days in blue. White is what really happened.",
+    "The gap is the error. We square every error and take the average. This is the mean squared error, MSE. Lower is better."
    ],
-   "transition": "Now the word Transformer. It has two meanings.",
+   "transition": "Now meet the giant.",
    "words": [
-    [
-     "Time series",
-     "values in time order"
-    ],
     [
      "Forecaster",
      "a computer model that predicts the next values"
@@ -43,19 +61,16 @@
   {
    "id": "twins",
    "title": "Two machines called transformer",
-   "seconds": 30,
+   "seconds": 35,
    "key": "One changes voltage. The other changes information.",
-   "point": "the left machine, then the right machine, then the table",
+   "point": "the left machine, then the right machine",
    "say": [
-    "In Pakistan, a transformer is this one, on the street pole. Two coils and a magnetic field turn 11,000 volts into 400.",
-    "The AI Transformer has the same name but a different job. Every input looks at every other input, and new meaning comes out. One changes voltage. The other changes information, and it learns from examples."
+    "In Pakistan, a transformer is this one, on the street pole. It changes voltage.",
+    "The AI Transformer has the same name, but it changes information. Every input looks at every other input and asks: are you important for me? This is called attention.",
+    "But the authors had a doubt. Attention alone does not know what came first. And in time, order is everything."
    ],
-   "transition": "Why is the second one so famous?",
+   "transition": "So how does the tiny model work?",
    "words": [
-    [
-     "Coil",
-     "wire wound many times around iron"
-    ],
     [
      "Attention",
      "each input decides which other inputs matter"
@@ -63,85 +78,17 @@
    ]
   },
   {
-   "id": "popular",
-   "title": "Why Transformers became popular",
-   "seconds": 25,
-   "key": "They won at language, then moved to images and time.",
-   "point": "each year, from left to right",
-   "say": [
-    "It was born in 2017 for translating languages. Today it is the T in ChatGPT. It reads everything at once, links things that are far apart, and grows with data.",
-    "So researchers also tried it on time series. Then, in 2023, this paper asked: are they effective?"
-   ],
-   "transition": "Its key idea is attention."
-  },
-  {
-   "id": "attention",
-   "title": "How attention works",
-   "seconds": 30,
-   "key": "Query asks, key answers, the score decides, the value is passed on.",
-   "point": "the hour with the word \"asks\", then the bright row in the map",
-   "say": [
-    "Here are four days of temperature. One hour asks a question, the query. Every other hour offers an answer, the key. If they match well, the score is high and the line is thick. The value is the information that is passed on.",
-    "Every hour takes its turn. The map on the right shows all the links. It is powerful, but heavy."
-   ],
-   "transition": "This gives us two problems.",
-   "words": [
-    [
-     "Query",
-     "what this hour is looking for"
-    ],
-    [
-     "Key",
-     "what another hour offers"
-    ],
-    [
-     "Value",
-     "the information that is passed on"
-    ]
-   ]
-  },
-  {
-   "id": "problem",
-   "title": "Problem statement",
-   "seconds": 30,
-   "key": "The model is huge, and sensors fail.",
-   "point": "the big square, the small square, then the weather station",
-   "say": [
-    "Problem one is size. A weight is a number that the model learns. FEDformer has {{params.FEDformer.m}} million. The simple model, DLinear, has about sixty-five thousand. About {{params.ratio}} of them fit inside one FEDformer. Is the big one worth it?",
-    "Problem two: in a desert, sensors fail, and the data has holes. The paper did not test this. I did."
-   ],
-   "transition": "What did the paper find?",
-   "words": [
-    [
-     "Weight",
-     "a number inside the model that is learned from data"
-    ]
-   ]
-  },
-  {
-   "id": "claim",
-   "title": "What the paper says",
-   "seconds": 30,
-   "key": "In the paper, the simple model wins in most cases.",
-   "point": "the blue dots moving to the left",
-   "say": [
-    "These errors are printed in the paper. White is FEDformer. Blue is DLinear. Left is better. The simple model wins here, and in most of their tests on nine datasets.",
-    "The authors say that attention can lose the order of time. And a nice detail: this data comes from a real electricity transformer."
-   ],
-   "transition": "How can such a small model win?"
-  },
-  {
    "id": "dlinear",
    "title": "How DLinear works",
-   "seconds": 35,
+   "seconds": 30,
    "key": "Split, forecast each part, add back.",
    "point": "the top line, the bottom line, then the plus sign",
    "say": [
-    "DLinear has three steps. Split: the trend is the slow change, a 25-hour average. The remainder is mostly the daily up and down.",
-    "Forecast: each part goes through one linear layer. That is a weighted sum, like a recipe: a little from yesterday, a little from last week.",
-    "Add: put the two parts together. Blue is the forecast, and white is the real weather. That is the whole model."
+    "It has three steps. One: split. The slow change is the trend. The rest is mostly the daily up and down.",
+    "Two: forecast. Each part goes through one simple layer. It is like a recipe: a little from yesterday, a little from last week.",
+    "Three: add the two parts together. That is the whole model."
    ],
-   "transition": "And we can look inside it.",
+   "transition": "So, who won the exam?",
    "words": [
     [
      "Trend",
@@ -158,22 +105,16 @@
    ]
   },
   {
-   "id": "weights",
-   "title": "What the model learned",
+   "id": "claim",
+   "title": "What the paper found",
    "seconds": 30,
-   "key": "It found the 24-hour day by itself.",
-   "point": "the bright diagonal lines, then the blue bars",
+   "key": "In the paper, the tiny model usually wins.",
+   "point": "the blue dots on the left, then the last row",
    "say": [
-    "These are the real weights of my trained model. Bright means that this past hour matters. The diagonal lines are the same time of day, one day back, two days back.",
-    "The bars show the average, with peaks at 24, 48, 72 and 96 hours. Nobody told the model that a day has 24 hours. It learned this from the data."
+    "These errors are printed in the paper. White is the giant, blue is the tiny one, and left is better.",
+    "The tiny model wins in all four rows. For 30 days ahead, its error is about 7 percent lower. And it won most of their tests, on nine datasets."
    ],
-   "transition": "So what is my own part?",
-   "words": [
-    [
-     "Weight",
-     "a number the model learns; a bigger one means more influence"
-    ]
-   ]
+   "transition": "But the paper never went to a desert. Here my part begins."
   },
   {
    "id": "contribution",
@@ -182,9 +123,9 @@
    "key": "Repeat it, move it, break it, look back.",
    "point": "each pillar, from left to right",
    "say": [
-    "The paper stops on the left. I built a bridge to Cholistan with four pillars.",
-    "Repeat it: check the paper's result. Move it: use four years of desert weather. Break it: remove up to 30 percent of the input. Look back: is 4 days of past enough, or is 14 better?",
-    "All my results in this talk come from my own laptop."
+    "I built a bridge from the paper to Cholistan, with four pillars.",
+    "Repeat it: is the paper's result true? Move it: does the tiny model work on desert weather? Break it: what happens when sensors fail? And look back: how many days of the past does it need?",
+    "All my results today come from my own laptop."
    ],
    "transition": "The first pillar: repeat it."
   },
@@ -193,12 +134,12 @@
    "title": "Repeating the paper",
    "seconds": 30,
    "key": "The result is real, but the training recipe matters.",
-   "point": "the white circles, then the light blue dots, then the two rolling balls",
+   "point": "the white circles, the light blue dots, then the two rolling balls",
    "say": [
-    "White circles are the paper. With the authors' script of today, my error was up to {{abs:etth1.diff.336}} percent higher.",
-    "I found the reason in their code history: the learning steps are now 50 times larger. Large steps jump over the valley. Small steps settle in it. With the original recipe, I am within {{abs:etth1.original.diff.720}} percent. So the paper's result is real."
+    "White circles are the paper. With the authors' script of today, in three runs, my error was up to {{abs:etth1.diff.336}} percent higher. Why?",
+    "Their learning steps are now 50 times larger, so the model jumps over the best point. With the original small steps, I am within {{abs:etth1.original.diff.720}} percent. So the paper's result is real."
    ],
-   "transition": "The second pillar: new data.",
+   "transition": "The second pillar: move it to the desert.",
    "words": [
     [
      "Learning rate",
@@ -208,78 +149,38 @@
   },
   {
    "id": "data",
-   "title": "How the data was collected",
+   "title": "My desert data",
    "seconds": 25,
-   "key": "Four years of hourly desert weather, five measurements.",
-   "point": "Cholistan on the map, then the five lines",
+   "key": "Learn on the past, test on weather the model has never seen.",
+   "point": "Cholistan on the map, the five lines, then the three blocks",
    "say": [
-    "I took hourly weather near Derawar Fort from Open-Meteo: temperature, humidity, wind, pressure and sunlight. That is about 175 thousand readings.",
-    "It is reanalysis, which means a weather model corrected with real observations. It is not one single sensor."
+    "I took four years of hourly weather near Derawar Fort, with five measurements. It is reanalysis data: a weather model corrected with real observations.",
+    "Then I cut it in time order. The model learns from the first 70 percent, tunes on 10, and takes its exam on the last 20."
    ],
-   "transition": "Let me show you one full year.",
+   "transition": "And here is the exam result.",
    "words": [
     [
      "Reanalysis",
      "a weather model corrected with real observations"
-    ]
-   ]
-  },
-  {
-   "id": "year",
-   "title": "One year, and a fair exam",
-   "seconds": 25,
-   "key": "Learn on the past, test on weather the model has never seen.",
-   "point": "the bright summer, then the three blocks below",
-   "say": [
-    "Every column is one day of 2023. Bright means hot. Over the four years, the temperature goes from {{tmin0}} to {{tmax0}} degrees.",
-    "I split it in time order: 70 percent to learn, 10 to tune, and 20 for the exam. The model never sees the exam before."
-   ],
-   "transition": "Now we train.",
-   "words": [
-    [
-     "Validation data",
-     "the 10% used to choose the best version"
     ],
     [
-     "Test data",
-     "the last 20%, used only for the final score"
-    ]
-   ]
-  },
-  {
-   "id": "training",
-   "title": "How the models were trained",
-   "seconds": 30,
-   "key": "Guess, compare, correct, repeat. Keep the best version.",
-   "point": "the turning circle, then the falling lines",
-   "say": [
-    "The model guesses, compares with the real answer, corrects its weights, and repeats. One full round is an epoch.",
-    "The error falls quickly and then stays flat. Already here, 14 days of input is better than 4. Each training took five minutes or less on my laptop. I trained each case three times, to rule out luck."
-   ],
-   "transition": "And now, the results.",
-   "words": [
-    [
-     "Epoch",
-     "one full round through the training data"
-    ],
-    [
-     "Loss",
-     "the error that training tries to make small"
+     "Tune",
+     "choose the best version of the model"
     ]
    ]
   },
   {
    "id": "clean",
    "title": "Results on clean data",
-   "seconds": 35,
+   "seconds": 30,
    "key": "About 30 percent less error than copying yesterday.",
-   "point": "the shaded forecast, then the blue line at the bottom",
+   "point": "the blue forecast, then the row of percentages",
    "say": [
-    "On the left is one example. Blue is the forecast, and white is the real weather.",
-    "On the right is the average error over the whole test period. The grey line is a simple guess: the same as yesterday. DLinear has about 30 percent less error at every distance.",
-    "And to be honest: for temperature alone, copying yesterday is just as good. The model wins mostly on wind and humidity."
+    "On the left is one example. On the right is the average over the whole test.",
+    "The grey line is a simple trick: copy yesterday. The tiny model has about 30 percent less error, at every distance.",
+    "To be honest, for temperature alone, copying yesterday is just as good. The model wins mostly on wind and humidity."
    ],
-   "transition": "Now I break the sensor.",
+   "transition": "The third pillar: now I break the sensor.",
    "words": [
     [
      "Baseline",
@@ -294,10 +195,11 @@
    "key": "Scattered gaps are harmless. Day-long outages hurt.",
    "point": "the top line, the bottom line, then the chart",
    "say": [
-    "Both lines have lost 30 percent of the readings. On top, one random hour at a time. Straight lines fill the gaps, and the error rises by only {{abs:rise.random.DLinear.96.30}} percent, because the neighbouring hours are known.",
-    "Below, the same share is lost, but 24 hours at a time. Now the error rises by about {{abs:rise.outage.DLinear.96.30}} percent. So it is not only how much data is missing. It is how it is missing."
+    "Both lines lost 30 percent of their readings. On top, one random hour at a time. The error rises by only {{abs:rise.random.DLinear.96.30}} percent, because the hours next to a gap are known.",
+    "Below, the sensor is silent for 24 hours at a time. Now the error rises by {{abs:rise.outage.DLinear.96.30}} percent.",
+    "So it matters not only how much data we lose, but how."
    ],
-   "transition": "So what is the answer?",
+   "transition": "Now let us watch the model work.",
    "words": [
     [
      "Outage",
@@ -306,49 +208,172 @@
    ]
   },
   {
-   "id": "answer",
-   "title": "The answer",
-   "seconds": 35,
-   "key": "A small model works in the desert, if it sees enough past.",
-   "point": "the blue line, the dotted line, then my rule",
-   "say": [
-    "So here is my answer. The blue line, DLinear with 14 days, has the lowest error in all three tests: clean data, scattered gaps and long outages.",
-    "The dotted line is the same model with only 4 days. It has more error everywhere. So more past helps.",
-    "My limits: one place, reanalysis data, and simulated failures. And the comparison with a Transformer comes from the paper."
-   ],
-   "transition": "Now let us watch the model work.",
-   "words": []
-  },
-  {
    "id": "live",
    "title": "The model, live",
-   "seconds": 45,
+   "seconds": 35,
    "key": "This is not a video. DLinear runs inside the slide.",
-   "point": "the curves, then the wind gust on day 1, then the gap between blue and white",
+   "point": "the curves, the orange mark of the wind gust, then the average miss",
    "say": [
-    "This is not a video. The model is running inside this slide, without internet. First it reads 14 days. Then it writes the next 4 days in blue. The curves show which past hours matter most.",
-    "[Let the days pass.] Now the real weather arrives in white. Watch the first evening. A strong wind comes, and it is about 4 degrees colder in one hour. The model could not see that coming.",
-    "Here the average miss is about {{example.miss}} degrees. Over the whole test period it is about {{test.miss}}."
+    "This is not a video. The model runs inside this slide. It reads 14 days, then it writes the next four in blue.",
+    "[Wait until the white line starts.] Now the real weather arrives in white. Look at the orange mark, on the first evening. A strong wind comes, and it is about 4 degrees colder in one hour. The model could not know that.",
+    "Still, its average miss here is only about {{example.miss}} degrees."
    ],
-   "transition": "",
+   "transition": "So, what is the answer?",
    "demo": [
     "Press Next once. The scene plays by itself for 20 seconds and then stands still.",
-    "Start talking immediately. The first sentences fit the first part of the scene.",
+    "Start talking immediately. The white line starts after about 8 seconds, the wind gust after about 11.",
     "Do not press Next while it plays, or it jumps to the end.",
     "To show it again, press R.",
     "If something looks wrong, press R once. If it still looks wrong, say \"the result is on the slides before\" and press Next."
    ]
   },
   {
+   "id": "answer",
+   "title": "The answer",
+   "seconds": 35,
+   "key": "A small model works in the desert, if it sees enough past.",
+   "point": "the blue line, then the three points, then my rule",
+   "say": [
+    "Are Transformers effective? In the paper, the tiny model usually beats them. In my desert test, it works well too.",
+    "The last pillar, look back: 14 days of the past beat 4, in all three tests. And long outages hurt, so repair them first.",
+    "My limits: one place, reanalysis data, and simulated failures. The comparison with a Transformer in this talk is the paper's."
+   ],
+   "transition": "And the moral of the story?"
+  },
+  {
    "id": "thanks",
    "title": "Thank you",
    "seconds": 10,
-   "key": "Before a giant model, try a simple one first.",
-   "point": "the repository link",
+   "key": "Before you train a giant, try something small.",
+   "point": "the three points",
    "say": [
-    "So before you train a giant model, try a simple one first. Thank you. I am happy to take your questions."
+    "Before you train a giant, try something small first. Thank you. I am happy to take your questions."
    ],
    "transition": ""
+  },
+  {
+   "id": "popular",
+   "title": "Why Transformers became popular",
+   "seconds": 25,
+   "key": "They won at language, then moved to images and time.",
+   "point": "each year, from left to right",
+   "say": [
+    "It was born in 2017 for translating languages. Today it is the T in ChatGPT. It reads everything at once, links things that are far apart, and grows with data.",
+    "So researchers also tried it on time series. Then, in 2023, this paper asked: are they effective?"
+   ],
+   "transition": "",
+   "backup": true
+  },
+  {
+   "id": "attention",
+   "title": "How attention works",
+   "seconds": 30,
+   "key": "Query asks, key answers, the score decides, the value is passed on.",
+   "point": "the hour with the word \"asks\", then the bright row in the map",
+   "say": [
+    "Here are four days of temperature. One hour asks a question, the query. Every other hour offers an answer, the key. If they match well, the score is high and the line is thick. The value is the information that is passed on.",
+    "Every hour takes its turn. The map on the right shows all the links. It is powerful, but heavy."
+   ],
+   "transition": "",
+   "words": [
+    [
+     "Query",
+     "what this hour is looking for"
+    ],
+    [
+     "Key",
+     "what another hour offers"
+    ],
+    [
+     "Value",
+     "the information that is passed on"
+    ]
+   ],
+   "backup": true
+  },
+  {
+   "id": "problem",
+   "title": "Problem statement",
+   "seconds": 30,
+   "key": "The model is huge, and sensors fail.",
+   "point": "the big square, the small square, then the weather station",
+   "say": [
+    "Problem one is size. A weight is a number that the model learns. FEDformer has {{params.FEDformer.m}} million. The simple model, DLinear, has about sixty-five thousand. About {{params.ratio}} of them fit inside one FEDformer. Is the big one worth it?",
+    "Problem two: in a desert, sensors fail, and the data has holes. The paper did not test this. I did."
+   ],
+   "transition": "",
+   "words": [
+    [
+     "Weight",
+     "a number inside the model that is learned from data"
+    ]
+   ],
+   "backup": true
+  },
+  {
+   "id": "weights",
+   "title": "What the model learned",
+   "seconds": 30,
+   "key": "It found the 24-hour day by itself.",
+   "point": "the bright diagonal lines, then the blue bars",
+   "say": [
+    "These are the real weights of my trained model. Bright means that this past hour matters. The diagonal lines are the same time of day, one day back, two days back.",
+    "The bars show the average, with peaks at 24, 48, 72 and 96 hours. Nobody told the model that a day has 24 hours. It learned this from the data."
+   ],
+   "transition": "",
+   "words": [
+    [
+     "Weight",
+     "a number the model learns; a bigger one means more influence"
+    ]
+   ],
+   "backup": true
+  },
+  {
+   "id": "year",
+   "title": "One year, and a fair exam",
+   "seconds": 25,
+   "key": "Learn on the past, test on weather the model has never seen.",
+   "point": "the bright summer, then the three blocks below",
+   "say": [
+    "Every column is one day of 2023. Bright means hot. Over the four years, the temperature goes from {{tmin0}} to {{tmax0}} degrees.",
+    "I split it in time order: 70 percent to learn, 10 to tune, and 20 for the exam. The model never sees the exam before."
+   ],
+   "transition": "",
+   "words": [
+    [
+     "Validation data",
+     "the 10% used to choose the best version"
+    ],
+    [
+     "Test data",
+     "the last 20%, used only for the final score"
+    ]
+   ],
+   "backup": true
+  },
+  {
+   "id": "training",
+   "title": "How the models were trained",
+   "seconds": 30,
+   "key": "Guess, compare, correct, repeat. Keep the best version.",
+   "point": "the turning circle, then the falling lines",
+   "say": [
+    "The model guesses, compares with the real answer, corrects its weights, and repeats. One full round is an epoch.",
+    "The error falls quickly and then stays flat. Already here, 14 days of input is better than 4. Each training took five minutes or less on my laptop. I trained each case three times, to rule out luck."
+   ],
+   "transition": "",
+   "words": [
+    [
+     "Epoch",
+     "one full round through the training data"
+    ],
+    [
+     "Loss",
+     "the error that training tries to make small"
+    ]
+   ],
+   "backup": true
   },
   {
    "id": "inside",
@@ -420,6 +445,5 @@
    ],
    "backup": true
   }
- ],
- "limit": 600
+ ]
 }

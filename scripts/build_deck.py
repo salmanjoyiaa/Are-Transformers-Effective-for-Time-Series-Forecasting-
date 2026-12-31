@@ -12,6 +12,7 @@ from make_numbers import fill  # noqa: E402
 
 SRC = ROOT / "deck" / "src"
 LIB = ROOT / "deck" / "lib"
+ORDER = re.findall(r'<section id="(\w+)"', (SRC / "slides.html").read_text(encoding="utf-8"))  # every slide, in the order of the talk
 
 
 def font(name, file, weight):

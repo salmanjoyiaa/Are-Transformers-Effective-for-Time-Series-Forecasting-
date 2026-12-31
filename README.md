@@ -27,7 +27,7 @@ Test MSE on clean Cholistan data (lower is better):
 | Path | Content |
 |---|---|
 | [paper/paper.pdf](paper/paper.pdf) | IEEE-format paper |
-| [deck/presentation.html](deck/presentation.html) | Slides, one offline file. Arrow keys move, S opens speaker notes, T shows a timer. PDF backup: `deck/presentation_backup.pdf` |
+| [deck/presentation.html](deck/presentation.html) | Slides for a 7-minute talk, one offline file. Arrow keys move, S opens speaker notes, T shows a timer. PDF backup: `deck/presentation_backup.pdf` |
 | [docs/SCRIPT.pdf](docs/SCRIPT.pdf), [docs/QA_PREP.pdf](docs/QA_PREP.pdf) | Speaker script, and questions with answers |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Every choice and correction, with the reason |
 | [PROPOSAL.md](PROPOSAL.md) | The proposal, unchanged |
@@ -62,6 +62,7 @@ python scripts/diagnose_etth1.py
 ```
 python scripts/train_dlinear_cholistan.py
 python scripts/evaluate_cholistan.py
+python scripts/verify_results.py        # optional: calculates the DLinear results again with separate code
 ```
 
 FEDformer needs a GPU: run [notebooks/train_fedformer_colab.ipynb](notebooks/train_fedformer_colab.ipynb) on a Colab T4 (several hours). It saves after every run and can resume.

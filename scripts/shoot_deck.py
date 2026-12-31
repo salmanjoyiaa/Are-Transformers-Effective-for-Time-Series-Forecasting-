@@ -9,6 +9,7 @@ import asyncio
 import json
 from pathlib import Path
 
+from build_deck import ORDER
 from playwright.async_api import async_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,7 +55,7 @@ async def main():
     p = argparse.ArgumentParser()
     p.add_argument("--size", default="1920x1080")
     p.add_argument("--animated", action="store_true")
-    p.add_argument("--slides", nargs="+", default="title window twins popular attention problem claim dlinear weights contribution repro data year training clean holes answer live thanks inside fed order b1 b2 b3 b4 b5".split())
+    p.add_argument("--slides", nargs="+", default=ORDER)
     a = p.parse_args()
     out = ROOT / "deck" / "shots" / (a.size + ("_animated" if a.animated else ""))
     out.mkdir(parents=True, exist_ok=True)

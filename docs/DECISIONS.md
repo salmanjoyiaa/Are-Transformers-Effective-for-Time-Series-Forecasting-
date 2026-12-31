@@ -168,3 +168,12 @@ I report both recipes. The reproduction succeeds with the original recipe; the c
 - **The weak point is on the slide.** For temperature alone, copying yesterday is just as good as DLinear. The gain comes mostly from wind and humidity.
 - **"Five minutes or less"** is the training time in the logs of the 24 Cholistan runs, all on the laptop's processor.
 - **The data slide became two slides:** where the data comes from, and one year with the split.
+
+## Slides, sixth version: seven minutes
+
+- **14 slides instead of 19, 6 min 30 s of speech.** The slot is now 7 minutes, so 30 seconds stay free. The order is: the paper, how it works, my contribution, the results, the answer.
+- **A new slide 2 shows the paper in one picture:** one past, two models, one exam. It replaces the slides about popularity and the two problems.
+- **Nothing was thrown away.** Popularity, attention, the learned weights, the full year and training are now backup slides after "Thank you".
+- **More numbers on the slides.** The exact errors now stand next to the pictures, so a viewer can read the result without listening.
+- **The script is one story:** a giant model, a tiny model and a desert. "Giant" means FEDformer, "tiny" means DLinear.
+- **Results calculated a second time.** `scripts/verify_results.py` does not use the project's own code. It reads the weather file and the trained weights and calculates every DLinear and same-as-yesterday error again, clean and with 30% lost. I also compared the paper's ETTh1 errors with the published table again.

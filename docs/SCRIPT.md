@@ -1,6 +1,6 @@
 # Speaker script
 
-9 min 35 s, 1214 spoken words, about 125 words per minute.
+6 min 30 s, 804 spoken words, about 125 words per minute.
 
 Press **Next** (right arrow, space or clicker) once per slide. The whole slide opens in about two seconds, and its pictures keep moving while you speak, so take your time. Words in [square brackets] are actions, not speech. Keys: R plays the slide again, S opens these notes on your screen, T shows a timer.
 
@@ -8,55 +8,241 @@ Made by `scripts/make_documents.py`; edit `deck/src/script.json` instead.
 
 ## 1. The paper and my name
 
-*25 seconds, from 0:00 to 0:25*
+*15 seconds, from 0:00 to 0:15*
 
-**Remember:** A question: are Transformers effective for forecasting?
+**Remember:** A short story: a giant model, a tiny model and a desert.
 
 **Point at:** the underlined word "Effective"
 
-Assalam-o-alaikum. My name is Muhammad Salman Iqbal, from Robotics and AI at NUST.
+Assalam-o-alaikum. I am Muhammad Salman Iqbal, from Robotics and AI at NUST.
 
-The paper I studied asks a question: Are Transformers Effective for Time Series Forecasting? It was published in 2023 at AAAI, a top AI conference. I repeated it, and then I tested its simple model on weather from the Cholistan desert.
+I will tell you a short story about a giant model, a tiny model, and a desert.
 
-**Next:** First, what is forecasting?
+**Next:** The story begins with this paper.
 
-## 2. What is time series forecasting?
+## 2. The paper in one picture
 
-*40 seconds, from 0:25 to 1:05*
+*25 seconds, from 0:15 to 0:40*
 
-**Remember:** Use the past to predict the future, then measure the error.
+**Remember:** One past, two models, one exam.
 
-**Point at:** the shaded box, then the dashed box, then the gap
+**Point at:** the past on the left, the two boxes, then the exam on the right
 
-A time series is a list of values in time order, like your monthly electricity bill. Here it is temperature, one value every hour.
+In 2023, big Transformer models were very popular for forecasting. Four researchers asked a simple question: do we really need them?
 
-A forecaster is a computer model that predicts the next values. It studies the known past, the shaded box, and draws the future in blue. White is what really happened.
+They gave a tiny model, DLinear, the same exam. The giant, FEDformer, has about 16.3 million weights. The tiny one has about sixty-five thousand.
 
-The gap is the error. We repeat this thousands of times. The average score is called mean squared error, or MSE. Lower is better.
+**Words to know:** Weight = a number inside the model that is learned from data; FEDformer = a Transformer from 2022, the best one before this paper.
 
-**Words to know:** Time series = values in time order; Forecaster = a computer model that predicts the next values; MSE = the average of the squared errors; lower is better.
+**Next:** But what is this exam?
 
-**Next:** Now the word Transformer. It has two meanings.
+## 3. What is forecasting?
 
-## 3. Two machines called transformer
+*25 seconds, from 0:40 to 1:05*
 
-*30 seconds, from 1:05 to 1:35*
+**Remember:** Use the past to predict the future. Lower error is better.
+
+**Point at:** the dark box, the dashed box, then the gap
+
+It is forecasting. The model reads the past, the dark box, and draws the next four days in blue. White is what really happened.
+
+The gap is the error. We square every error and take the average. This is the mean squared error, MSE. Lower is better.
+
+**Words to know:** Forecaster = a computer model that predicts the next values; MSE = the average of the squared errors; lower is better.
+
+**Next:** Now meet the giant.
+
+## 4. Two machines called transformer
+
+*35 seconds, from 1:05 to 1:40*
 
 **Remember:** One changes voltage. The other changes information.
 
-**Point at:** the left machine, then the right machine, then the table
+**Point at:** the left machine, then the right machine
 
-In Pakistan, a transformer is this one, on the street pole. Two coils and a magnetic field turn 11,000 volts into 400.
+In Pakistan, a transformer is this one, on the street pole. It changes voltage.
 
-The AI Transformer has the same name but a different job. Every input looks at every other input, and new meaning comes out. One changes voltage. The other changes information, and it learns from examples.
+The AI Transformer has the same name, but it changes information. Every input looks at every other input and asks: are you important for me? This is called attention.
 
-**Words to know:** Coil = wire wound many times around iron; Attention = each input decides which other inputs matter.
+But the authors had a doubt. Attention alone does not know what came first. And in time, order is everything.
 
-**Next:** Why is the second one so famous?
+**Words to know:** Attention = each input decides which other inputs matter.
 
-## 4. Why Transformers became popular
+**Next:** So how does the tiny model work?
 
-*25 seconds, from 1:35 to 2:00*
+## 5. How DLinear works
+
+*30 seconds, from 1:40 to 2:10*
+
+**Remember:** Split, forecast each part, add back.
+
+**Point at:** the top line, the bottom line, then the plus sign
+
+It has three steps. One: split. The slow change is the trend. The rest is mostly the daily up and down.
+
+Two: forecast. Each part goes through one simple layer. It is like a recipe: a little from yesterday, a little from last week.
+
+Three: add the two parts together. That is the whole model.
+
+**Words to know:** Trend = the slow change, a 25-hour average; Remainder = the data minus the trend; Linear layer = a weighted sum of the inputs.
+
+**Next:** So, who won the exam?
+
+## 6. What the paper found
+
+*30 seconds, from 2:10 to 2:40*
+
+**Remember:** In the paper, the tiny model usually wins.
+
+**Point at:** the blue dots on the left, then the last row
+
+These errors are printed in the paper. White is the giant, blue is the tiny one, and left is better.
+
+The tiny model wins in all four rows. For 30 days ahead, its error is about 7 percent lower. And it won most of their tests, on nine datasets.
+
+**Next:** But the paper never went to a desert. Here my part begins.
+
+## 7. My contribution
+
+*30 seconds, from 2:40 to 3:10*
+
+**Remember:** Repeat it, move it, break it, look back.
+
+**Point at:** each pillar, from left to right
+
+I built a bridge from the paper to Cholistan, with four pillars.
+
+Repeat it: is the paper's result true? Move it: does the tiny model work on desert weather? Break it: what happens when sensors fail? And look back: how many days of the past does it need?
+
+All my results today come from my own laptop.
+
+**Next:** The first pillar: repeat it.
+
+## 8. Repeating the paper
+
+*30 seconds, from 3:10 to 3:40*
+
+**Remember:** The result is real, but the training recipe matters.
+
+**Point at:** the white circles, the light blue dots, then the two rolling balls
+
+White circles are the paper. With the authors' script of today, in three runs, my error was up to 7.3 percent higher. Why?
+
+Their learning steps are now 50 times larger, so the model jumps over the best point. With the original small steps, I am within 2.0 percent. So the paper's result is real.
+
+**Words to know:** Learning rate = the size of each learning step.
+
+**Next:** The second pillar: move it to the desert.
+
+## 9. My desert data
+
+*25 seconds, from 3:40 to 4:05*
+
+**Remember:** Learn on the past, test on weather the model has never seen.
+
+**Point at:** Cholistan on the map, the five lines, then the three blocks
+
+I took four years of hourly weather near Derawar Fort, with five measurements. It is reanalysis data: a weather model corrected with real observations.
+
+Then I cut it in time order. The model learns from the first 70 percent, tunes on 10, and takes its exam on the last 20.
+
+**Words to know:** Reanalysis = a weather model corrected with real observations; Tune = choose the best version of the model.
+
+**Next:** And here is the exam result.
+
+## 10. Results on clean data
+
+*30 seconds, from 4:05 to 4:35*
+
+**Remember:** About 30 percent less error than copying yesterday.
+
+**Point at:** the blue forecast, then the row of percentages
+
+On the left is one example. On the right is the average over the whole test.
+
+The grey line is a simple trick: copy yesterday. The tiny model has about 30 percent less error, at every distance.
+
+To be honest, for temperature alone, copying yesterday is just as good. The model wins mostly on wind and humidity.
+
+**Words to know:** Baseline = a very simple method that a good model must beat.
+
+**Next:** The third pillar: now I break the sensor.
+
+## 11. When the sensor breaks
+
+*35 seconds, from 4:35 to 5:10*
+
+**Remember:** Scattered gaps are harmless. Day-long outages hurt.
+
+**Point at:** the top line, the bottom line, then the chart
+
+Both lines lost 30 percent of their readings. On top, one random hour at a time. The error rises by only 0.8 percent, because the hours next to a gap are known.
+
+Below, the sensor is silent for 24 hours at a time. Now the error rises by 25.5 percent.
+
+So it matters not only how much data we lose, but how.
+
+**Words to know:** Outage = all readings lost for 24 hours or more.
+
+**Next:** Now let us watch the model work.
+
+## 12. The model, live
+
+*35 seconds, from 5:10 to 5:45*
+
+**Remember:** This is not a video. DLinear runs inside the slide.
+
+**Point at:** the curves, the orange mark of the wind gust, then the average miss
+
+This is not a video. The model runs inside this slide. It reads 14 days, then it writes the next four in blue.
+
+[Wait until the white line starts.] Now the real weather arrives in white. Look at the orange mark, on the first evening. A strong wind comes, and it is about 4 degrees colder in one hour. The model could not know that.
+
+Still, its average miss here is only about 1.6 degrees.
+
+**Demo steps**
+
+1. Press Next once. The scene plays by itself for 20 seconds and then stands still.
+2. Start talking immediately. The white line starts after about 8 seconds, the wind gust after about 11.
+3. Do not press Next while it plays, or it jumps to the end.
+4. To show it again, press R.
+5. If something looks wrong, press R once. If it still looks wrong, say "the result is on the slides before" and press Next.
+
+**Next:** So, what is the answer?
+
+## 13. The answer
+
+*35 seconds, from 5:45 to 6:20*
+
+**Remember:** A small model works in the desert, if it sees enough past.
+
+**Point at:** the blue line, then the three points, then my rule
+
+Are Transformers effective? In the paper, the tiny model usually beats them. In my desert test, it works well too.
+
+The last pillar, look back: 14 days of the past beat 4, in all three tests. And long outages hurt, so repair them first.
+
+My limits: one place, reanalysis data, and simulated failures. The comparison with a Transformer in this talk is the paper's.
+
+**Next:** And the moral of the story?
+
+## 14. Thank you
+
+*10 seconds, from 6:20 to 6:30*
+
+**Remember:** Before you train a giant, try something small.
+
+**Point at:** the three points
+
+Before you train a giant, try something small first. Thank you. I am happy to take your questions.
+
+# Backup slides
+
+Open one only if somebody asks.
+
+## 15. Why Transformers became popular
+
+*about 25 seconds*
 
 **Remember:** They won at language, then moved to images and time.
 
@@ -66,11 +252,9 @@ It was born in 2017 for translating languages. Today it is the T in ChatGPT. It 
 
 So researchers also tried it on time series. Then, in 2023, this paper asked: are they effective?
 
-**Next:** Its key idea is attention.
+## 16. How attention works
 
-## 5. How attention works
-
-*30 seconds, from 2:00 to 2:30*
+*about 30 seconds*
 
 **Remember:** Query asks, key answers, the score decides, the value is passed on.
 
@@ -82,11 +266,9 @@ Every hour takes its turn. The map on the right shows all the links. It is power
 
 **Words to know:** Query = what this hour is looking for; Key = what another hour offers; Value = the information that is passed on.
 
-**Next:** This gives us two problems.
+## 17. Problem statement
 
-## 6. Problem statement
-
-*30 seconds, from 2:30 to 3:00*
+*about 30 seconds*
 
 **Remember:** The model is huge, and sensors fail.
 
@@ -98,43 +280,9 @@ Problem two: in a desert, sensors fail, and the data has holes. The paper did no
 
 **Words to know:** Weight = a number inside the model that is learned from data.
 
-**Next:** What did the paper find?
+## 18. What the model learned
 
-## 7. What the paper says
-
-*30 seconds, from 3:00 to 3:30*
-
-**Remember:** In the paper, the simple model wins in most cases.
-
-**Point at:** the blue dots moving to the left
-
-These errors are printed in the paper. White is FEDformer. Blue is DLinear. Left is better. The simple model wins here, and in most of their tests on nine datasets.
-
-The authors say that attention can lose the order of time. And a nice detail: this data comes from a real electricity transformer.
-
-**Next:** How can such a small model win?
-
-## 8. How DLinear works
-
-*35 seconds, from 3:30 to 4:05*
-
-**Remember:** Split, forecast each part, add back.
-
-**Point at:** the top line, the bottom line, then the plus sign
-
-DLinear has three steps. Split: the trend is the slow change, a 25-hour average. The remainder is mostly the daily up and down.
-
-Forecast: each part goes through one linear layer. That is a weighted sum, like a recipe: a little from yesterday, a little from last week.
-
-Add: put the two parts together. Blue is the forecast, and white is the real weather. That is the whole model.
-
-**Words to know:** Trend = the slow change, a 25-hour average; Remainder = the data minus the trend; Linear layer = a weighted sum of the inputs.
-
-**Next:** And we can look inside it.
-
-## 9. What the model learned
-
-*30 seconds, from 4:05 to 4:35*
+*about 30 seconds*
 
 **Remember:** It found the 24-hour day by itself.
 
@@ -146,59 +294,9 @@ The bars show the average, with peaks at 24, 48, 72 and 96 hours. Nobody told th
 
 **Words to know:** Weight = a number the model learns; a bigger one means more influence.
 
-**Next:** So what is my own part?
+## 19. One year, and a fair exam
 
-## 10. My contribution
-
-*30 seconds, from 4:35 to 5:05*
-
-**Remember:** Repeat it, move it, break it, look back.
-
-**Point at:** each pillar, from left to right
-
-The paper stops on the left. I built a bridge to Cholistan with four pillars.
-
-Repeat it: check the paper's result. Move it: use four years of desert weather. Break it: remove up to 30 percent of the input. Look back: is 4 days of past enough, or is 14 better?
-
-All my results in this talk come from my own laptop.
-
-**Next:** The first pillar: repeat it.
-
-## 11. Repeating the paper
-
-*30 seconds, from 5:05 to 5:35*
-
-**Remember:** The result is real, but the training recipe matters.
-
-**Point at:** the white circles, then the light blue dots, then the two rolling balls
-
-White circles are the paper. With the authors' script of today, my error was up to 7.3 percent higher.
-
-I found the reason in their code history: the learning steps are now 50 times larger. Large steps jump over the valley. Small steps settle in it. With the original recipe, I am within 2.0 percent. So the paper's result is real.
-
-**Words to know:** Learning rate = the size of each learning step.
-
-**Next:** The second pillar: new data.
-
-## 12. How the data was collected
-
-*25 seconds, from 5:35 to 6:00*
-
-**Remember:** Four years of hourly desert weather, five measurements.
-
-**Point at:** Cholistan on the map, then the five lines
-
-I took hourly weather near Derawar Fort from Open-Meteo: temperature, humidity, wind, pressure and sunlight. That is about 175 thousand readings.
-
-It is reanalysis, which means a weather model corrected with real observations. It is not one single sensor.
-
-**Words to know:** Reanalysis = a weather model corrected with real observations.
-
-**Next:** Let me show you one full year.
-
-## 13. One year, and a fair exam
-
-*25 seconds, from 6:00 to 6:25*
+*about 25 seconds*
 
 **Remember:** Learn on the past, test on weather the model has never seen.
 
@@ -210,11 +308,9 @@ I split it in time order: 70 percent to learn, 10 to tune, and 20 for the exam. 
 
 **Words to know:** Validation data = the 10% used to choose the best version; Test data = the last 20%, used only for the final score.
 
-**Next:** Now we train.
+## 20. How the models were trained
 
-## 14. How the models were trained
-
-*30 seconds, from 6:25 to 6:55*
+*about 30 seconds*
 
 **Remember:** Guess, compare, correct, repeat. Keep the best version.
 
@@ -226,95 +322,7 @@ The error falls quickly and then stays flat. Already here, 14 days of input is b
 
 **Words to know:** Epoch = one full round through the training data; Loss = the error that training tries to make small.
 
-**Next:** And now, the results.
-
-## 15. Results on clean data
-
-*35 seconds, from 6:55 to 7:30*
-
-**Remember:** About 30 percent less error than copying yesterday.
-
-**Point at:** the shaded forecast, then the blue line at the bottom
-
-On the left is one example. Blue is the forecast, and white is the real weather.
-
-On the right is the average error over the whole test period. The grey line is a simple guess: the same as yesterday. DLinear has about 30 percent less error at every distance.
-
-And to be honest: for temperature alone, copying yesterday is just as good. The model wins mostly on wind and humidity.
-
-**Words to know:** Baseline = a very simple method that a good model must beat.
-
-**Next:** Now I break the sensor.
-
-## 16. When the sensor breaks
-
-*35 seconds, from 7:30 to 8:05*
-
-**Remember:** Scattered gaps are harmless. Day-long outages hurt.
-
-**Point at:** the top line, the bottom line, then the chart
-
-Both lines have lost 30 percent of the readings. On top, one random hour at a time. Straight lines fill the gaps, and the error rises by only 0.8 percent, because the neighbouring hours are known.
-
-Below, the same share is lost, but 24 hours at a time. Now the error rises by about 25.5 percent. So it is not only how much data is missing. It is how it is missing.
-
-**Words to know:** Outage = all readings lost for 24 hours or more.
-
-**Next:** So what is the answer?
-
-## 17. The answer
-
-*35 seconds, from 8:05 to 8:40*
-
-**Remember:** A small model works in the desert, if it sees enough past.
-
-**Point at:** the blue line, the dotted line, then my rule
-
-So here is my answer. The blue line, DLinear with 14 days, has the lowest error in all three tests: clean data, scattered gaps and long outages.
-
-The dotted line is the same model with only 4 days. It has more error everywhere. So more past helps.
-
-My limits: one place, reanalysis data, and simulated failures. And the comparison with a Transformer comes from the paper.
-
-**Next:** Now let us watch the model work.
-
-## 18. The model, live
-
-*45 seconds, from 8:40 to 9:25*
-
-**Remember:** This is not a video. DLinear runs inside the slide.
-
-**Point at:** the curves, then the wind gust on day 1, then the gap between blue and white
-
-This is not a video. The model is running inside this slide, without internet. First it reads 14 days. Then it writes the next 4 days in blue. The curves show which past hours matter most.
-
-[Let the days pass.] Now the real weather arrives in white. Watch the first evening. A strong wind comes, and it is about 4 degrees colder in one hour. The model could not see that coming.
-
-Here the average miss is about 1.6 degrees. Over the whole test period it is about 2.1.
-
-**Demo steps**
-
-1. Press Next once. The scene plays by itself for 20 seconds and then stands still.
-2. Start talking immediately. The first sentences fit the first part of the scene.
-3. Do not press Next while it plays, or it jumps to the end.
-4. To show it again, press R.
-5. If something looks wrong, press R once. If it still looks wrong, say "the result is on the slides before" and press Next.
-
-## 19. Thank you
-
-*10 seconds, from 9:25 to 9:35*
-
-**Remember:** Before a giant model, try a simple one first.
-
-**Point at:** the repository link
-
-So before you train a giant model, try a simple one first. Thank you. I am happy to take your questions.
-
-# Backup slides
-
-Open one only if somebody asks.
-
-## 20. Inside a Transformer
+## 21. Inside a Transformer
 
 *about 35 seconds*
 
@@ -328,7 +336,7 @@ Next is the main block. In attention, the hours share information. Then a small 
 
 **Words to know:** Embedding = turning one value into a list of numbers; Position code = a pattern that marks the order; Feed-forward = a small network that works on each hour alone.
 
-## 21. FEDformer, the Transformer in the paper's chart
+## 22. FEDformer, the Transformer in the paper's chart
 
 *about 35 seconds*
 
@@ -342,7 +350,7 @@ FEDformer uses this. It splits off the slow trend, keeps 64 waves at most, and a
 
 **Words to know:** Fourier transform = writing a curve as a sum of waves; Mode = one of these waves.
 
-## 22. The doubt: does order matter?
+## 23. The doubt: does order matter?
 
 *about 45 seconds*
 
@@ -362,22 +370,17 @@ To be fair, on the ETTh1 data FEDformer did notice, with 73 percent. So the doub
 
 | Slide | First words | Key idea |
 |---|---|---|
-| 1. The paper and my name | Assalam-o-alaikum. | A question: are Transformers effective for forecasting? |
-| 2. What is time series forecasting? | A time series is a list of values in time order, like your monthly electricity bill. | Use the past to predict the future, then measure the error. |
-| 3. Two machines called transformer | In Pakistan, a transformer is this one, on the street pole. | One changes voltage. The other changes information. |
-| 4. Why Transformers became popular | It was born in 2017 for translating languages. | They won at language, then moved to images and time. |
-| 5. How attention works | Here are four days of temperature. | Query asks, key answers, the score decides, the value is passed on. |
-| 6. Problem statement | Problem one is size. | The model is huge, and sensors fail. |
-| 7. What the paper says | These errors are printed in the paper. | In the paper, the simple model wins in most cases. |
-| 8. How DLinear works | DLinear has three steps. | Split, forecast each part, add back. |
-| 9. What the model learned | These are the real weights of my trained model. | It found the 24-hour day by itself. |
-| 10. My contribution | The paper stops on the left. | Repeat it, move it, break it, look back. |
-| 11. Repeating the paper | White circles are the paper. | The result is real, but the training recipe matters. |
-| 12. How the data was collected | I took hourly weather near Derawar Fort from Open-Meteo: | Four years of hourly desert weather, five measurements. |
-| 13. One year, and a fair exam | Every column is one day of 2023. | Learn on the past, test on weather the model has never seen. |
-| 14. How the models were trained | The model guesses, compares with the real answer, corrects its weights, and repeats. | Guess, compare, correct, repeat. Keep the best version. |
-| 15. Results on clean data | On the left is one example. | About 30 percent less error than copying yesterday. |
-| 16. When the sensor breaks | Both lines have lost 30 percent of the readings. | Scattered gaps are harmless. Day-long outages hurt. |
-| 17. The answer | So here is my answer. | A small model works in the desert, if it sees enough past. |
-| 18. The model, live | This is not a video. | This is not a video. DLinear runs inside the slide. |
-| 19. Thank you | So before you train a giant model, try a simple one first. | Before a giant model, try a simple one first. |
+| 1. The paper and my name | Assalam-o-alaikum. | A short story: a giant model, a tiny model and a desert. |
+| 2. The paper in one picture | In 2023, big Transformer models were very popular for forecasting. | One past, two models, one exam. |
+| 3. What is forecasting? | It is forecasting. | Use the past to predict the future. Lower error is better. |
+| 4. Two machines called transformer | In Pakistan, a transformer is this one, on the street pole. | One changes voltage. The other changes information. |
+| 5. How DLinear works | It has three steps. | Split, forecast each part, add back. |
+| 6. What the paper found | These errors are printed in the paper. | In the paper, the tiny model usually wins. |
+| 7. My contribution | I built a bridge from the paper to Cholistan, with four pillars. | Repeat it, move it, break it, look back. |
+| 8. Repeating the paper | White circles are the paper. | The result is real, but the training recipe matters. |
+| 9. My desert data | I took four years of hourly weather near Derawar Fort, with five measurements. | Learn on the past, test on weather the model has never seen. |
+| 10. Results on clean data | On the left is one example. | About 30 percent less error than copying yesterday. |
+| 11. When the sensor breaks | Both lines lost 30 percent of their readings. | Scattered gaps are harmless. Day-long outages hurt. |
+| 12. The model, live | This is not a video. | This is not a video. DLinear runs inside the slide. |
+| 13. The answer | Are Transformers effective? | A small model works in the desert, if it sees enough past. |
+| 14. Thank you | Before you train a giant, try something small first. | Before you train a giant, try something small. |

@@ -8,17 +8,18 @@ const COPY = {
 };
 /* === TEXT: one headline and one caption for each slide. <b> is blue, <i> is white === */
 const R0 = D.report, TEXT = {
+  paper: { h:'The paper asks: do we really need a giant model?', cap:'The same past goes into <i>FEDformer</i>, a big Transformer, and into <b>DLinear</b>, a very simple model.' },
   window: { h:'Forecasting uses the past to predict the future', cap:'A <b>forecaster</b> is a computer model that predicts the next values. White is real, <b>blue</b> is its forecast.' },
-  twins: { h:'Same name, two very different machines', cap:'One changes <i>voltage</i>. The other changes <b>information</b>. This talk is about the second one.' },
+  twins: { h:'Same name, two very different machines', cap:'In the AI Transformer, every input looks at every other input. This is called <b>attention</b>.' },
   popular: { h:'Why Transformers became popular', cap:'Built for translation in 2017, today the <b>T in ChatGPT</b>. Then researchers tried it on time series.' },
   attention: { h:'Attention: each hour chooses which other hours to listen to', cap:'Four days of temperature. Every hour asks in turn: <b>thicker line, more attention</b>.' },
   problem: { h:'Two problems: the model is huge, and sensors fail', cap:'Is a Transformer worth {{params.ratio}} times more weights? And what happens when a desert sensor goes silent?' },
-  claim: { h:'The paper’s answer: the simple model usually wins', cap:'Errors printed in the paper. Further left is better, and <b>DLinear</b> is the simple model.' },
+  claim: { h:'The paper’s result: the simple model usually wins', cap:'Errors printed in the paper. Further left is better, and <b>DLinear</b> is the simple model.' },
   dlinear: { h:'How the simple model works: split, forecast, add', cap:'<i>Split</i> 14 days into two parts, <i>forecast</i> each part, <i>add</i> them. That is the whole model.' },
   weights: { h:'Open the box: the model learned that a day has 24 hours', cap:'The real weights of my trained DLinear. Bright means “this past hour matters”. Nobody told it about days.' },
-  contribution: { h:'The paper never went to the desert. I built the bridge', cap:'Four pillars take the paper’s question to Cholistan. All my own results in this talk come from <i>my laptop</i>.' },
-  repro: { h:'I repeated the paper, and its result is real', cap:'Today’s script gave up to {{abs:etth1.diff.336}}% more error. The <b>original recipe</b> brings me within {{abs:etth1.original.diff.720}}% everywhere.' },
-  data: { h:'My data: four years of Cholistan weather, every hour', cap:'Five measurements near Derawar Fort, 2020 to 2023. Source: Open-Meteo reanalysis.' },
+  contribution: { h:'The paper never went to the desert. I built the bridge', cap:'My contribution has four pillars. All my own results in this talk come from <i>my laptop</i>.' },
+  repro: { h:'I repeated the paper, and its result is real', cap:'In 3 runs, today’s script gave up to {{abs:etth1.diff.336}}% more error. The <b>original recipe</b> is within {{abs:etth1.original.diff.720}}%.' },
+  data: { h:'My data: four years of Cholistan weather, and a fair exam', cap:`Five measurements near Derawar Fort, ${(R0.rows * 5).toLocaleString('en-US')} readings. Source: Open-Meteo reanalysis.` },
   year: { h:'One desert year, and a fair exam', cap:'Brighter is hotter. The data is split in time order, so the test uses only weather the model has <b>never seen</b>.' },
   training: { h:'Training is practice: guess, compare, correct, repeat', cap:'All on my laptop, no graphics card. Each training took <b>five minutes or less</b>.' },
   clean: { h:COPY.clean, cap:COPY.cleanCap },
@@ -49,6 +50,31 @@ function skyScene(id, h0, h1, x0) { return {
     if (id === 'title') Line.to({ pts:i => [x + i / (N - 1) * (w.offsetWidth - 6), y], w:6, color:C.tint, show:1, from:dur ? 0 : undefined }, dur * 1.2, .7); else Line.to({ pts:i => [i / (N - 1) * 1920, 560], o:0 }, dur * .8); } }; }
 Scenes.title = skyScene('title', 3.6, 5.15, 260);
 Scenes.thanks = skyScene('thanks', 17.9, 19.35, 300);
+
+/* --- 2: the paper in one picture: one past, two models, one exam --- */
+Scenes.paper = {
+  build(svg) {
+    const P = D.parameters, g = group(svg); this.pts = tempBox(120, 470, 460, 610, 240, 335);
+    const road = (d, c) => el('path', { d, fill:'none', stroke:c, 'stroke-width':4, opacity:.55 }, svg);
+    this.in = group(svg); text(this.in, 120, 415, 'Past values', { 'font-size':40, class:'svg-text svg-num' }); text(this.in, 120, 672, 'the last days,\nhour by hour', { fill:C.grey });
+    this.roads = [road('M490 535C570 535 560 385 650 385', C.b30), road('M490 535C570 535 560 680 650 680', C.tint), road('M1250 385C1340 385 1330 535 1420 535', C.b30), road('M1250 680C1340 680 1330 535 1420 535', C.tint)];
+    /* a box with its network: many full layers, or two single layers */
+    const net = (y, h, name, num, cols, rows, c, fill) => { const q = group(svg); el('rect', { x:650, y, width:600, height:h, rx:10, fill, stroke:c, 'stroke-width':3 }, q); text(q, 680, y + 50, name, { 'font-size':40, class:'svg-text svg-num', fill:c }); text(q, 1220, y + 48, num, { 'text-anchor':'end', fill:c, 'font-weight':600 }); return [q, y + 80, h - 105]; };
+    const [a, ya, ha] = net(265, 245, 'FEDformer', (P.FEDformer / 1e6).toFixed(1) + ' million weights', 0, 0, C.ink, 'rgba(19,32,74,.55)'), [b, yb, hb] = net(570, 220, 'DLinear', P.DLinear.toLocaleString('en-US') + ' weights', 0, 0, C.tint, 'rgba(11,42,111,.55)'); this.a = a; this.b = b;
+    this.layers = [...Array(7).keys()].map(k => { const l = group(a), x0 = 690 + k * 74, Y = i => ya + i * ha / 6; for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) el('line', { x1:x0, y1:Y(i), x2:x0 + 74, y2:Y(j), stroke:C.b30, 'stroke-width':1.3 }, l); return l; });
+    for (let k = 0; k < 8; k++) for (let i = 0; i < 7; i++) el('circle', { cx:690 + k * 74, cy:ya + i * ha / 6, r:5, fill:C.ink }, a);
+    this.fans = [730, 1010].map((x0, q) => { const l = group(b), Y = i => yb + i * hb / 4; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) el('line', { x1:x0, y1:Y(i), x2:x0 + 160, y2:Y(j), stroke:C.tint, 'stroke-width':2 }, l); for (const x of [x0, x0 + 160]) for (let i = 0; i < 5; i++) el('circle', { cx:x, cy:Y(i), r:7, fill:C.tint }, b); return l; });
+    text(b, 950, yb + hb / 2 + 16, '+', { 'text-anchor':'middle', 'font-size':54, class:'svg-text svg-num', fill:C.tint });
+    const e = this.exam = group(svg); el('rect', { x:1420, y:400, width:380, height:270, rx:10, fill:C.blue }, e); text(e, 1452, 466, 'The same exam', { 'font-size':42, class:'svg-text svg-num' }); text(e, 1452, 524, 'nine public datasets\nup to 30 days ahead', { fill:C.b30, 'font-size':30 }); text(e, 1452, 634, 'The lower error wins', { fill:C.tint, 'font-size':30, 'font-weight':600 });
+    this.beads = [0, 1, 2, 3].flatMap(r => [0, 1, 2].map(i => [el('circle', { r:8, fill:r % 2 ? C.tint : C.ink }, svg), r, i / 3]));
+    this.t = [['Published', 'Zeng, Chen, Zhang and Xu,\nAAAI conference, 2023'], ['Why they asked', 'Transformers were popular.\nAre they really needed?'], ['How they tested', 'same data, same distances,\nsame measure of error'], ['What they found', 'the simple model wins\nin most of the tests']].map(([n, m], i) => term(svg, 120 + i * 430, 880, 390, n, m, i === 3 ? C.tint : C.ink));
+    every('paper', t => this.move(t)); this.move(1.3);
+  },
+  /* values travel through both models. The deep one works layer by layer, the simple one needs a single step */
+  move(t) { this.beads.forEach(([n, r, o]) => { const f = (t * .45 + o) % 1, p = this.roads[r], q = p.getPointAtLength(f * p.getTotalLength()); n.setAttribute('cx', q.x); n.setAttribute('cy', q.y); n.setAttribute('opacity', Math.sin(Math.PI * f)); });
+    this.layers.forEach((l, k) => l.setAttribute('opacity', .16 + .6 * Math.exp(-(((t * 3.2) % 9 - 1 - k) ** 2)))); const u = .5 + .5 * Math.cos(t * 2.8); this.fans.forEach(l => l.setAttribute('opacity', .3 + .6 * u)); },
+  go(dur) { Line.to({ pts:i => this.pts(Math.max(240, Math.min(335, i))), w:4, from:dur ? 0 : undefined }, dur * 1.2); fade(this.in, dur, .1); this.roads.forEach((r, i) => fade(r, dur, .3 + .15 * i, .55)); come(this.a, dur, .3); come(this.b, dur, .45); come(this.exam, dur, .7); this.t.forEach((g, i) => come(g, dur, .5 + .1 * i)); }
+};
 
 /* --- 3: sliding window, real forecasts from the 96-hour DLinear --- */
 Scenes.window = {
@@ -220,7 +246,7 @@ Scenes.problem = {
 Scenes.claim = {
   build(svg) {
     const H = [96, 192, 336, 720], x = scale(.36, .52, 420, 1300), y = i => 360 + i * 130, v = (m, h) => D.paper_etth1.find(r => r.model === m && r.pred_len === h).mse; this.g = []; this.dots = []; this.less = [];
-    H.forEach((h, i) => { const g = group(svg), a = v('DLinear', h), b = v('FEDformer', h); this.g.push(g); text(g, 120, y(i) + 12, `${h / 24} days ahead`, { 'font-size':34 }); el('line', { x1:420, x2:1300, y1:y(i), y2:y(i), stroke:C.g30, 'stroke-width':2 }, g);
+    H.forEach((h, i) => { const g = group(svg), a = v('DLinear', h), b = v('FEDformer', h); this.g.push(g); text(g, 120, y(i) + 2, `${h / 24} days ahead`, { 'font-size':34 }); text(g, 120, y(i) + 40, `DLinear ${a.toFixed(3)}, FEDformer ${b.toFixed(3)}`, { 'font-size':24, fill:C.grey }); el('line', { x1:420, x2:1300, y1:y(i), y2:y(i), stroke:C.g30, 'stroke-width':2 }, g);
       const l = el('line', { x1:x(a), x2:x(b), y1:y(i), y2:y(i), stroke:C.b30, 'stroke-width':4 }, g); el('circle', { cx:x(b), cy:y(i), r:16, fill:C.bg, stroke:C.ink, 'stroke-width':4 }, g); const q = el('circle', { cx:x(a), cy:y(i), r:i ? 16 : 9, fill:C.tint }, g); this.dots.push([q, x(b), x(a), l]); this.less.push(text(svg, x(b) + 34, y(i) + 10, '−' + (100 * (b - a) / b).toFixed(1) + '%', { fill:C.tint, 'font-weight':600, 'font-size':26, halo:1 })); });
     const bead = this.dots.map(([, a, b], i) => el('circle', { r:5, cy:y(i), fill:C.ink }, svg)); every('claim', t => bead.forEach((n, i) => { const [, from, to] = this.dots[i], f = (t * .5 + i * .12) % 1; n.setAttribute('cx', from + (to - from) * f); n.setAttribute('opacity', t > 2 && i ? Math.sin(Math.PI * f) : 0); })); // the step from the big model to the small one
     this.dn = text(svg, x(v('DLinear', 720)) - 28, y(3) + 11, 'DLinear', { fill:C.tint, 'font-weight':600, 'text-anchor':'end', halo:1 }); text(svg, x(v('FEDformer', 720)) - 40, y(3) + 62, 'FEDformer', {});
@@ -293,7 +319,7 @@ Scenes.repro = {
     const H = [96, 192, 336, 720], x = scale(.35, .55, 400, 1230), y = i => 370 + i * 140; this.x = x; this.a = group(svg); this.b = group(svg); this.c = group(svg);
     const find = (r, h) => D.etth1_recipes.find(q => q.recipe === r && q.pred_len === h), pc = v => (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%';
     H.forEach((h, i) => { const main = D.etth1_main[i], o = find('original', h), p = main.paper_mse;
-      text(this.a, 120, y(i) + 12, `${h / 24} days ahead`, { 'font-size':34 }); el('line', { x1:x(.35), x2:x(.55), y1:y(i), y2:y(i), stroke:C.g30, 'stroke-width':1.5 }, this.a);
+      text(this.a, 120, y(i) + 2, `${h / 24} days ahead`, { 'font-size':34 }); text(this.a, 120, y(i) + 40, `paper ${p.toFixed(3)}, mine ${o.mse_mean.toFixed(3)}`, { 'font-size':24, fill:C.grey }); el('line', { x1:x(.35), x2:x(.55), y1:y(i), y2:y(i), stroke:C.g30, 'stroke-width':1.5 }, this.a);
       el('circle', { cx:x(p), cy:y(i), r:19, fill:C.bg, stroke:C.ink, 'stroke-width':4 }, this.a);
       const g = group(this.b); el('line', { x1:x(p) + 20, x2:x(main.my_mse_mean), y1:y(i), y2:y(i), stroke:C.b60, 'stroke-width':5 }, g); el('circle', { cx:x(main.my_mse_mean), cy:y(i), r:13, fill:C.b60 }, g);
       text(g, x(main.my_mse_mean) + 30, y(i) + 10, pc(main.mse_diff_pct), { fill:C.grey, halo:1 });
@@ -335,12 +361,16 @@ Scenes.data = {
     M.pakistan.forEach(r => el('path', { d:path(r.map(p => [px(p[0]), py(p[1])])) + 'Z', fill:C.blue }, g)); M.rivers.forEach(r => stroke(g, r.map(p => [px(p[0]), py(p[1])]), { stroke:C.b60, 'stroke-width':2.5 }));
     const s = [px(71.33), py(28.77)], i = [px(73.05), py(33.68)]; el('circle', { cx:i[0], cy:i[1], r:6, fill:C.b30 }, g); text(g, i[0] - 16, i[1] + 9, 'Islamabad', { fill:C.b30, 'text-anchor':'end', 'font-size':26 });
     this.ring = el('circle', { cx:s[0], cy:s[1], r:14, fill:'none', stroke:C.paper, 'stroke-width':4 }, g); el('circle', { cx:s[0], cy:s[1], r:11, fill:C.paper }, g); text(g, s[0] - 22, s[1] - 18, 'Cholistan', { 'font-size':42, 'text-anchor':'end', class:'svg-text svg-num' });
-    text(g, s[0] - 22, s[1] + 22, '28.77° N, 71.33° E', { fill:C.b30, 'font-size':25, 'text-anchor':'end' }); text(g, 860, 1030, `${D.report.rows.toLocaleString('en-US')} hours × 5 = ${(D.report.rows * 5).toLocaleString('en-US')} readings, none missing`, { fill:C.b30, 'font-size':30, class:'svg-text svg-num' });
+    text(g, s[0] - 22, s[1] + 22, '28.77° N, 71.33° E', { fill:C.b30, 'font-size':25, 'text-anchor':'end' });
     const V = [['temperature_2m', 'Temperature', '°C'], ['relative_humidity_2m', 'Humidity', '%'], ['wind_speed_10m', 'Wind speed', 'km/h'], ['surface_pressure', 'Air pressure', 'hPa'], ['shortwave_radiation', 'Sunlight', 'W/m²']];
-    this.box = i => 256 + i * 148; this.read = []; const cur = el('line', { y1:250, y2:960, stroke:C.b30, 'stroke-width':1.5, opacity:.6 }, g), scan = t => { const i = Math.floor(t * 22 % 432); this.read.forEach(f => f(i)); const X = 1130 + 660 * i / 431; cur.setAttribute('x1', X); cur.setAttribute('x2', X); }; every('data', scan); this.sig = V.map(([k, n, u], q) => { const v = D.signals[k], [lo, hi] = range(v), y = scale(lo, hi, this.box(q) + 100, this.box(q)), sx = scale(0, v.length - 1, 1130, 1790), h = group(g); text(h, 860, this.box(q) + 48, n, { 'font-size':32 }); const val = text(h, 860, this.box(q) + 86, u, { fill:C.tint, 'font-size':28, 'font-weight':600 }), dot = el('circle', { r:8, fill:C.ink }, h); this.read.push((i, on) => { val.firstChild.textContent = (k === 'temperature_2m' ? v[i].toFixed(1) : Math.round(v[i]).toLocaleString('en-US')) + ' ' + u; dot.setAttribute('cx', sx(i)); dot.setAttribute('cy', y(v[i])); }); return q ? wipe(stroke(h, v.map((t, j) => [sx(j), y(t)]), { stroke:C.b30, 'stroke-width':2.5 }), svg, 1120, this.box(q) - 10, 690, 130) : null; });
+    this.box = i => 252 + i * 114; this.read = []; const cur = el('line', { y1:246, y2:796, stroke:C.b30, 'stroke-width':1.5, opacity:.6 }, g), scan = t => { const i = Math.floor(t * 22 % 432); this.read.forEach(f => f(i)); const X = 1130 + 660 * i / 431; cur.setAttribute('x1', X); cur.setAttribute('x2', X); }; every('data', scan); this.sig = V.map(([k, n, u], q) => { const v = D.signals[k], [lo, hi] = range(v), y = scale(lo, hi, this.box(q) + 80, this.box(q)), sx = scale(0, v.length - 1, 1130, 1790), h = group(g); text(h, 860, this.box(q) + 36, n, { 'font-size':32 }); const val = text(h, 860, this.box(q) + 72, u, { fill:C.tint, 'font-size':28, 'font-weight':600 }), dot = el('circle', { r:8, fill:C.ink }, h); this.read.push((i, on) => { val.firstChild.textContent = (k === 'temperature_2m' ? v[i].toFixed(1) : Math.round(v[i]).toLocaleString('en-US')) + ' ' + u; dot.setAttribute('cx', sx(i)); dot.setAttribute('cy', y(v[i])); }); return q ? wipe(stroke(h, v.map((t, j) => [sx(j), y(t)]), { stroke:C.b30, 'stroke-width':2.5 }), svg, 1120, this.box(q) - 8, 690, 100) : null; });
     scan(9);
+    /* the same four years, cut in time order */
+    const sp = this.sp = group(svg), s2 = D.split, X = scale(0, 1, 860, 1790), [dl, dh] = range(D.daily), sy = scale(dl, dh, 982, 890), m = D.daily.length; text(sp, 860, 856, 'Four years of temperature, cut in time order', { fill:C.b30 });
+    [[0, s2[0], 'Learn: first 70%', C.b12], [s2[0], s2[1], '10%', C.g30], [s2[1], 1, 'Exam: 20%', C.blue]].forEach(([a, b, t, c], i) => { el('rect', { x:X(a) + 2, y:878, width:X(b) - X(a) - 4, height:116, fill:c }, sp); text(sp, (X(a) + X(b)) / 2, 1034, i === 1 ? 'Tune: 10%' : t, { 'text-anchor':'middle', 'font-size':26, 'font-weight':600, fill:i === 2 ? C.tint : C.ink }); });
+    stroke(sp, D.daily.map((v, i) => [X(i / (m - 1)), sy(v)]), { stroke:C.ink, 'stroke-width':2 }); const bead = el('circle', { r:9, fill:C.ink, stroke:C.tint, 'stroke-width':4 }, sp); every('data', t => { const i = Math.floor(t * 110 % m); bead.setAttribute('cx', X(i / (m - 1))); bead.setAttribute('cy', sy(D.daily[i])); }, 11);
   },
-  go(dur) { fade(this.first, dur, .1); this.sig.forEach((n, i) => n && open(n, dur * 1.1, .3 + .12 * i)); if (dur) gsap.fromTo(this.ring, { attr:{ r:14 }, opacity:1 }, { attr:{ r:70 }, opacity:0, duration:1.8, repeat:-1, overwrite:true }); else { gsap.killTweensOf(this.ring); gsap.set(this.ring, { attr:{ r:40 }, opacity:.5 }); } Line.to({ pts:tempBox(1130, 1790, this.box(0), this.box(0) + 100), w:3, color:C.tint }, dur * 1.3); }
+  go(dur) { fade(this.first, dur, .1); come(this.sp, dur, .5); this.sig.forEach((n, i) => n && open(n, dur * 1.1, .3 + .12 * i)); if (dur) gsap.fromTo(this.ring, { attr:{ r:14 }, opacity:1 }, { attr:{ r:70 }, opacity:0, duration:1.8, repeat:-1, overwrite:true }); else { gsap.killTweensOf(this.ring); gsap.set(this.ring, { attr:{ r:40 }, opacity:.5 }); } Line.to({ pts:tempBox(1130, 1790, this.box(0), this.box(0) + 80), w:3, color:C.tint }, dur * 1.3); }
 };
 
 /* --- 13: training, from the real logs --- */
@@ -370,12 +400,14 @@ Scenes.clean = {
     [Math.ceil(lo / 5) * 5, Math.floor(hi / 5) * 5].forEach(v => text(svg, 106, y(v) + 9, v, { fill:C.grey, 'text-anchor':'end', 'font-size':26 }));
     this.f = wipe(stroke(svg, D.dlinear.map((v, i) => [xs(i), y(v)]), look('DLinear')), svg, x(95), 300, 460, 600);
     const key = group(svg); this.key = key; [['Real weather', { stroke:C.ink, 'stroke-width':3 }], ['DLinear forecast', look('DLinear')]].forEach(([t, l], i) => { const kx = 120 + [0, 270][i]; el('line', { x1:kx, x2:kx + 52, y1:968, y2:968, ...l }, key); text(key, kx + 66, 978, t); });
-    const H = [96, 192, 336, 720], g = group(svg); this.err = g; const cx = scale(0, 3, 1110, 1490), M = ['DLinear', 'DLinear-L96', 'Seasonal-naive', 'Repeat-last'].filter(m => S(m, 96)), top = 1.25, cy = scale(0, top, 840, 380);
-    text(g, 1090, 335, 'Test error (MSE), all five variables', { fill:C.grey }); el('line', { x1:1090, x2:1510, y1:840, y2:840, stroke:C.ink, 'stroke-width':2.5 }, g); [0, .5, 1].forEach(v => text(g, 1072, cy(v) + 9, v, { fill:C.grey, 'text-anchor':'end', 'font-size':26 }));
-    H.forEach((h, i) => text(g, cx(i), 882, h, { 'text-anchor':'middle', fill:C.grey, 'font-size':26 })); text(g, 1300, 926, 'hours ahead', { 'text-anchor':'middle', fill:C.grey, 'font-size':26 });
+    const H = [96, 192, 336, 720], g = group(svg); this.err = g; const cx = scale(0, 3, 1110, 1490), M = ['DLinear', 'DLinear-L96', 'Seasonal-naive', 'Repeat-last'].filter(m => S(m, 96)), top = 1.25, cy = scale(0, top, 710, 380);
+    text(g, 1090, 335, 'Test error (MSE), all five variables', { fill:C.grey }); el('line', { x1:1080, x2:1530, y1:710, y2:710, stroke:C.ink, 'stroke-width':2.5 }, g); [0, .5, 1].forEach(v => text(g, 1072, cy(v) + 9, v, { fill:C.grey, 'text-anchor':'end', 'font-size':26 }));
+    H.forEach((h, i) => text(g, cx(i), 750, h, { 'text-anchor':'middle', fill:C.grey, 'font-size':26 })); text(g, 1556, 750, 'hours ahead', { fill:C.grey, 'font-size':26 });
     this.lines = M.map(m => { const v = H.map(h => S(m, h).mse_mean); return { m, y:cy(v[3]), n:wipe(stroke(g, v.map((q, i) => [cx(i), cy(q)]), look(m)), svg, 1080, 300, 430, 600) }; });
-    const lead = this.lead = group(svg); text(lead, 1090, 978, 'DLinear: how much less error than copying yesterday', { fill:C.b30, 'font-size':26 }); H.forEach((h, i) => { const a = S('DLinear', h).mse_mean, b = S('Seasonal-naive', h).mse_mean; text(lead, cx(i), 1030, '−' + Math.round(100 * (b - a) / b) + '%', { 'text-anchor':'middle', 'font-size':38, class:'svg-text svg-num', fill:C.tint }); });
-    this.names = spread(this.lines, 40).map(d => { const t = text(g, 1516, d.ly + 9, NAME[d.m], { fill:look(d.m).stroke, 'font-weight':d.m === 'DLinear' ? 600 : 400 }); return t; });
+    const lead = this.lead = group(svg), row = (yy, name, f, at) => { el('line', { x1:1080, x2:1800, y1:yy - 42, y2:yy - 42, stroke:C.g30, 'stroke-width':1.5 }, lead); text(lead, 1556, yy, name, { 'font-size':27, ...at }); H.forEach((h, i) => text(lead, cx(i), yy, f(h), { 'text-anchor':'middle', 'font-size':29, ...at })); }, E = (m, h) => S(m, h).mse_mean;
+    row(826, 'Same as yesterday', h => E('Seasonal-naive', h).toFixed(3), { fill:C.b30 }); row(884, 'DLinear, 14 days', h => E('DLinear', h).toFixed(3), { fill:C.tint, 'font-weight':600 }); el('line', { x1:1080, x2:1800, y1:912, y2:912, stroke:C.tint, 'stroke-width':2.5 }, lead);
+    H.forEach((h, i) => text(lead, cx(i), 972, Math.round(100 * (1 - E('DLinear', h) / E('Seasonal-naive', h))) + '%', { 'text-anchor':'middle', 'font-size':38, class:'svg-text svg-num', fill:C.tint })); text(lead, 1556, 966, 'less error', { fill:C.tint, 'font-size':32, 'font-weight':600 });
+    this.names = spread(this.lines, 38).map(d => { const t = text(g, 1516, d.ly + 9, NAME[d.m], { fill:look(d.m).stroke, 'font-weight':d.m === 'DLinear' ? 600 : 400 }); return t; });
     /* walk through the four days: what the model said, what really happened */
     const cur = group(svg), rod = el('line', { y1:360, y2:840, stroke:C.b30, 'stroke-width':1.5 }, cur), a = el('circle', { r:9, fill:C.tint }, cur), b = el('circle', { r:9, fill:C.ink }, cur); this.cur = cur; this.say = text(svg, 940, 335, '', { 'text-anchor':'end', fill:C.b30 });
     every('clean', t => { const i = Math.floor((t * 9) % 96), X = xs(i), f = D.dlinear[i], q = D.future[i]; rod.setAttribute('x1', X); rod.setAttribute('x2', X); a.setAttribute('cx', X); a.setAttribute('cy', y(f)); b.setAttribute('cx', X); b.setAttribute('cy', y(q)); this.say.firstChild.textContent = `Hour ${i + 1}: said ${Math.round(f)}°, was ${Math.round(q)}°`; }, 4);
@@ -395,12 +427,12 @@ Scenes.holes = {
       const dot = el('circle', { r:11 }, svg), fill = Live.fill(temp.slice(0, n), [...Array(n).keys()].map(k => L.has(k))), [lo, hi] = lineRange, sy = scale(lo, hi, y1, y0), up = text(head, 1060, y0 - 20, '', { 'text-anchor':'end', 'font-size':56, class:'svg-text svg-num', fill:q ? '#F2C48A' : C.tint }), goal = S('DLinear', 96, .3, kind).rise_pct_mean;
       this.rows.push({ head, known:wipe(known, svg, 110, y0 - 20, 960, 220), lines, dot, up, goal, scan:t => { const k = Math.floor(t * 34 % n), gone = L.has(k); dot.setAttribute('cx', pt(k)[0]); dot.setAttribute('cy', sy(fill[k])); dot.setAttribute('fill', gone ? C.bg : C.ink); dot.setAttribute('stroke', gone ? '#F2C48A' : C.ink); dot.setAttribute('stroke-width', 4); } }); });
     every('holes', t => this.rows.forEach(r => r.scan(t)), 4.4);
-    const top = 50, x = scale(0, 30, 1240, 1560), y = scale(0, top, 840, 400);
-    text(g, 1140, 309, 'Rise in error, 4 days ahead', { fill:C.grey }); el('line', { x1:1220, x2:1580, y1:840, y2:840, stroke:C.ink, 'stroke-width':2.5 }, g);
-    for (let v = 0; v <= top; v += 10) text(g, 1202, y(v) + 9, v + '%', { 'text-anchor':'end', fill:C.grey, 'font-size':26 }); [0, 10, 20, 30].forEach(v => text(g, x(v), 882, v + '%', { 'text-anchor':'middle', fill:C.grey, 'font-size':26 })); text(g, 1400, 926, 'readings missing', { 'text-anchor':'middle', fill:C.grey, 'font-size':26 });
+    const top = 50, x = scale(0, 30, 1240, 1470), y = scale(0, top, 840, 400);
+    text(g, 1140, 309, 'Rise in error, 4 days ahead', { fill:C.grey }); el('line', { x1:1220, x2:1490, y1:840, y2:840, stroke:C.ink, 'stroke-width':2.5 }, g);
+    for (let v = 0; v <= top; v += 10) text(g, 1202, y(v) + 9, v + '%', { 'text-anchor':'end', fill:C.grey, 'font-size':26 }); [0, 10, 20, 30].forEach(v => text(g, x(v), 882, v + '%', { 'text-anchor':'middle', fill:C.grey, 'font-size':26 })); text(g, 1355, 926, 'readings missing', { 'text-anchor':'middle', fill:C.grey, 'font-size':26 });
     const pts = (m, p) => [0, .1, .2, .3].map(r => [x(r * 100), y(S(m, 96, r, p).rise_pct_mean)]);
-    this.lines = M.flatMap(m => ['random', 'outage'].map(p => wipe(stroke(g, pts(m, p), look(m)), svg, 1230, 300, 345, 640)));
-    this.names = spread(M.map(m => ({ m, y:pts(m, 'outage')[3][1] })), 40).map(d => text(g, 1580, d.ly + 9, NAME[d.m], { fill:look(d.m).stroke, 'font-weight':d.m === 'DLinear' ? 600 : 400 })); this.names.push(text(g, 1580, 800, 'scattered gaps:\nalmost no rise', { fill:C.ink, 'font-size':26 }));
+    this.lines = M.flatMap(m => ['random', 'outage'].map(p => wipe(stroke(g, pts(m, p), look(m)), svg, 1230, 300, 255, 640)));
+    this.names = spread(M.map(m => ({ m, y:pts(m, 'outage')[3][1] })), 40).map(d => text(g, 1492, d.ly + 9, `${NAME[d.m]} +${S(d.m, 96, .3, 'outage').rise_pct_mean.toFixed(1)}%`, { fill:look(d.m).stroke, 'font-weight':d.m === 'DLinear' ? 600 : 400 })); this.names.push(text(g, 1492, 800, 'scattered gaps:\nalmost no rise', { fill:C.ink, 'font-size':26 }));
     this.t = [term(svg, 120, 860, 440, 'Scattered gap', 'the hours next to it are\nknown, so a line fits well'), term(svg, 620, 860, 440, 'Outage', 'a whole day and night is\ngone; a line cannot invent it', C.tint), term(svg, 1140, 960, 660, 'Filling a gap', 'I join the last and the next known value', C.ink)];
   },
   go(dur) {
@@ -425,7 +457,7 @@ Scenes.answer = {
     const key = (p, m, l, ky) => { el('line', { x1:120, x2:176, y1:ky, y2:ky, ...l }, p); text(p, 190, ky + 10, m, { fill:C.paper, 'font-size':28 }); };
     key(g, 'DLinear, 14 days', look('DLinear'), 460); key(g, 'DLinear, 4 days', L96, 512); key(g, 'Same as yesterday', { stroke:C.b30, 'stroke-width':3 }, 564);
     this.rule = text(svg, 120, 1006, 'My rule: start simple, show the model more past, and repair long outages first.', { 'font-size':42, class:'svg-text svg-num' });
-    this.t = [['With 14 days of past', 'the lowest error at every\ndistance, in all three tests'], ['With only 4 days', 'more error everywhere:\nthe longer past helps'], ['When sensors go silent', 'day-long outages hurt most;\nscattered gaps hardly at all']].map(([a, b], i) => term(svg, 120 + i * 580, 790, 520, a, b, C.paper));
+    this.t = [['The simple model works', 'about 30% less error than copying\nyesterday, at every distance'], ['More past helps', '14 days of input beat 4 days\nin all three tests'], ['Long outages hurt', '+{{abs:rise.outage.DLinear.96.30}}% error, but only +{{abs:rise.random.DLinear.96.30}}%\nfor scattered gaps']].map(([a, b], i) => term(svg, 120 + i * 580, 790, 520, a, b, C.paper));
   },
   go(dur) { fade(this.g, dur, .1); this.cols.forEach((q, i) => come(q, dur, .2 + .15 * i)); this.t.forEach((n, i) => come(n, dur, .5 + .12 * i)); come(this.rule, dur, 1); Line.to({ pts:i => [i / (N - 1) * 1920, 1100 + (i % 2)], color:C.paper, o:0 }, dur); }
 };
@@ -482,7 +514,7 @@ Scenes.live = {
     const head = (a, b, col) => { const r = still ? .4 : t * .9 % 1; g.strokeStyle = col; g.globalAlpha = 1 - r; g.lineWidth = 2.5; g.beginPath(); g.arc(a, b, 9 + 20 * r, 0, 7); g.stroke(); g.globalAlpha = 1; g.fillStyle = col; g.beginPath(); g.arc(a, b, 9, 0, 7); g.fill(); };
     if (s.f > 0 && s.f < 1) head(x(pen), y(this.value(F, pen)), C.tint); else if (s.read >= 1 && s.h >= 0) head(x(Math.min(H - 1, s.h)), y(now), C.paper);
     /* the moment that no forecast could know: a sudden gust */
-    const E = this.event, ea = s.f === 1 ? clamp((s.h - E.at) / 1.2) * clamp((72 - s.h) / 6) : 0; if (ea > 0) { const ex = x(E.at), ey = y(real[L + E.at]); g.globalAlpha = ea; g.strokeStyle = '#F2C48A'; g.lineWidth = 3; g.beginPath(); g.arc(ex, ey, 17, 0, 7); g.stroke(); g.beginPath(); g.moveTo(ex, ey - 18); g.lineTo(ex, 790); g.stroke(); font(26); put(ex - 8, 748, `Wind gust, ${Math.round(E.wind)} km/h`, '#F2C48A'); put(ex - 8, 780, `${Math.round(E.drop)} °C colder in one hour`, C.paper); g.globalAlpha = 1; }
+    const E = this.event, ea = s.f === 1 ? clamp((s.h - E.at) / 1.2) : 0; if (ea > 0) { const ex = x(E.at), ey = y(real[L + E.at]); g.globalAlpha = ea; g.strokeStyle = '#F2C48A'; g.lineWidth = 3; g.beginPath(); g.arc(ex, ey, 17, 0, 7); g.stroke(); g.beginPath(); g.moveTo(ex, ey - 18); g.lineTo(ex, 790); g.stroke(); font(26); put(ex - 8, 748, `Wind gust, ${Math.round(E.wind)} km/h`, '#F2C48A'); put(ex - 8, 780, `${Math.round(E.drop)} °C colder in one hour`, C.paper); g.globalAlpha = 1; }
     g.restore(); font(24); [20, 30, 40].forEach(v => put(176, y(v) + 8, v + '°', C.b30, 'right'));
     /* result of this example */
     { const top = Math.max(this.sum.model, this.sum.all), bar = (yy, name, v, col) => { font(26); put(1212, yy, name, C.b30); if (v === null) { put(1768, yy, 'not yet', C.grey, 'right'); return; } g.fillStyle = col; g.fillRect(1478, yy - 21, 176 * Math.min(1.05, v / top), 26); put(1768, yy, v.toFixed(1) + ' °C', col, 'right'); }; font(30, 1); put(1212, 288, 'Average miss of DLinear', C.paper); bar(338, 'These 4 days', on ? e / n : null, C.tint); bar(382, 'Whole test period', this.sum.all, C.b30); font(24); put(1212, 424, `All 96 hours computed here in ${this.sum.ms.toFixed(1)} ms`, C.b30); }
